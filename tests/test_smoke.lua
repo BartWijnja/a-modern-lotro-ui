@@ -143,13 +143,13 @@ function tests.unlock_lock_reset_probe(T)
     Run(state, "unlock")
     T.ok(A.Modules.TargetFrame.view.frame.handle:IsVisible(), "handle shown")
     T.ok(A.Modules.TargetFrame.view.frame.window:IsVisible(), "target shown while unlocked")
-    -- Drag the player frame by 40 px and drop it.
+    -- Drag the player frame by 40 px and drop it: the visible frame snaps to the grid.
     local f = A.Modules.PlayerFrame.view.frame
-    local x0 = f.window:GetLeft()
+    local x0 = f:GetRect()
     Fake.Fire(f.handle, "MouseDown", { X = 10, Y = 10 })
     Fake.Fire(f.handle, "MouseMove", { X = 50, Y = 10 })
     Fake.Fire(f.handle, "MouseUp", {})
-    T.eq(f.window:GetLeft(), A.Layout.Snap(x0 + 40))
+    T.eq((f:GetRect()), A.Layout.Snap(x0 + 40))
     Run(state, "lock")
     T.eq(A.Modules.TargetFrame.view.frame.window:IsVisible(), false)
     T.ok(A.Settings.Get().modules.PlayerFrame.x ~= 0.30, "moved position stored")
@@ -190,6 +190,59 @@ function tests.stance_zero_shows_nothing(T)
     Fake.Install({ attrs = attrs })
     local A = Fake.LoadPlugin()
     T.eq(A.Modules.ClassResources.handler.stance:GetText(), "")
+end
+
+function tests.class_resources_attach_below_player_frame(T)
+    local state = Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    local player = A.Modules.PlayerFrame.view.frame
+    local cr = A.Modules.ClassResources.frame
+    local function Below()
+        local px, py, _, ph = player:GetRect()
+        local cx, cy = cr:GetRect()
+        return cx == px and cy == py + ph + A.Theme.GRID
+    end
+    T.ok(Below(), "attached with a 4 px gap")
+
+    Run(state, "unlock")
+    Fake.Fire(player.handle, "MouseDown", { X = 10, Y = 10 })
+    Fake.Fire(player.handle, "MouseMove", { X = 90, Y = -30 })
+    Fake.Fire(player.handle, "MouseUp", {})
+    T.ok(Below(), "follows the player frame")
+
+    -- Dragging the resource frame itself detaches it, and that survives a reload.
+    Fake.Fire(cr.handle, "MouseDown", { X = 5, Y = 5 })
+    Fake.Fire(cr.handle, "MouseMove", { X = 5, Y = 105 })
+    Fake.Fire(cr.handle, "MouseUp", {})
+    T.eq(A.Settings.Get().modules.ClassResources.anchor, false)
+    T.ok(not Below(), "detached")
+    Run(state, "lock")
+    Fake.Fire(plugin, "Unload")
+    local saved = state.data
+    state = Fake.Install({ attrs = ChampionAttrs() })
+    for k, v in pairs(saved) do state.data[k] = v end
+    A = Fake.LoadPlugin()
+    T.eq(A.Settings.Get().modules.ClassResources.anchor, false, "still detached after reload")
+    Run(state, "reset confirm")
+    T.eq(A.Settings.Get().modules.ClassResources.anchor, "PlayerFrame", "reset re-attaches")
+    NoErrors(T, A)
+end
+
+function tests.textures_exist_for_every_overlay(T)
+    Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    local names = { "panel_grain" }
+    for h in pairs(A.Theme.GLOSS_HEIGHTS) do names[#names + 1] = "gloss_" .. h end
+    for _, side in ipairs({ "top", "bottom", "left", "right" }) do
+        names[#names + 1] = "trim_" .. side
+        names[#names + 1] = "shadow_" .. side
+    end
+    for _, c in ipairs({ "tl", "tr", "bl", "br" }) do names[#names + 1] = "shadow_" .. c end
+    for _, name in ipairs(names) do
+        local f = io.open("Plugins/" .. A.Theme.Texture(name), "rb")
+        T.ok(f ~= nil, "missing texture " .. name)
+        if f then f:close() end
+    end
 end
 
 function tests.unload_removes_everything(T)

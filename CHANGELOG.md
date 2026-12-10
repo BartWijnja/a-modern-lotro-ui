@@ -11,6 +11,11 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - `/amlu unlock`, `lock`, `reset` (with confirm) and `probe`.
 - Numbers use the client language's decimal separator.
 
+### Changed
+- New look: soft shadows, bevelled gold trim, parchment grain and glossy bars/pips, all from original generated textures.
+- The class resource frame is attached below the player frame with an even gap; dragging it detaches it.
+- The debug log can be saved to a file (`/amlu savelog`, `tools\read-log.ps1`).
+
 ### Fixed
 - Escape now closes the debug window (the key action is `EscapeKey`).
 

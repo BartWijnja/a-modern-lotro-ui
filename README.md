@@ -61,6 +61,7 @@ issue together with your class, level and client language.
 - Project brief and conventions: [CLAUDE.md](CLAUDE.md)
 - Offline tests (Lua 5.1): `lua5.1 tests/run.lua` from the repository root
 - Lint: `luacheck .`
+- Textures are generated, not drawn: `python art-src/generate_textures.py` rewrites`n  `Plugins/BartWijnja/AModernLotroUI/Resources/*.tga` and `art-src/preview.png`.
 - Without Lua installed, run both in Docker (PowerShell, from the repository root):
 
   ```powershell

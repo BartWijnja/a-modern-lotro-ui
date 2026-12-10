@@ -19,8 +19,8 @@ local MORALE_H = 18
 local POWER_H = 12
 local LEVEL_W = 40
 
--- Window height for the layout above (content + 1 px trim top and bottom).
-UnitFrame.HEIGHT = PAD + HEADER_H + PAD + MORALE_H + PAD + POWER_H + PAD + 2
+-- Frame height for the layout above (content + trim top and bottom).
+UnitFrame.HEIGHT = PAD + HEADER_H + PAD + MORALE_H + PAD + POWER_H + PAD + 2 * Theme.TRIM
 
 function UnitFrame.New(name, title)
     local self = setmetatable({}, UnitFrame)
@@ -85,7 +85,7 @@ end
 function UnitFrame:SetCombat(inCombat)
     if inCombat ~= self.combat then
         self.combat = inCombat
-        self.frame.window:SetBackColor(Theme.Color(inCombat and "combat" or "border"))
+        self.frame:SetTrimColor(inCombat and "combat" or "border")
     end
 end
 

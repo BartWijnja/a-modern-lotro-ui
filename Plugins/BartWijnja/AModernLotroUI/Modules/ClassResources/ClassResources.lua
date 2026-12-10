@@ -16,7 +16,7 @@ local OWNER = "ClassResources"
 local POLL_INTERVAL = 0.2
 local ATTRS_RETRY_INTERVAL = 1
 local ATTRS_RETRY_LIMIT = 60
-local PLACEHOLDER_HEIGHT = 24
+local PLACEHOLDER_HEIGHT = 26
 
 A.ClassResources = A.ClassResources or { handlers = {} }
 
@@ -77,7 +77,7 @@ function ClassResources:TryAttach()
     self.attrs = attrs
     local width = self.frame:GetContentSize()
     self.handler = factory.New(self.frame.content, attrs, width, OWNER)
-    self.settings.height = self.handler:Height() + 2
+    self.settings.height = self.handler:Height() + 2 * A.Theme.TRIM
     self.frame:ApplySettings(self.settings)
     self.handler:Subscribe(function() self:UpdateLoop() end)
     self.handler:Refresh()

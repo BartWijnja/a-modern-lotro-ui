@@ -82,6 +82,29 @@ function Layout.UnregisterMovable(frame)
     end
 end
 
+-- Frames can be attached below another frame by name (settings.anchor).
+function Layout.GetFrame(name)
+    for _, frame in ipairs(Layout.movables) do
+        if frame.name == name then
+            return frame
+        end
+    end
+    return nil
+end
+
+-- Re-places every frame attached to `name` (recursively, via their own moves).
+function Layout.NotifyMoved(name, depth)
+    depth = depth or 0
+    if depth > 8 then return end -- guards against an anchor cycle
+    for _, frame in ipairs(Layout.movables) do
+        local s = frame.settings
+        if s ~= nil and s.anchor == name and frame.name ~= name then
+            frame:Reposition()
+            Layout.NotifyMoved(frame.name, depth + 1)
+        end
+    end
+end
+
 function Layout.SetUnlocked(unlocked)
     Layout.unlocked = unlocked == true
     for _, frame in ipairs(Layout.movables) do

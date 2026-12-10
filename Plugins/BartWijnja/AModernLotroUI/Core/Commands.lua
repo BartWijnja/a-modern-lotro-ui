@@ -30,6 +30,7 @@ local function ResetPositions()
         local current = profile.modules[name]
         if current ~= nil then
             current.x, current.y, current.width = defaults.x, defaults.y, defaults.width
+            current.anchor = defaults.anchor
             local module = A.Modules[name]
             if module ~= nil then
                 module:ApplySettings(current)

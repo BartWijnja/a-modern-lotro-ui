@@ -26,6 +26,23 @@ function Widgets.Box(parent, colorName, alpha)
     return c
 end
 
+-- A control showing one of the generated alpha textures on top of its parent.
+-- The textures are colourless light/shade, so the parent's theme colour shows
+-- through. Alpha blending needs the Overlay blend mode in Turbine.
+function Widgets.Overlay(parent, textureName)
+    local c = Turbine.UI.Control()
+    c:SetParent(parent)
+    c:SetMouseVisible(false)
+    if textureName ~= nil then
+        local blend = Turbine.UI.BlendMode
+        if blend ~= nil and blend.Overlay ~= nil then
+            Widgets.Try(c, "SetBlendMode", blend.Overlay)
+        end
+        Widgets.Try(c, "SetBackground", Theme.Texture(textureName))
+    end
+    return c
+end
+
 -- align: a Turbine.UI.ContentAlignment member name, e.g. "MiddleLeft".
 function Widgets.Label(parent, fontRole, colorName, align)
     local l = Turbine.UI.Label()

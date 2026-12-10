@@ -33,19 +33,21 @@ Settings.defaults = {
         -- x/y are fractions of the free screen space (see Layout.ToFraction).
         PlayerFrame = {
             enabled = true,
-            x = 0.30, y = 0.72, width = 240, height = 64,
+            x = 0.30, y = 0.72, width = 240, height = 66,
             textFormat = "values",  -- "values", "percent", "both" or "current"
             powerFormat = "values",
         },
         TargetFrame = {
             enabled = true,
-            x = 0.70, y = 0.72, width = 240, height = 64,
+            x = 0.70, y = 0.72, width = 240, height = 66,
             textFormat = "both",
             powerFormat = "percent",
         },
         ClassResources = {
             enabled = true,
-            x = 0.30, y = 0.80, width = 240, height = 24,
+            x = 0.30, y = 0.80, width = 240, height = 26,
+            -- Attached below the player frame; dragging it detaches it.
+            anchor = "PlayerFrame",
         },
     },
 }

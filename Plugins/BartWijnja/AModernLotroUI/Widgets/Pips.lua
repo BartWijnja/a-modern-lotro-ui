@@ -14,7 +14,7 @@ function Widgets.Pips(parent, count, colorName)
     self.pips = {}
     self.row = Widgets.Box(parent, nil)
     for i = 1, count do
-        local border = Widgets.Box(self.row, "border")
+        local border = Widgets.Box(self.row, "pipBorder")
         local inner = Widgets.Box(border, "pipEmpty")
         self.pips[i] = { border = border, inner = inner }
     end
@@ -32,6 +32,13 @@ function Pips:SetBounds(x, y, size, gap)
         p.border:SetSize(size, size)
         p.inner:SetPosition(1, 1)
         p.inner:SetSize(size - 2, size - 2)
+        local glossName = Theme.GlossFor(size - 2)
+        if p.gloss == nil and glossName ~= nil then
+            p.gloss = Widgets.Overlay(p.inner, glossName)
+        end
+        if p.gloss ~= nil then
+            p.gloss:SetSize(size - 2, size - 2)
+        end
     end
     return width
 end

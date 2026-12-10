@@ -1,5 +1,5 @@
--- Themed status bar: 1 px bronze trim, dark track, colored fill and centered
--- value text.
+-- Themed status bar: 1 px dark rim, dark track, colored fill with a gloss
+-- texture on top (if one exists for the bar's inner height), centered text.
 
 local A = AModernLotroUI
 local Widgets = A.Widgets
@@ -12,9 +12,10 @@ function Widgets.StatusBar(parent, colorName, fontRole)
     local self = setmetatable({}, StatusBar)
     self.colorName = colorName
     self.fraction = 0
-    self.border = Widgets.Box(parent, "border")
+    self.border = Widgets.Box(parent, "barBorder")
     self.track = Widgets.Box(self.border, "track")
     self.fill = Widgets.Box(self.track, colorName)
+    self.gloss = nil -- created in SetBounds once the height is known
     self.text = Widgets.Label(self.track, fontRole or "number", "text", "MiddleCenter")
     return self
 end
@@ -27,6 +28,10 @@ function StatusBar:SetBounds(x, y, width, height)
     self.track:SetSize(width - 2, height - 2)
     self.text:SetPosition(0, 0)
     self.text:SetSize(width - 2, height - 2)
+    local glossName = Theme.GlossFor(height - 2)
+    if self.gloss == nil and glossName ~= nil then
+        self.gloss = Widgets.Overlay(self.fill, glossName)
+    end
     self:Redraw()
 end
 
@@ -36,6 +41,9 @@ function StatusBar:Redraw()
     local w = math.floor(innerW * self.fraction + 0.5)
     self.fill:SetVisible(w > 0)
     self.fill:SetSize(math.max(w, 1), innerH)
+    if self.gloss ~= nil then
+        self.gloss:SetSize(math.max(w, 1), innerH)
+    end
 end
 
 -- Sets the fill from current/max; tolerant of nil or zero max (fill empty).
