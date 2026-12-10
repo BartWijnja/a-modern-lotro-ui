@@ -1,28 +1,30 @@
--- Guardian: current stance, plus block and parry "response" tiers 1-3.
--- When any tier of a response is available, its group glows gold so the
--- reactive skills it unlocks are hard to miss.
+-- Guardian (DESIGN.md §8, approved mockup): three slots labelled B / P / E for
+-- the block, parry and evade responses, plus the stance as short text.
+-- Inactive: dim outline and muted letter. Active: lit in the response's own
+-- colour with a short pop-in (the shared 150 ms flash). The letter is the
+-- second cue besides colour.
 --
--- API (third-party reference, verify in-game): GuardianAttributes:GetStance(),
+-- API (confirmed by /amlu probe): GuardianAttributes:GetStance(),
 -- IsBlockTier1..3Available(), IsParryTier1..3Available(); events StanceChanged
--- and IsBlockTierNAvailableChanged / IsParryTierNAvailableChanged. Other classes
--- in that reference use "IsXTierNChanged" instead, so both spellings are hooked
--- (hooking an event that doesn't exist is harmless). No evade API is listed.
+-- and both IsXTierNAvailableChanged / IsXTierNChanged spellings. A slot is lit
+-- when any tier of its response is available. There is no evade API: E stays
+-- dimmed unless a matching method appears.
 
 local A = AModernLotroUI
-local L = A.L
 local Widgets = A.Widgets
+local Theme = A.Theme
 local Callbacks = A.Callbacks
 local Call = A.SafeCall
 local Stance = A.ClassResources.Stance
 
 local PAD = 4
-local ROW_H = 18
-local PIP = 14
-local LABEL_W = 60
+local SLOT = 22
 local TIERS = 3
-local RESPONSES = { "Block", "Parry" }
--- Each response has its own colour (DESIGN.md §5: block steel, parry gold).
-local RESPONSE_COLOR = { Block = "blockResponse", Parry = "parryResponse" }
+local RESPONSES = {
+    { name = "Block", letter = "B", color = "blockResponse" },
+    { name = "Parry", letter = "P", color = "parryResponse" },
+    { name = "Evade", letter = "E", color = "evadeResponse" },
+}
 
 local Guardian = {}
 Guardian.__index = Guardian
@@ -33,57 +35,53 @@ function Guardian.New(parent, attrs, width, owner)
     self.attrs = attrs
     self.owner = owner .. ".Guardian"
     self.active = false
-    self.controls = {}
-
-    self.stance = Widgets.Label(parent, "small", "textDim", "MiddleLeft")
-    self.stance:SetPosition(PAD, PAD)
-    self.stance:SetSize(width - 2 * PAD, ROW_H)
-    table.insert(self.controls, self.stance)
-
-    self.groups = {}
-    local groupW = math.floor((width - 3 * PAD) / 2)
-    local y = PAD + ROW_H + PAD
-    for i, response in ipairs(RESPONSES) do
-        local x = PAD + (i - 1) * (groupW + PAD)
-        local glow = Widgets.Box(parent, "responseGlow")
-        glow:SetPosition(x, y)
-        glow:SetSize(groupW, ROW_H)
-        glow:SetVisible(false)
-        local label = Widgets.Label(parent, "small", "textDim", "MiddleLeft")
-        label:SetPosition(x + PAD, y)
-        label:SetSize(LABEL_W, ROW_H)
-        label:SetText(L[response])
-        local pips = Widgets.Pips(parent, TIERS, RESPONSE_COLOR[response])
-        pips:SetBounds(x + PAD + LABEL_W, y + (ROW_H - PIP) / 2, PIP, PAD)
-        self.groups[i] = { name = response, glow = glow, label = label, pips = pips, states = {},
-            flash = Widgets.Flash(glow, "responseGlow", A.Theme.colors.responseGlow[4]) }
-        table.insert(self.controls, glow)
-        table.insert(self.controls, label)
+    self.slots = {}
+    for i, r in ipairs(RESPONSES) do
+        local rim = Widgets.Box(parent, "pipBorder")
+        rim:SetPosition(PAD + (i - 1) * (SLOT + PAD), PAD)
+        rim:SetSize(SLOT, SLOT)
+        local fill = Widgets.Box(rim, "background")
+        fill:SetPosition(1, 1)
+        fill:SetSize(SLOT - 2, SLOT - 2)
+        local letter = Widgets.Label(rim, "numberSmall", "textMuted", "MiddleCenter")
+        letter:SetSize(SLOT, SLOT)
+        letter:SetText(r.letter)
+        -- Evade has no API: shown dimmed so the B/P/E layout stays stable.
+        local supported = r.name ~= "Evade" or (attrs ~= nil and attrs.IsEvadeTier1Available ~= nil)
+        if not supported then Widgets.Try(rim, "SetOpacity", 0.35) end
+        self.slots[i] = { r = r, rim = rim, fill = fill, letter = letter, supported = supported,
+                          flash = Widgets.Flash(fill, r.color, 1, 0.3) }
     end
+    local slotsW = #RESPONSES * (SLOT + PAD)
+    self.stance = Widgets.Label(parent, "small", "textDim", "MiddleRight")
+    self.stance:SetPosition(PAD + slotsW, PAD)
+    self.stance:SetSize(width - slotsW - 2 * PAD, SLOT)
     return self
 end
 
 function Guardian.Height()
-    return PAD + ROW_H + PAD + ROW_H + PAD
+    return PAD + SLOT + PAD
+end
+
+local function Available(attrs, response)
+    for tier = 1, TIERS do
+        if Call(attrs, "Is" .. response .. "Tier" .. tier .. "Available") == true then return true end
+    end
+    return false
 end
 
 function Guardian:Refresh()
     local anyActive = false
-    for _, g in ipairs(self.groups) do
-        local any = false
-        for tier = 1, TIERS do
-            local on = Call(self.attrs, "Is" .. g.name .. "Tier" .. tier .. "Available") == true
-            g.states[tier] = on
-            any = any or on
+    for _, s in ipairs(self.slots) do
+        local on = s.supported and Available(self.attrs, s.r.name)
+        if on ~= s.lit then
+            s.lit = on
+            s.rim:SetBackColor(Theme.Color(on and s.r.color or "pipBorder"))
+            s.fill:SetBackColor(Theme.Color(on and s.r.color or "background"))
+            Widgets.SetLabelColor(s.letter, on and "shadow" or "textMuted")
+            if on then s.flash:Start(Turbine.Engine.GetGameTime()) end
         end
-        g.pips:SetStates(g.states)
-        if any ~= g.lit then
-            g.lit = any
-            g.glow:SetVisible(any)
-            if any then g.flash:Start(Turbine.Engine.GetGameTime()) end
-            Widgets.SetLabelColor(g.label, any and RESPONSE_COLOR[g.name] or "textDim")
-        end
-        anyActive = anyActive or any
+        anyActive = anyActive or on
     end
     self.active = anyActive
 
@@ -100,14 +98,14 @@ function Guardian:IsActive()
 end
 
 function Guardian:IsAnimating()
-    for _, g in ipairs(self.groups) do
-        if g.flash:IsRunning() then return true end
+    for _, s in ipairs(self.slots) do
+        if s.flash:IsRunning() then return true end
     end
     return false
 end
 
 function Guardian:Animate(now)
-    for _, g in ipairs(self.groups) do g.flash:Step(now) end
+    for _, s in ipairs(self.slots) do s.flash:Step(now) end
 end
 
 function Guardian:Subscribe(onChange)
@@ -116,9 +114,9 @@ function Guardian:Subscribe(onChange)
         onChange()
     end
     Callbacks.Add(self.attrs, "StanceChanged", Changed, self.owner)
-    for _, response in ipairs(RESPONSES) do
+    for _, r in ipairs(RESPONSES) do
         for tier = 1, TIERS do
-            local base = "Is" .. response .. "Tier" .. tier
+            local base = "Is" .. r.name .. "Tier" .. tier
             Callbacks.Add(self.attrs, base .. "AvailableChanged", Changed, self.owner)
             Callbacks.Add(self.attrs, base .. "Changed", Changed, self.owner)
         end
@@ -127,10 +125,6 @@ end
 
 function Guardian:Destroy()
     Callbacks.RemoveAll(self.owner)
-    for _, c in ipairs(self.controls) do
-        c:SetVisible(false)
-    end
-    for _, g in ipairs(self.groups) do
-        g.pips:SetVisible(false)
-    end
+    for _, s in ipairs(self.slots) do s.rim:SetVisible(false) end
+    self.stance:SetVisible(false)
 end

@@ -74,7 +74,7 @@ end
 function TargetFrame:Enable()
     if self.view ~= nil then return end
     self.player = Turbine.Gameplay.LocalPlayer.GetInstance()
-    self.view = A.UnitFrame.New(OWNER, L["TargetFrameName"])
+    self.view = A.UnitFrame.New(OWNER, L["TargetFrameName"], { mirror = true })
     self.view:ApplySettings(self.settings)
     Callbacks.Add(self.player, "TargetChanged", function()
         self:SetTarget(Call(self.player, "GetTarget"))

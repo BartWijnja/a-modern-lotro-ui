@@ -112,7 +112,8 @@ AModernLotroUI.Locale.Register("en", {
 -- Action bars (Phase 5)
 AModernLotroUI.Locale.Register("en", {
     ActionBarName = "Action bar %d", TabActionBars = "Action bars", OptActionBars = "Action bars",
-    OptActionBarsHelp = "Drag skills or items onto a slot to place them; they are saved per profile. "
+    OptActionBarsHelp = "Type /amlu unlock to show empty slots, then drag skills or items onto them; "
+        .. "they are saved per profile. "
         .. "LOTRO doesn't let plugin bars have key bindings, so these are used by clicking.",
     OptSlots = "Slots", OptSlotSize = "Slot size", OptSpacing = "Spacing", OptVisibility = "Show",
     VisAlways = "Always", VisCombat = "Only in combat", VisHover = "Only on mouse-over",

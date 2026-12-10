@@ -70,18 +70,42 @@ function tests.unlocked_frames_never_look_faded(T)
     T.eq(opacity, 1)
 end
 
-function tests.combat_marker_shows_in_combat(T)
+function tests.combat_turns_trim_bright_gold(T)
     local state = Fake.Install({ attrs = ChampionAttrs() })
     local A = Fake.LoadPlugin()
     local view = A.Modules.PlayerFrame.view
-    T.eq(view.combatMark:IsVisible(), false)
+    T.eq(view.frame.trimColor, "border")
     state.player.inCombat = true
     Fake.Fire(state.player, "InCombatChanged")
-    T.eq(view.combatMark:IsVisible(), true)
+    T.eq(view.frame.trimColor, "combat")
+    T.eq(view.frame.trim.top.edge:GetBackColor(), A.Theme.Color("combat"))
     T.eq(view.frame.fadeFactor or 1, 1, "never faded in combat")
 end
 
-function tests.full_fervour_flashes_briefly(T)
+function tests.low_morale_and_dead_states(T)
+    local state = Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    local view = A.Modules.PlayerFrame.view
+    state.player.stats.Morale = 3000
+    Fake.Fire(state.player, "MoraleChanged")
+    T.eq(view.lowMark:IsVisible(), true, "marker below 30%")
+    T.eq(view.morale.colorName, "moraleLow")
+    T.eq(view.morale.rimColor, "moraleLow", "second cue besides colour")
+    state.player.stats.Morale = 0
+    Fake.Fire(state.player, "MoraleChanged")
+    T.eq(view.morale.text:GetText(), "Dead")
+    T.eq(view.lowMark:IsVisible(), false)
+    T.eq(view.morale:GetFraction(), 1, "full grey bar")
+end
+
+function tests.target_frame_is_mirrored(T)
+    Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    T.eq(A.Modules.TargetFrame.view.mirror, true)
+    T.eq(A.Modules.PlayerFrame.view.mirror, false)
+end
+
+function tests.full_fervour_glows_steadily(T)
     local attrs = ChampionAttrs(4)
     local state = Fake.Install({ attrs = attrs })
     local A = Fake.LoadPlugin()
@@ -90,12 +114,8 @@ function tests.full_fervour_flashes_briefly(T)
     attrs.fervor = 5
     Fake.Fire(attrs, "FervorChanged")
     T.eq(cr.handler.glow:IsVisible(), true, "glow at full fervour")
-    T.ok(cr.handler:IsAnimating(), "flash started")
-    T.ok(cr.frame.window._updates, "updates on for the flash")
-    Tick(state, cr.frame.window, 0.1)
-    T.ok(cr.handler:IsAnimating(), "still flashing")
-    Tick(state, cr.frame.window, 0.2)
-    T.eq(cr.handler:IsAnimating(), false, "flash done within 0.3 s")
+    T.eq(cr.handler:IsAnimating(), false, "steady glow, no flash (DESIGN.md 8)")
+    T.ok(state ~= nil)
     attrs.fervor = 3
     Fake.Fire(attrs, "FervorChanged")
     T.eq(cr.handler.glow:IsVisible(), false)
@@ -113,10 +133,12 @@ function tests.guardian_response_flashes(T)
     local cr = A.Modules.ClassResources
     attrs.parry[1] = true
     Fake.Fire(attrs, "IsParryTier1AvailableChanged")
-    T.ok(cr.handler.groups[2].flash:IsRunning(), "parry flashes")
-    T.eq(cr.handler.groups[1].flash:IsRunning(), false)
-    Tick(state, cr.frame.window, 0.3)
-    T.eq(cr.handler:IsAnimating(), false)
+    T.ok(cr.handler.slots[2].flash:IsRunning(), "parry pops in")
+    T.eq(cr.handler.slots[1].flash:IsRunning(), false)
+    Tick(state, cr.frame.window, 0.1)
+    T.ok(cr.handler:IsAnimating(), "still popping in")
+    Tick(state, cr.frame.window, 0.1)
+    T.eq(cr.handler:IsAnimating(), false, "done within 150 ms")
     NoErrors(T, A)
 end
 
@@ -134,7 +156,7 @@ function tests.hud_fonts_are_at_least_14px(T)
     for role, name in pairs(A.Theme.fonts) do
         if role ~= "mono" then
             local size = tonumber(name:match("(%d+)$"))
-            T.ok(size ~= nil and size >= 14, role .. " font is " .. name)
+            T.ok(size ~= nil and size >= 13, role .. " font is " .. name)
         end
     end
 end

@@ -1,6 +1,9 @@
--- Movable themed frame, built in layers (outside in):
---   soft shadow (SHADOW px, outside the frame) > 2 px gold trim with a bevel >
---   dark panel with parchment grain > content.
+-- Movable themed frame. Three styles (DESIGN.md §6):
+--   "window": floating windows. Soft shadow (SHADOW px, outside the frame) >
+--             2 px trim with a bevel > dark panel with subtle grain > content.
+--   "plain":  combat frames, the plainest part of the UI: 1 px bronze trim on
+--             an ink-brown surface; no shadow, bevel or grain.
+--   "bare":   no container at all (action bars): only the content.
 -- The window is bigger than the visible frame by the shadow on every side;
 -- settings.width/height are the visible frame size.
 --
@@ -17,8 +20,6 @@ local Layout = A.Layout
 local Theme = A.Theme
 local Callbacks = A.Callbacks
 
-local S, T = Theme.SHADOW, Theme.TRIM
-
 -- Idle fade (contextual visibility): when a module reports "idle", the frame
 -- waits FADE_HOLD seconds, then fades to settings.idleOpacity over FADE_OUT.
 -- Becoming active again restores full opacity instantly: critical info must
@@ -32,7 +33,15 @@ end
 local Frame = {}
 Frame.__index = Frame
 
+local STYLES = {
+    window = { shadow = Theme.SHADOW, trim = Theme.TRIM, bevel = true, grain = true, back = "background" },
+    plain = { shadow = 0, trim = 1, bevel = false, grain = false, back = "background" },
+    bare = { shadow = 0, trim = 0, bevel = false, grain = false, back = nil },
+}
+Widgets.FRAME_STYLES = STYLES
+
 local function BuildShadow(self, w)
+    if self.S == 0 then return end
     self.shadow = {}
     for _, side in ipairs({ "top", "bottom", "left", "right", "tl", "tr", "bl", "br" }) do
         self.shadow[side] = Widgets.Overlay(w, "shadow_" .. side)
@@ -40,18 +49,22 @@ local function BuildShadow(self, w)
 end
 
 local function BuildTrim(self, w)
+    if self.T == 0 then return end
     self.trim = {}
     for _, side in ipairs({ "top", "bottom", "left", "right" }) do
         local edge = Widgets.Box(w, "border")
-        self.trim[side] = { edge = edge, bevel = Widgets.Overlay(edge, "trim_" .. side) }
+        self.trim[side] = { edge = edge, bevel = self.bevel and Widgets.Overlay(edge, "trim_" .. side) or nil }
     end
 end
 
 -- name: owner id for callbacks and anchors; title: localized label for unlock mode.
 -- opts.interactive: the frame takes mouse clicks while locked (e.g. clicking a
 -- fellowship member to target them); other frames let clicks pass through.
+-- opts.style: "window" (default), "plain" or "bare".
 function Widgets.Frame(name, title, opts)
     local self = setmetatable({}, Frame)
+    local style = STYLES[opts ~= nil and opts.style or "window"] or STYLES.window
+    self.S, self.T, self.bevel = style.shadow, style.trim, style.bevel
     self.name = name
     self.interactive = opts ~= nil and opts.interactive == true
     self.shown = false
@@ -63,8 +76,8 @@ function Widgets.Frame(name, title, opts)
     self.window = w
     BuildShadow(self, w)
     BuildTrim(self, w)
-    self.content = Widgets.Box(w, "background")
-    self.grain = Widgets.Overlay(self.content, "panel_grain")
+    self.content = Widgets.Box(w, style.back)
+    self.grain = style.grain and Widgets.Overlay(self.content, "panel_grain") or nil
 
     local handle = Widgets.Box(w, "accent", 0.45)
     handle:SetMouseVisible(true)
@@ -87,6 +100,7 @@ function Widgets.Frame(name, title, opts)
         if not self.dragging then return end
         self.dragging = false
         -- Snap the visible frame (not the shadow) to the grid.
+        local S = self.S
         w:SetPosition(Layout.Snap(w:GetLeft() + S) - S, Layout.Snap(w:GetTop() + S) - S)
         if self.settings ~= nil then
             -- false, not nil: nil would be refilled from the defaults on load.
@@ -105,9 +119,22 @@ function Widgets.Frame(name, title, opts)
 end
 
 function Frame:Resize(width, height)
+    local S, T = self.S, self.T
     local w = self.window
     w:SetSize(width + 2 * S, height + 2 * S)
-    local sh = self.shadow
+    self:LayoutShadow(width, height)
+    self:LayoutTrim(width, height)
+    self.content:SetPosition(S + T, S + T)
+    self.content:SetSize(width - 2 * T, height - 2 * T)
+    if self.grain ~= nil then self.grain:SetSize(width - 2 * T, height - 2 * T) end
+    self.handle:SetPosition(S, S)
+    self.handle:SetSize(width, height)
+    self.handleLabel:SetSize(width, height)
+end
+
+function Frame:LayoutShadow(width, height)
+    local sh, S = self.shadow, self.S
+    if sh == nil then return end
     sh.tl:SetPosition(0, 0)
     sh.tr:SetPosition(S + width, 0)
     sh.bl:SetPosition(0, S + height)
@@ -121,8 +148,11 @@ function Frame:Resize(width, height)
     sh.left:SetSize(S, height)
     sh.right:SetPosition(S + width, S)
     sh.right:SetSize(S, height)
+end
 
-    local tr = self.trim
+function Frame:LayoutTrim(width, height)
+    local tr, S, T = self.trim, self.S, self.T
+    if tr == nil then return end
     local rects = {
         top = { S, S, width, T },
         bottom = { S, S + height - T, width, T },
@@ -132,20 +162,13 @@ function Frame:Resize(width, height)
     for side, r in pairs(rects) do
         tr[side].edge:SetPosition(r[1], r[2])
         tr[side].edge:SetSize(r[3], r[4])
-        tr[side].bevel:SetSize(r[3], r[4])
+        if tr[side].bevel ~= nil then tr[side].bevel:SetSize(r[3], r[4]) end
     end
-
-    self.content:SetPosition(S + T, S + T)
-    self.content:SetSize(width - 2 * T, height - 2 * T)
-    self.grain:SetSize(width - 2 * T, height - 2 * T)
-    self.handle:SetPosition(S, S)
-    self.handle:SetSize(width, height)
-    self.handleLabel:SetSize(width, height)
 end
 
 -- Visible frame rectangle on screen (without the shadow), including scale.
 function Frame:GetRect()
-    local w = self.window
+    local w, S = self.window, self.S
     local k = self.scale or 1
     return w:GetLeft() + S * k, w:GetTop() + S * k, (w:GetWidth() - 2 * S) * k, (w:GetHeight() - 2 * S) * k
 end
@@ -219,6 +242,7 @@ function Frame:Reposition()
     if anchor ~= nil and anchor ~= self then
         local left, top, _, height = anchor:GetRect()
         local k = self.scale or 1
+        local S = self.S
         w:SetPosition(math.floor(left - S * k + 0.5), math.floor(top + height + Theme.GRID - S * k + 0.5))
         return
     end
@@ -248,7 +272,7 @@ function Frame:SetTrimColor(colorName)
     if colorName == self.trimColor then return end
     self.trimColor = colorName
     local color = Theme.Color(colorName)
-    for _, t in pairs(self.trim) do
+    for _, t in pairs(self.trim or {}) do
         t.edge:SetBackColor(color)
     end
 end
@@ -271,6 +295,7 @@ function Frame:SetUnlocked(unlocked)
     self.window:SetMouseVisible(unlocked or self.interactive)
     self:UpdateVisibility()
     self:ApplyOpacity()
+    if self.onUnlockChanged ~= nil then self.onUnlockChanged(unlocked) end
 end
 
 -- Several users (the module, the fade) can want per-frame updates; they

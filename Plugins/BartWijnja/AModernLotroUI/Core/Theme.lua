@@ -74,15 +74,15 @@ local Theme = {
         },
         -- Names of Turbine.UI.Lotro.Font members. Looked up defensively, so a
         -- font missing from the client falls back instead of erroring.
-        -- HUD text is 14 px or larger (readable at a glance); the critical
-        -- numbers (morale) are 16 px. Only the debug log uses 12 px.
+        -- DESIGN.md §4: bar numbers 13-14 px, unit names 14-16 px, titles
+        -- 16-18 px in the display font; nothing below 12 px.
         fonts = {
             title = "TrajanPro16",
-            name = "TrajanPro16",
+            name = "TrajanPro14",
             body = "Verdana14",
-            small = "Verdana14",
-            number = "Verdana16",
-            numberSmall = "Verdana14",
+            small = "Verdana13",
+            number = "Verdana14",
+            numberSmall = "Verdana13",
             mono = "Verdana12",
         },
     },

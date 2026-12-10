@@ -82,16 +82,35 @@ def state_of(t):
     return "normal"
 
 
-# Minimum share of opaque pixels in the official image for us to redraw it as
-# a rectangle. Shaped art (round portraits, curved bars, ornaments) would turn
-# into ugly blocks, so it keeps the game's own look.
-SOLID_ENOUGH = {"panel": 0.9, "edge": 0.9, "titlebar": 0.9, "tab": 0.75, "button": 0.75}
+# DESIGN.md "one designed object": every piece of the game's chrome is either
+# redrawn in our style (square corners, as DESIGN.md §6 picks) or neutralized
+# (transparent). Default chrome is never left next to ours. Icons and pictures
+# are content and stay.
+#
+# Chrome whose official image is almost entirely empty (no visible pixels at
+# all, not merely translucent) is a decorative overlay (glow, filigree frame):
+# redrawing it as a block would cover content, so it is neutralized instead.
+# Translucent backgrounds (e.g. chat boxes) are fully covered and get redrawn.
+MOSTLY_EMPTY = 0.15
+ORNAMENT = {"adorn", "ornament", "ornate", "curl", "filigree", "flourish", "glow", "shine",
+            "sparkle", "banner", "crown", "endcap", "decoration", "deco", "trim", "flare"}
 
 
-def classify(name, w, h, opaque=1.0):
+# Functional pieces are never neutralized, whatever their name says.
+FUNCTIONAL = ("button", "toggle", "slot", "hook", "slider", "check", "tab")
+
+
+def classify(name, w, h, covered=1.0):
     kind = classify_by_name(name, w, h)
-    if kind is not None and opaque < SOLID_ENOUGH.get(kind[0], 0.0):
+    low = name.lower()
+    if kind is None:
+        t = tokens(name)
+        if (t & ORNAMENT and not t & SKIP and "vitals" not in low and "chargen" not in low
+                and "icon" not in low and not any(f in low for f in FUNCTIONAL) and w > 0 and h > 0):
+            return ("clear",)
         return None
+    if kind[0] in ("panel", "edge", "titlebar") and covered < MOSTLY_EMPTY and not any(f in low for f in FUNCTIONAL):
+        return ("clear",)
     return kind
 
 
@@ -120,6 +139,9 @@ def classify_by_name(name, w, h):
         return ("tab", state_of(t), side_of(t))
     if "textbutton" in t or "im" in t and "button" in t or ("button" in t and t & {"left", "mid", "right"}):
         return ("button", state_of(t), side_of(t) or ("" if "mid" in t else None))
+    if t & {"button", "buttons"} and t & {"blue", "gold", "silver", "text", "generic", "base"}:
+        # Plain coloured buttons (e.g. the blue "Enhance Character") get ours.
+        return ("button", state_of(t), None)
     if t & {"button", "buttons"}:
         return None  # buttons with their own picture
     side = side_of(t)
@@ -268,8 +290,8 @@ def load_assets():
             if line.startswith("#") or not line.strip():
                 continue
             parts = line.rstrip("\n").split("\t")
-            opaque = float(parts[4]) if len(parts) > 4 else 1.0
-            out.append((parts[0], int(parts[1]), int(parts[2]), opaque))
+            covered = float(parts[5]) if len(parts) > 5 else 1.0
+            out.append((parts[0], int(parts[1]), int(parts[2]), covered))
     return out
 
 
@@ -288,8 +310,8 @@ def write_definition(names):
 def plan():
     """(name, w, h, kind) for every asset we replace."""
     out = []
-    for name, w, h, opaque in load_assets():
-        kind = classify(name, w, h, opaque)
+    for name, w, h, covered in load_assets():
+        kind = classify(name, w, h, covered)
         if kind is not None:
             out.append((name, w, h, kind))
     return out

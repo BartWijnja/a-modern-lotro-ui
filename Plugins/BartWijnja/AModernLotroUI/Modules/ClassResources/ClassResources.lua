@@ -108,7 +108,7 @@ function ClassResources:Enable()
     self.className = ClassResources.GetClassName(self.player)
     A.Log.Debug(OWNER, "class: " .. tostring(self.className))
 
-    self.frame = A.Widgets.Frame(OWNER, L["ClassResourcesName"])
+    self.frame = A.Widgets.Frame(OWNER, L["ClassResourcesName"], { style = "plain" })
     self.settings.height = PLACEHOLDER_HEIGHT
     self.frame:ApplySettings(self.settings)
     self.inCombat = Call(self.player, "IsInCombat") == true

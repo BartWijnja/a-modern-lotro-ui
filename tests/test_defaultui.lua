@@ -45,9 +45,10 @@ function tests.migration_v2_hides_and_lifts_bars(T)
     A = Fake.LoadPlugin()
     p = A.Settings.Get()
     T.eq(p.modules.DefaultUI.hideVitals, true)
-    T.eq(p.modules.ActionBars.bars[1].y, 0.90, "default spot lifted")
+    T.eq(p.modules.ActionBars.bars[1].y, 0.815, "v2 then v3: from the old default to the combat-zone layout")
     T.eq(p.modules.ActionBars.bars[2].y, 0.5, "moved bar kept")
-    T.eq(A.Settings.store.version, 2)
+    T.eq(A.Settings.store.version, 3)
+    T.eq(p.modules.ActionBars.bars[1].spacing, 4)
 end
 
 function tests.hide_and_restore(T)
