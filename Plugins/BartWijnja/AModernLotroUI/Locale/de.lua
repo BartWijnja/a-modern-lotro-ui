@@ -135,3 +135,12 @@ AModernLotroUI.Locale.Register("de", {
     OptSort = "Sortierung (nur Ansicht)", OptWalletHelp = "Hake die Währungen an, die unter den Taschen stehen sollen.",
     OptNoWallet = "Deine Geldbörse ist leer.",
 })
+
+-- Standard-Oberfläche und Skin (Phase 7)
+AModernLotroUI.Locale.Register("de", {
+    OptGameUI = "Fenster des Spiels",
+    OptGameUIHelp = "Blendet die Fenster des Spiels aus, die diese Oberfläche ersetzt. Sie kommen zurück, wenn du "
+        .. "die Haken entfernst oder das Plugin entlädst.",
+    OptHideVitals = "Moral-/Kraftfenster des Spiels ausblenden", OptHideTarget = "Zielfenster des Spiels ausblenden",
+    OptHideParty = "Gemeinschaftsfenster des Spiels ausblenden",
+})

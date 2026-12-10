@@ -90,6 +90,10 @@ Settings.defaults = {
             replaceDefault = false, -- hide the game's bags; the bag key opens this window
             wallet = {},            -- currency name -> true
         },
+        DefaultUI = {
+            enabled = true,
+            hideVitals = false, hideTarget = false, hideParty = false,
+        },
         Options = {
             x = 0.5, y = 0.3, width = 560, height = 600,
         },

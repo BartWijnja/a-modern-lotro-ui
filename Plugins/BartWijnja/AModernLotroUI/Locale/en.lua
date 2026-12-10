@@ -130,3 +130,12 @@ AModernLotroUI.Locale.Register("en", {
     OptSort = "Sort (view only)", OptWalletHelp = "Tick the currencies to show under your bags.",
     OptNoWallet = "Your wallet is empty.",
 })
+
+-- Default game UI and skin (Phase 7)
+AModernLotroUI.Locale.Register("en", {
+    OptGameUI = "The game's own windows",
+    OptGameUIHelp = "Hide the game's windows that this UI replaces. They come back when you untick these "
+        .. "or unload the plugin.",
+    OptHideVitals = "Hide the game's morale/power window", OptHideTarget = "Hide the game's target window",
+    OptHideParty = "Hide the game's fellowship window",
+})

@@ -96,6 +96,12 @@ Options.AddTab("general", "TabGeneral", {
           Options.RequestRebuild()
       end },
 
+    { type = "header", label = "OptGameUI" },
+    { type = "text", label = "OptGameUIHelp", height = 36 },
+    { type = "toggle", label = "OptHideVitals", scope = "module", module = "DefaultUI", key = "hideVitals" },
+    { type = "toggle", label = "OptHideTarget", scope = "module", module = "DefaultUI", key = "hideTarget" },
+    { type = "toggle", label = "OptHideParty", scope = "module", module = "DefaultUI", key = "hideParty" },
+
     { type = "header", label = "OptPositions" },
     { type = "text", label = "OptPositionsHelp", height = 36 },
     { type = "button", label = "OptResetPositions", confirm = true, onClick = function()

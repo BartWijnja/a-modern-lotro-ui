@@ -3,3 +3,6 @@ dist/
 .idea/
 .claude/worktrees/
 .claude/settings.local.json
+# Generated skin images (python art-src/generate_skin.py; deploy/package run it)
+ui/skins/AModernLotroUI/*.tga
+art-src/skin_preview.png
