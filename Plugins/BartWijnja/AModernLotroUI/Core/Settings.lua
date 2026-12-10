@@ -1,0 +1,214 @@
+-- Settings: defaults, profiles, versioned migrations, save/load.
+--
+-- Storage layout:
+--   account scope   "AModernLotroUI_Profiles"  { version = 1, profiles = { [name] = profile } }
+--   character scope "AModernLotroUI_Character" { profile = "<name>" }
+-- Profiles are shared across the account; each character remembers which one it
+-- uses (by default a profile named after the character). Everything goes
+-- through Serialize so numbers survive German/French clients.
+
+local A = AModernLotroUI
+
+local Settings = {
+    CURRENT_VERSION = 1,
+    ACCOUNT_KEY = "AModernLotroUI_Profiles",
+    CHARACTER_KEY = "AModernLotroUI_Character",
+    store = nil,       -- decoded account data
+    profileName = nil, -- active profile for this character
+}
+A.Settings = Settings
+
+Settings.defaults = {
+    general = {
+        language = "auto", -- "auto", "en", "de" or "fr"
+        verbose = false,
+    },
+    theme = {},            -- overrides for Theme.defaults (colors, fonts)
+    modules = {
+        Debug = {
+            enabled = true,
+            visible = false,
+            x = 0.65, y = 0.15, width = 520, height = 360,
+        },
+    },
+}
+
+-- migrations[n] upgrades one profile from version n-1 to version n.
+-- Never remove entries: a player may skip several releases.
+Settings.migrations = {}
+
+-- Storage backend; replaced by a fake in the offline tests.
+Settings.storage = {
+    Load = function(scope, key)
+        return Turbine.PluginData.Load(scope, key)
+    end,
+    Save = function(scope, key, data)
+        Turbine.PluginData.Save(scope, key, data)
+    end,
+    AccountScope = function() return Turbine.DataScope.Account end,
+    CharacterScope = function() return Turbine.DataScope.Character end,
+}
+
+function Settings.DeepCopy(value)
+    if type(value) ~= "table" then
+        return value
+    end
+    local out = {}
+    for k, v in pairs(value) do
+        out[k] = Settings.DeepCopy(v)
+    end
+    return out
+end
+
+-- Fills in anything missing from `defaults` without touching existing values.
+function Settings.MergeDefaults(target, defaults)
+    for k, v in pairs(defaults) do
+        if target[k] == nil then
+            target[k] = Settings.DeepCopy(v)
+        elseif type(v) == "table" and type(target[k]) == "table" then
+            Settings.MergeDefaults(target[k], v)
+        end
+    end
+    return target
+end
+
+function Settings.NewProfile()
+    return Settings.DeepCopy(Settings.defaults)
+end
+
+-- Brings a store up to CURRENT_VERSION. A failing migration is logged and
+-- skipped for that profile rather than wiping it.
+function Settings.Migrate(store)
+    local from = tonumber(store.version) or 0
+    for v = from + 1, Settings.CURRENT_VERSION do
+        local migrate = Settings.migrations[v]
+        if migrate ~= nil then
+            for name, profile in pairs(store.profiles) do
+                local ok, err = pcall(migrate, profile, store)
+                if not ok and A.Log ~= nil then
+                    A.Log.Error("Settings", "migration to v" .. v .. " failed for '"
+                        .. tostring(name) .. "': " .. tostring(err))
+                end
+            end
+        end
+    end
+    if from < Settings.CURRENT_VERSION then
+        store.version = Settings.CURRENT_VERSION
+    end
+    return store
+end
+
+local function SafeLoad(scopeFn, key)
+    local ok, data = pcall(function()
+        return Settings.storage.Load(scopeFn(), key)
+    end)
+    if not ok then
+        if A.Log ~= nil then A.Log.Error("Settings", "load failed: " .. tostring(data)) end
+        return nil
+    end
+    if type(data) ~= "table" then
+        return nil
+    end
+    return A.Serialize.Decode(data)
+end
+
+local function UniqueName(base, profiles)
+    if profiles[base] == nil then
+        return base
+    end
+    local i = 2
+    while profiles[base .. " (" .. i .. ")"] ~= nil do
+        i = i + 1
+    end
+    return base .. " (" .. i .. ")"
+end
+
+-- Loads (or creates) the store and this character's profile. Returns the profile.
+function Settings.Load(characterName)
+    local store = SafeLoad(Settings.storage.AccountScope, Settings.ACCOUNT_KEY) or {}
+    if type(store.profiles) ~= "table" then
+        store.profiles = {}
+    end
+    Settings.Migrate(store)
+
+    local charData = SafeLoad(Settings.storage.CharacterScope, Settings.CHARACTER_KEY) or {}
+    local name = charData.profile
+    if type(name) ~= "string" or store.profiles[name] == nil then
+        -- First run for this character (or its profile was deleted). A name
+        -- clash means another character (e.g. on another server) owns it.
+        name = UniqueName(characterName or "Default", store.profiles)
+        store.profiles[name] = Settings.NewProfile()
+    end
+
+    Settings.MergeDefaults(store.profiles[name], Settings.defaults)
+    Settings.store = store
+    Settings.profileName = name
+    return store.profiles[name]
+end
+
+function Settings.Save()
+    if Settings.store == nil then
+        return
+    end
+    local s = Settings.storage
+    s.Save(s.AccountScope(), Settings.ACCOUNT_KEY, A.Serialize.Encode(Settings.store))
+    s.Save(s.CharacterScope(), Settings.CHARACTER_KEY,
+        A.Serialize.Encode({ profile = Settings.profileName }))
+end
+
+function Settings.Get()
+    if Settings.store == nil then
+        return nil
+    end
+    return Settings.store.profiles[Settings.profileName]
+end
+
+function Settings.GetProfileName()
+    return Settings.profileName
+end
+
+function Settings.GetProfileNames()
+    local names = {}
+    if Settings.store ~= nil then
+        for name in pairs(Settings.store.profiles) do
+            names[#names + 1] = name
+        end
+    end
+    table.sort(names)
+    return names
+end
+
+-- Copies profile `from` into a new or existing profile `to` (deep copy).
+function Settings.CopyProfile(from, to)
+    local profiles = Settings.store.profiles
+    if profiles[from] == nil or from == to then
+        return false
+    end
+    profiles[to] = Settings.DeepCopy(profiles[from])
+    return true
+end
+
+function Settings.UseProfile(name)
+    if Settings.store.profiles[name] == nil then
+        return false
+    end
+    Settings.profileName = name
+    return true
+end
+
+function Settings.DeleteProfile(name)
+    if name == Settings.profileName or Settings.store.profiles[name] == nil then
+        return false -- never delete the profile in use
+    end
+    Settings.store.profiles[name] = nil
+    return true
+end
+
+function Settings.ResetProfile(name)
+    name = name or Settings.profileName
+    if Settings.store.profiles[name] == nil then
+        return false
+    end
+    Settings.store.profiles[name] = Settings.NewProfile()
+    return true
+end

@@ -1,0 +1,246 @@
+# A Modern LOTRO UI — project brief for Claude Code
+
+This file is the single source of truth for this repository. Read it fully before writing code, and keep it up to date as decisions are made (add them to **Decision log** at the bottom).
+
+- **Repo:** `BartWijnja/a-modern-lotro-ui`
+- **Author (in plugin metadata):** BartWijnja
+- **Display name:** A Modern LOTRO UI
+- **Internal identifier:** `AModernLotroUI` (Lua package paths use dots, so no hyphens in folder or package names)
+- **Slash command:** `/amlu` (alias `/modernui`)
+- **Audience:** public release on LOTRO Interface (lotrointerface.com). Treat everything as code other people will install: polished, configurable, no hard-coded personal setup.
+
+## 1. What we are building
+
+A replacement UI for *The Lord of the Rings Online*, made of two parts that ship in one zip:
+
+1. **A Lua plugin** (`AModernLotroUI`) that adds new, better UI elements: unit frames, action bars, buff/debuff/cooldown tracking, and a combined bags + wallet window.
+2. **A matching skin** (`AModernLotroUI` skin) that restyles, shrinks or hides the default windows the plugin replaces or doesn't touch, so the whole screen looks consistent.
+
+Lua plugins **cannot switch off most built-in windows**. Hiding or shrinking the default versions of replaced elements is the skin's job (plus instructions telling players which options to turn off). Keep that split in mind for every module.
+
+### Visual direction: refined Tolkien theme
+Modern usability, classic look. Not flat/ElvUI.
+- Dark parchment / deep brown backgrounds with subtle texture, thin gold or bronze trims, soft shadows.
+- Serif display font for titles (LOTRO's Trajan Pro / Book Antiqua style fonts); readable sans font for numbers.
+- Much tidier than the default: consistent spacing grid (4 px), aligned edges, fewer ornaments, clear hierarchy, larger and readable numbers.
+- Health = deep red, power = blue, class resources with their own accent colors. All colors live in one theme table so players can change them.
+- Every frame must remain readable at the game's Global UI Scale settings (added in Update 46.1, early 2026; plugins scale with the global setting by default). Test at 100% and at a large scale.
+
+### Classes the author plays (test these first, but support all classes)
+- **Guardian:** stance display; **block / parry / evade reactive "response" events**, which unlock skills and matter a lot for the rotation. Make them very visible (glow or flash near the player frame or action bar).
+- **Champion:** **fervour pips** (0–5) and current stance (Fervour / Glory / Ardour or whatever the current class build calls them).
+- Other classes: show their resource if the API exposes it (Rune-keeper attunement, Beorning wrath, Hunter focus, Captain readied states, Lore-master pet, Brawler mettle, etc.). If not exposed, degrade gracefully and show nothing.
+
+## 2. Platform and technical facts
+
+- LOTRO plugins run **Lua 5.1** in a sandbox. There is **no `io`, no `os.execute`, no networking, no `require` of arbitrary files.** Use the game's `import "Path.To.File"` (dotted path relative to the `Plugins` folder, no `.lua`).
+- API packages: `Turbine`, `Turbine.Gameplay`, `Turbine.UI`, `Turbine.UI.Lotro` (plus `Turbine.Gameplay.Attributes` for class attributes).
+- **Never invent API calls.** The API surface is small and some names are counter-intuitive. Before using a function or event, confirm it exists in the official Turbine API docs (the `Turbine` docs zip distributed via the LOTRO forums / LOTRO Interface) or in the LOTRO Interface wiki API reference (`lotrointerface.com/wiki`, "LotRO API Reference"). If you can't verify something, write the code defensively (check for `nil` before calling) and add it to **Open API questions** in this file so the author can check it in-game.
+- **Events are single-slot fields** (for example `player.MoraleChanged = function(sender, args) ... end`). Assigning one overwrites any other handler, including other plugins'. Write and always use an `AddCallback(object, eventName, fn)` / `RemoveCallback(...)` helper that supports multiple handlers, and **remove every callback in the plugin's Unload handler**.
+- Plugins get a `plugin` global. Use `plugin.Load` / `plugin.Unload` for startup and teardown.
+- Saved data: `Turbine.PluginData.Save(scope, key, table)` and `.Load(...)` with `Turbine.DataScope.Character`, `.Server` or `.Account`. **Known gotcha:** on German and French clients, numbers can be saved with a decimal comma and fail to load correctly. Serialize all numbers as strings (or use a small encoder) and parse them back with a locale-safe function. Write a unit test for this.
+- Debug output: `Turbine.Shell.WriteLine(text)` writes to the chat window. Slash commands: `Turbine.ShellCommand` + `Turbine.Shell.AddCommand("amlu;modernui", cmd)`, removed on unload.
+- Per-frame work: `control:SetWantsUpdates(true)` + `Update` event. Use it **sparingly**: throttle to what's needed (for example timers at ~10 Hz, not every frame) and turn updates off when nothing is animating. Prefer events over polling. Time comes from `Turbine.Engine.GetGameTime()`.
+- Images: `.tga` (with alpha) or `.jpg`, referenced by path relative to `Plugins`, for example `"BartWijnja/AModernLotroUI/Resources/Frames/unitframe_bg.tga"`. Keep the source art (PSD/SVG) in `art-src/`, not in the shipped plugin folder.
+- **Native controls do the hard parts.** `Turbine.UI.Lotro.Quickslot` renders cooldowns and fires the skill. `Turbine.UI.Lotro.ItemControl` shows real items with their tooltips. `Turbine.UI.Lotro.EffectDisplay` shows an effect icon with its tooltip. Wrap these instead of reimplementing them.
+- Localization: client language via `Turbine.Engine.GetLanguage()`. Skill, item and effect **names come back in the client's language**, so never match on English names. Use IDs or data from the API where possible; where names are unavoidable, keep per-language lookup tables.
+- No automation: plugins can't act without a player click. Don't try to work around this.
+
+## 3. Repository layout
+
+```
+a-modern-lotro-ui/
+  CLAUDE.md                      ← this file
+  README.md                      ← player-facing: features, install, commands, FAQ
+  CHANGELOG.md
+  LICENSE                        ← see Open decisions
+  .luacheckrc
+  Plugins/
+    BartWijnja/
+      AModernLotroUI.plugin      ← XML descriptor
+      AModernLotroUI/
+        Main.lua                 ← entry point: imports, init, Load/Unload
+        Core/
+          Callbacks.lua          ← AddCallback/RemoveCallback
+          Class.lua              ← tiny OOP helper (or use Turbine.Object inheritance)
+          Settings.lua           ← defaults, profiles, save/load, migrations
+          Serialize.lua          ← locale-safe number handling
+          Locale.lua             ← string tables, language detection
+          Theme.lua              ← colors, fonts, textures, spacing
+          Layout.lua             ← positions stored as screen fractions, unlock mode
+          Log.lua                ← debug log (chat + debug window)
+          Commands.lua           ← /amlu
+        Locale/
+          en.lua  de.lua  fr.lua
+        Widgets/                 ← reusable themed pieces: Frame, StatusBar, Pips, Icon, Button, Tooltip, Slider, Checkbox, Dropdown, ColorPicker
+        Modules/
+          UnitFrames/            ← Player, Target, Fellowship, Raid
+          ClassResources/        ← Guardian, Champion, others
+          ActionBars/
+          Auras/                 ← buffs, debuffs, cooldown tracking
+          Bags/                  ← combined backpack + wallet
+          Options/               ← in-game options window
+          Debug/                 ← debug log window
+        Resources/               ← .tga/.jpg shipped with the plugin
+  ui/
+    skins/
+      AModernLotroUI/
+        SkinDefinition.xml
+        (textures)
+  art-src/                       ← source art, not shipped
+  tools/
+    deploy.ps1                   ← copy Plugins + skin into the player's LOTRO folder
+    package.ps1                  ← build the release zip
+  tests/                         ← offline tests with API stubs (see §8)
+```
+
+The `.plugin` descriptor (verify the element names against the docs):
+
+```xml
+<?xml version="1.0"?>
+<Plugin>
+  <Information>
+    <Name>A Modern LOTRO UI</Name>
+    <Author>BartWijnja</Author>
+    <Version>0.1.0</Version>
+    <Description>A refined, modern replacement UI.</Description>
+  </Information>
+  <Package>BartWijnja.AModernLotroUI.Main</Package>
+</Plugin>
+```
+
+Module rule: every module exposes `Module:Enable()`, `Module:Disable()`, `Module:ApplySettings(settings)` and `Module:Destroy()`. Modules never touch each other directly; they go through Core (settings, layout, theme, callbacks). Any module can be turned off in the options without errors.
+
+## 4. Features and roadmap
+
+Build in this order. Each phase ends with a version the author can load in-game. Don't start the next phase until the author has confirmed the current one works.
+
+### Phase 0 — Foundation (v0.0.x)
+- Folder structure, `.plugin` file, `Main.lua` with clean Load/Unload (no errors on `/plugins unload` and reload).
+- Core: Callbacks, Settings with profiles, Serialize, Locale (en/de/fr stubs), Theme, Log, Commands.
+- `/amlu` prints help. `/amlu debug` toggles a movable **debug log window** that shows the last ~200 log lines with timestamps and a "copy" text box, so the author can paste errors back.
+- `tools/deploy.ps1` and a README "Install for testing" section.
+- **Done when:** loads and unloads cleanly on an English client, and the debug window opens.
+
+### Phase 1 — Player and target frames (v0.1.0) ← first real release
+- **Player frame:** name, level, morale bar + numbers, power bar + numbers, in-combat indicator, class resource slot below it.
+- **Target frame:** name, level, morale/power, type or difficulty coloring where the API allows, hidden when there's no target.
+- Target-of-target only if the API exposes it (verify).
+- **Class resources:** Champion fervour pips + stance; Guardian stance + block/parry/evade response indicators. Show nothing for classes not implemented yet.
+- **Unlock mode:** `/amlu unlock` shows labeled drag handles on every frame, with snap-to-grid; `/amlu lock` saves. Frames remember position (as screen fractions) and size per profile.
+- `/amlu reset` resets positions (with a confirmation in the options window, not a modal browser-style dialog).
+- **Done when:** the author confirms on Guardian and Champion that bars update in real time, positions persist after relog, and nothing throws errors on load, unload, zoning or death.
+
+### Phase 2 — Options window and profiles (v0.2.0)
+- Themed in-game options window (`/amlu options`), tabbed: General, Unit Frames, Class Resources, (later) Action Bars, Auras, Bags, Profiles, About.
+- Per module: enable/disable, scale, opacity, colors, text formats (for example `12.3k / 15k`, percent, or both), fonts.
+- Profiles: per character by default; create, copy from another character, rename, delete, reset. Store profile data at account scope and the "which profile this character uses" at character scope.
+- Settings versioning + migrations so updates never wipe a player's setup.
+
+### Phase 3 — Fellowship and raid frames (v0.3.0)
+- Fellowship frames (up to 6): name, morale, power, leader marker, dead/offline state, click to target.
+- Raid frames (up to 24) in a compact grid, configurable rows/columns.
+- Only show what the API can actually provide for other players (verify which data is available for party members, for example effects or range).
+
+### Phase 4 — Auras and cooldowns (v0.4.0)
+- Player buffs and debuffs in separate, movable rows: large icons, readable remaining-time text, stack counts, debuffs highlighted by category where the API exposes it.
+- Target debuffs (yours highlighted if the API allows it).
+- Filters: hide very long buffs, a blacklist and whitelist by effect (the UI uses the localized name, but store IDs where possible).
+- Cooldown tracker: a small bar of important skills that are on cooldown (player picks them), using the native cooldown display where possible.
+
+### Phase 5 — Action bars (v0.5.0)
+- Configurable custom bars built from `Quickslot` controls: count, rows/columns, size, spacing, keybind label text, visibility (always / in combat / on hover).
+- Drag skills and items in and out; save the shortcuts per profile.
+- Guardian/Champion: optional highlight on slots whose skill was unlocked by a response event or is usable (verify what the API exposes).
+- Explain in the README how to hide or shrink the default quickslot bars (skin + game options).
+
+### Phase 6 — Bags and wallet (v0.6.0)
+- One combined, resizable bag window showing all backpack slots with real `ItemControl`s (tooltips, right-click use, drag).
+- Search box (matches localized item names), quality coloring, filters by category if available.
+- Sorted **view** (the actual slot order stays the game's own unless the API supports moving items safely; verify before implementing any real sorting).
+- Wallet section: currencies with quantities; player picks which ones to show.
+- Free-slots counter.
+
+### Phase 7 — Skin (v0.7.0, can run in parallel with phases 3–6 once the theme is stable)
+- `ui/skins/AModernLotroUI/SkinDefinition.xml` that restyles the default windows in the same visual language (parchment/brown/gold), and shrinks or makes transparent the default vitals, target, buff and quickslot elements that the plugin replaces.
+- Use the community references on LOTRO Interface for skinning element IDs and art asset IDs. Don't guess IDs.
+- README: how to select the skin (Options → UI Settings → Skin), and what to turn off in the game's own options.
+
+### Phase 8 — Release (v1.0.0)
+- `tools/package.ps1` builds `AModernLotroUI-vX.Y.Z.zip` containing `Plugins/BartWijnja/...` and `ui/skins/AModernLotroUI/...` with the right folder structure, so players can unzip it straight into `Documents\The Lord of the Rings Online`.
+- Add a `.plugincompendium` file for the Plugin Compendium manager once there's a LOTRO Interface ID.
+- Screenshots, a feature list, the full command list and a FAQ in the README. Changelog filled in.
+- Full localization pass (en/de/fr) for every string the player sees.
+
+## 5. Coding standards
+
+- Lua 5.1 only (no `goto`, no integer division `//`, no `utf8` library).
+- No new globals except the plugin's single namespace table `AModernLotroUI`. Everything else is `local`.
+- Every player-visible string goes through `Locale` (`L["Morale"]`). English is the fallback.
+- Defensive about the API: check for `nil` (target can vanish mid-update, party members can leave, class attributes can be missing during loading screens).
+- Never error inside an event handler without catching it: wrap handlers via `Callbacks` in `pcall` and send failures to `Log` with the module name, so one bug doesn't break the whole UI.
+- Small files (aim for under ~300 lines), one widget or concern per file.
+- Comments explain *why*, especially around API quirks.
+- Performance budget: no measurable FPS drop in a 24-player raid. Event-driven updates, throttled timers, reuse controls instead of recreating them.
+- Use `luacheck` (`std = "lua51"`, read-only globals `Turbine`, `plugin`, `import`) and keep it clean.
+
+## 6. Working with the author (testing loop)
+
+The author tests **in-game on Windows** and reports back. Claude Code can't run LOTRO, so:
+
+1. After each meaningful change, tell the author exactly what to do, briefly:
+   - Run `tools\deploy.ps1` (or copy the folders by hand) into `%USERPROFILE%\Documents\The Lord of the Rings Online\`. Note: if Documents is redirected to OneDrive, the path is under OneDrive. `deploy.ps1` should detect this using the real Documents folder (`[Environment]::GetFolderPath('MyDocuments')`).
+   - In game: `/plugins unload A Modern LOTRO UI` (if it was loaded), then `/plugins refresh` and `/plugins load A Modern LOTRO UI`, or use `/plugins manager`. (Verify the exact load name: it's the `<Name>` from the `.plugin` file.)
+   - What to look at, and what "working" looks like.
+2. Ask for: errors from the chat window or the debug window (paste as text), a screenshot when something looks wrong, and the class and level of the character tested.
+3. Keep a short **Test checklist** per phase in `tests/manual/phase-N.md` (load, unload, relog, zone, die, change target, join and leave a fellowship, swap stance, change UI scale, German/French client if available).
+4. Anything that can only be checked in-game goes to **Open API questions** below, phrased as a yes/no the author can check quickly.
+
+## 7. Git workflow
+
+- `main` is always loadable. Work on branches named `phase-N-short-name`, small focused commits, and open a PR per phase with a summary and the manual test checklist.
+- Tag releases `vX.Y.Z` and update `CHANGELOG.md`.
+- Never commit build zips; `dist/` is git-ignored.
+
+## 8. Offline tests (secondary)
+
+In-game testing is primary, but keep fast offline checks for pure logic:
+- `tests/` runs with a plain Lua 5.1 interpreter and small stubs for the `Turbine` tables used.
+- Cover: Serialize (including decimal-comma strings), Settings migrations and profile copy, Layout fraction math, Locale fallback, text formatting (`12.3k`), aura filtering and timer formatting.
+- Optional GitHub Action running `luacheck` + these tests on every push.
+
+## 9. Open decisions (ask the author when they become relevant)
+
+- **License:** MIT suggested for a public plugin; confirm before the first public release.
+- **Art:** all textures must be original, made for this project (no ripped game art, no other plugins' assets without permission). Decide whether to draw them procedurally from simple shapes or create `.tga` files in `art-src/`.
+- **Minimap, chat and quest tracker:** out of scope for now; ask before adding.
+
+## 10. Open API questions (to verify in-game or in the docs)
+
+Add to this list as you go; remove items once confirmed and move the answer into the Decision log.
+- Exact Champion attribute API for fervour and stance, and its change events.
+- Exact Guardian attribute API for stance and block/parry/evade response events.
+- Is target-of-target available?
+- Which data is available for fellowship/raid members (morale, power, effects, range)?
+- Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
+- Does `ItemControl` support right-click use and drag from a custom bag window?
+- Is there an API to move backpack items safely (for real sorting)?
+- How do plugin windows behave with Global UI Scale (Update 46.1), and is there a way to opt a window out?
+- Phase 0 (check while running `tests/manual/phase-0.md`):
+  - Does `<Configuration Apartment="AModernLotroUI" />` in the `.plugin` file load fine, and does unload → load re-run the code cleanly?
+  - When an event slot holds a *table* of functions, does Turbine call each one? (`Core/Callbacks.lua` relies on it; if not, the debug window's buttons won't respond.)
+  - Does `Turbine.PluginData.Load(scope, key)` without a callback return the data synchronously at load time? (Check: the debug window position survives a relog.)
+  - `Turbine.UI.TextBox`: do `SetReadOnly` and `SetVerticalScrollBar` exist, and does Ctrl+A / Ctrl+C copy from a read-only box?
+  - Does `Turbine.UI.Lotro.Window:SetMinimumSize` exist? (Called defensively.)
+  - Do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly?
+  - Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`?
+
+## Decision log
+
+- 2026-12-10 — Project scoped: all four areas (unit frames, auras/cooldowns, action bars, bags/wallet) + skin; refined Tolkien style; public release; en/de/fr; options window, per-character profiles, slash commands, unlock mode; first module = player/target frames; author plays Guardian and Champion on Windows and tests in-game.
+- 2026-12-10 — Internal identifier `AModernLotroUI` and slash command `/amlu` chosen because the repo name contains hyphens, which don't work in Lua package paths.
+- 2026-12-10 — Phase 0: the plugin runs in its own apartment (`AModernLotroUI`) for clean unload/reload and no global clashes.
+- 2026-12-10 — Save format: numbers (values and keys) are stored as tagged strings `"#n:<number>"` and formatted/parsed by our own code (never `tostring`/`tonumber` on decimals, which are locale-dependent); strings starting with `#` are escaped as `"#s:..."`. Decode also accepts a decimal comma.
+- 2026-12-10 — Profiles: account-scope key `AModernLotroUI_Profiles` holds `{ version, profiles }`; character-scope key `AModernLotroUI_Character` holds `{ profile = name }`. A new character gets a profile named after it, or `Name (2)` if that name is taken (e.g. same name on another server).
+- 2026-12-10 — Layout: positions are fractions of the *free* screen space (screen size minus frame size), so 0 and 1 are always the edges and frames can't end up off-screen.
+- 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.

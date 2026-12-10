@@ -1,0 +1,5 @@
+dist/
+*.zip
+.idea/
+.claude/worktrees/
+.claude/settings.local.json

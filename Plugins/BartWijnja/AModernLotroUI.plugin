@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Plugin>
+  <Information>
+    <Name>A Modern LOTRO UI</Name>
+    <Author>BartWijnja</Author>
+    <Version>0.0.1</Version>
+    <Description>A refined, modern replacement UI.</Description>
+  </Information>
+  <Package>BartWijnja.AModernLotroUI.Main</Package>
+  <!-- Own apartment (separate Lua state), so unload/reload re-runs our code cleanly
+       and our globals can never collide with other plugins. -->
+  <Configuration Apartment="AModernLotroUI" />
+</Plugin>

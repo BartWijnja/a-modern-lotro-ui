@@ -1,0 +1,64 @@
+# A Modern LOTRO UI
+
+A refined, modern replacement UI for *The Lord of the Rings Online*: a Lua plugin with
+new unit frames, class resources, auras, action bars and a combined bags + wallet window,
+plus a matching skin. Classic Tolkien look, modern usability.
+
+> **Status: early development (v0.0.x, foundation).** Nothing visible yet apart from a
+> debug window. Not ready for general use.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/amlu` or `/amlu help` | Show the command list |
+| `/amlu debug` | Show or hide the debug log window |
+| `/amlu verbose` | Toggle debug messages in chat |
+| `/amlu version` | Show the installed version |
+
+`/modernui` works as an alias for `/amlu`.
+
+## Install for testing
+
+1. Run the deploy script from the repository root (PowerShell):
+
+   ```powershell
+   .\tools\deploy.ps1
+   ```
+
+   It copies `Plugins\BartWijnja\...` into
+   `Documents\The Lord of the Rings Online\Plugins\` (it finds your real Documents
+   folder, also when it is redirected to OneDrive). Use `-LotroPath "<folder>"` if your
+   LOTRO user folder lives somewhere else.
+
+   To install by hand instead, copy the `Plugins` folder from this repository into
+   `Documents\The Lord of the Rings Online\` and merge it with the existing one.
+
+2. In game, type:
+
+   ```
+   /plugins refresh
+   /plugins load A Modern LOTRO UI
+   ```
+
+   After changing files, run the deploy script again, then
+   `/plugins unload A Modern LOTRO UI` and load it again. `/plugins manager` works too.
+
+3. You should see `[AMLU] A Modern LOTRO UI 0.0.1 loaded.` in chat. `/amlu debug` opens
+   the debug log window.
+
+## Reporting problems
+
+Open `/amlu debug`, click the log, press Ctrl+A and Ctrl+C, and paste the text into your
+issue together with your class, level and client language.
+
+## Development
+
+- Project brief and conventions: [CLAUDE.md](CLAUDE.md)
+- Offline tests (Lua 5.1): `lua5.1 tests/run.lua` from the repository root
+- Lint: `luacheck .`
+- Without Lua installed, run both in Docker (PowerShell, from the repository root):
+
+  ```powershell
+  docker run --rm -v "${PWD}:/work" -w /work alpine:3.20 sh -c "apk add --no-cache -q lua5.1 luacheck >/dev/null; lua5.1 tests/run.lua && luacheck -q ."
+  ```

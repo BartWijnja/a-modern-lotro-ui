@@ -1,0 +1,87 @@
+-- /amlu (alias /modernui) slash command.
+
+local A = AModernLotroUI
+local L = A.L
+
+local Commands = { command = nil }
+A.Commands = Commands
+
+local COMMAND_NAMES = "amlu;modernui"
+
+local function PrintHelp()
+    A.Print(L.Format("HelpHeader", A.VERSION))
+    A.Print(L["HelpDebug"])
+    A.Print(L["HelpVerbose"])
+    A.Print(L["HelpVersion"])
+    A.Print(L["HelpHelp"])
+end
+
+local handlers = {
+    help = PrintHelp,
+    debug = function()
+        A.Modules.Debug:Toggle()
+    end,
+    verbose = function()
+        local profile = A.Settings.Get()
+        local on = not A.Log.verbose
+        A.Log.SetVerbose(on)
+        if profile ~= nil then
+            profile.general.verbose = on
+        end
+        A.Print(on and L["VerboseOn"] or L["VerboseOff"])
+    end,
+    version = function()
+        A.Print(L.Format("VersionMessage", A.VERSION))
+    end,
+}
+
+-- Splits "debug  foo" into "debug", "foo" (lower-cased verb).
+function Commands.Parse(args)
+    args = args or ""
+    local verb, rest = args:match("^%s*(%S*)%s*(.-)%s*$")
+    return (verb or ""):lower(), rest or ""
+end
+
+function Commands.Execute(args)
+    local verb, rest = Commands.Parse(args)
+    if verb == "" then
+        PrintHelp()
+        return
+    end
+    local handler = handlers[verb]
+    if handler == nil then
+        A.Print(L.Format("UnknownCommand", verb))
+        PrintHelp()
+        return
+    end
+    local ok, err = pcall(handler, rest)
+    if not ok then
+        A.Log.Error("Commands", "/amlu " .. verb .. " failed: " .. tostring(err))
+    end
+end
+
+function Commands.Register()
+    if Commands.command ~= nil then
+        return
+    end
+    local cmd = Turbine.ShellCommand()
+    -- Turbine calls these as methods (cmd:Execute(command, args)), hence the unused self.
+    cmd.Execute = function(_, _, args)
+        Commands.Execute(args)
+    end
+    cmd.GetHelp = function()
+        return L["ShortHelp"]
+    end
+    cmd.GetShortHelp = function()
+        return L["ShortHelp"]
+    end
+    Turbine.Shell.AddCommand(COMMAND_NAMES, cmd)
+    Commands.command = cmd
+end
+
+function Commands.Unregister()
+    if Commands.command ~= nil then
+        Turbine.Shell.RemoveCommand(Commands.command)
+        Commands.command = nil
+    end
+end
