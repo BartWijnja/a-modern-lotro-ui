@@ -48,6 +48,10 @@ plus a matching skin. Classic Tolkien look, modern usability.
    After changing files, run the deploy script again, then
    `/plugins unload AModernLotroUI` and load it again. `/plugins manager` works too.
 
+   `/plugins load` only lasts until you log out. To load the plugin automatically on every
+   login, open `/plugins manager`, select **AModernLotroUI** and turn on automatic loading
+   (this is set per character).
+
 3. You should see `[AMLU] A Modern LOTRO UI 0.1.0 loaded.` in chat. `/amlu debug` opens
    the debug log window.
 

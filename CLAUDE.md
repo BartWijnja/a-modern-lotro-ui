@@ -233,6 +233,7 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - Does `ItemControl` support right-click use and drag from a custom bag window?
 - Is there an API to move backpack items safely (for real sorting)?
 - How do plugin windows behave with Global UI Scale (Update 46.1), and is there a way to opt a window out?
+- What is the exact label of the auto-load option in `/plugins manager`, and does it work per character? (README tells players to use it; logging out unloads the plugin cleanly and `/plugins load` doesn't persist.)
 - Phase 0 leftovers: do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly (needs a German/French client)? Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`? (The loaded message shows the version; it can't tell which source it came from.)
 
 ## Decision log
