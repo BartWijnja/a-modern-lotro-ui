@@ -112,6 +112,8 @@ function Fake.Install(opts)
         },
         DataScope = { Account = "account", Character = "character", Server = "server" },
         Gameplay = {
+            EffectCategory = { Wound = 1, Disease = 2, Poison = 3, Fear = 4, Corruption = 5, Physical = 6 },
+            ItemQuality = { Common = 1, Uncommon = 2, Rare = 3, Incomparable = 4, Legendary = 5 },
             Class = classes,
             LocalPlayer = { GetInstance = function() return player end },
         },
@@ -119,17 +121,22 @@ function Fake.Install(opts)
             Color = function(a, r, g, b) return { A = a, R = r, G = g, B = b } end,
             Display = { GetWidth = function() return 1920 end, GetHeight = function() return 1080 end,
                         GetMouseX = function() return 600 end, GetMouseY = function() return 400 end },
-            Control = Ctor, Label = Ctor, TextBox = Ctor, Window = Ctor,
+            -- Like the real class: callable, with static methods on it.
+            Control = setmetatable({ IsShiftKeyDown = function() return false end },
+                { __call = function() return Fake.Control() end }),
+            Label = Ctor, TextBox = Ctor, Window = Ctor,
             ListBox = Ctor,
+            MouseButton = { Left = 1, Right = 2, Middle = 3 },
             ContentAlignment = enum, FontStyle = { Outline = 1 }, Orientation = { Vertical = 1, Horizontal = 2 },
             Lotro = {
                 Window = Ctor, Button = Ctor, ScrollBar = Ctor, CheckBox = Ctor, TextBox = Ctor,
+                EffectDisplay = Ctor, Quickslot = Ctor, ItemControl = Ctor,
                 Font = { Verdana12 = "V12", Verdana14 = "V14", TrajanPro14 = "T14" },
                 Action = { EscapeKey = 145 },
             },
         },
     }
-    plugin = { GetVersion = function() return "0.3.0" end }
+    plugin = { GetVersion = function() return "0.4.0" end }
     import = function(path)
         if path:match("^Turbine") then return end
         assert(loadfile("Plugins/" .. path:gsub("%.", "/") .. ".lua"))()
@@ -153,6 +160,25 @@ function Fake.Find(root, predicate)
         if found ~= nil then return found end
     end
     return nil
+end
+
+-- A fake EffectList: { Get, GetCount } over a Lua list of effects.
+function Fake.EffectList(effects)
+    local list = { effects = effects }
+    list.GetCount = function(self) return #self.effects end
+    list.Get = function(self, i) return self.effects[i] end
+    return list
+end
+
+function Fake.Effect(name, opts)
+    opts = opts or {}
+    return {
+        GetName = function() return name end,
+        IsDebuff = function() return opts.debuff == true end,
+        GetDuration = function() return opts.duration or 0 end,
+        GetStartTime = function() return opts.start or 100 end,
+        GetCategory = function() return opts.category end,
+    }
 end
 
 function Fake.ErrorLines(A)

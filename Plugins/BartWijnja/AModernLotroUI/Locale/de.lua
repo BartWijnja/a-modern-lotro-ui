@@ -91,3 +91,24 @@ AModernLotroUI.Locale.Register("de", {
     OptColumns = "Spalten", OptCellWidth = "Zellbreite", OptCellHeight = "Zellhöhe",
     OptMinMembers = "Anzeigen ab so vielen Mitgliedern",
 })
+
+-- Effekte und Abklingzeiten (Phase 4)
+AModernLotroUI.Locale.Register("de", {
+    PlayerBuffsName = "Stärkungen", PlayerDebuffsName = "Schwächungen", TargetDebuffsName = "Ziel-Schwächungen",
+    CooldownsName = "Abklingzeiten", TabAuras = "Effekte", TabCooldowns = "Abklingzeiten",
+    AuraHidden = "\"%s\" ist jetzt ausgeblendet. Optionen > Effekte zeigt es wieder an.",
+    OptPlayerBuffs = "Deine Stärkungen", OptPlayerDebuffs = "Deine Schwächungen",
+    OptTargetDebuffs = "Ziel-Schwächungen",
+    OptIconSize = "Symbolgröße", OptMaxMinutes = "Stärkungen ausblenden länger als", ShowAll = "alle zeigen",
+    OptAuraFilters = "Filter",
+    OptAuraFiltersHelp = "Effekt ausblenden: genauen Namen eingeben oder mit Umschalt + Rechtsklick auf das Symbol. "
+        .. "Namen folgen der Sprache deines Clients.",
+    OptHideAura = "Effekt ausblenden", OptAdd = "Hinzufügen", OptNoHidden = "Keine ausgeblendeten Effekte.",
+    OptShowAgain = "Wieder zeigen: %s",
+    OptUseWhitelist = "Nur die unten aufgeführten Effekte zeigen", OptAlwaysShow = "Effekt zeigen",
+    OptNoWhitelist = "Keine Effekte aufgeführt.", OptRemoveName = "Entfernen: %s",
+    OptCooldowns = "Abklingzeit-Anzeige", OptOnlyCooling = "Nur Fertigkeiten mit Abklingzeit zeigen",
+    OptPickSkills = "Angezeigte Fertigkeiten",
+    OptPickSkillsHelp = "Hake die Fertigkeiten an, deren Abklingzeit du sehen willst.",
+    OptNoSkills = "Keine erlernten Fertigkeiten mit Abklingzeit gefunden.",
+})

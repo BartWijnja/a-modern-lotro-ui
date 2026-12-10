@@ -17,6 +17,13 @@ local Rows = {
 }
 Widgets.OptionRows = Rows
 
+-- A row's caption: row.caption (literal text, e.g. a skill name) or the
+-- localized row.label.
+function Rows.Caption(row)
+    if row.caption ~= nil then return row.caption end
+    return L[row.label]
+end
+
 local function Root(width, height)
     local c = Turbine.UI.Control()
     c:SetSize(width, height or Rows.HEIGHT)
@@ -76,7 +83,7 @@ function Rows.builders.toggle(row, width, owner)
     box:SetParent(root)
     box:SetPosition(0, 2)
     box:SetSize(width, Rows.HEIGHT - 4)
-    box:SetText(" " .. L[row.label])
+    box:SetText(" " .. Rows.Caption(row))
     local state = { refreshing = false }
     Callbacks.Add(box, "CheckedChanged", function()
         if not state.refreshing then
@@ -96,7 +103,7 @@ end
 -- respond to clicks in-game.
 function Rows.builders.choice(row, width, owner)
     local root = Root(width)
-    RowLabel(root, L[row.label])
+    RowLabel(root, Rows.Caption(row))
     local button = Turbine.UI.Lotro.Button()
     button:SetParent(root)
     button:SetPosition(Rows.LABEL_W, 2)
@@ -124,7 +131,7 @@ end
 -- A horizontal scroll bar used as a slider, with the value shown on the right.
 function Rows.builders.range(row, width, owner)
     local root = Root(width)
-    RowLabel(root, L[row.label])
+    RowLabel(root, Rows.Caption(row))
     local valueW = 56
     local bar = Turbine.UI.Lotro.ScrollBar()
     bar:SetParent(root)

@@ -88,3 +88,22 @@ AModernLotroUI.Locale.Register("en", {
     OptColumns = "Columns", OptCellWidth = "Cell width", OptCellHeight = "Cell height",
     OptMinMembers = "Show from this many members",
 })
+
+-- Auras and cooldowns (Phase 4)
+AModernLotroUI.Locale.Register("en", {
+    PlayerBuffsName = "Buffs", PlayerDebuffsName = "Debuffs", TargetDebuffsName = "Target debuffs",
+    CooldownsName = "Cooldowns", TabAuras = "Auras", TabCooldowns = "Cooldowns",
+    AuraHidden = "\"%s\" is hidden now. Options > Auras shows it again.",
+    OptPlayerBuffs = "Your buffs", OptPlayerDebuffs = "Your debuffs", OptTargetDebuffs = "Target debuffs",
+    OptIconSize = "Icon size", OptMaxMinutes = "Hide buffs longer than", ShowAll = "show all",
+    OptAuraFilters = "Filters",
+    OptAuraFiltersHelp = "Hide an aura: type its exact name, or hold Shift and right-click its icon. "
+        .. "Names follow your client's language.",
+    OptHideAura = "Hide aura", OptAdd = "Add", OptNoHidden = "No hidden auras.", OptShowAgain = "Show again: %s",
+    OptUseWhitelist = "Only show the auras listed below", OptAlwaysShow = "Show aura",
+    OptNoWhitelist = "No auras listed.", OptRemoveName = "Remove: %s",
+    OptCooldowns = "Cooldown tracker", OptOnlyCooling = "Only show skills on cooldown",
+    OptPickSkills = "Skills to track",
+    OptPickSkillsHelp = "Tick the skills whose cooldown you want to see. The list shows your trained skills.",
+    OptNoSkills = "No trained skills with a cooldown were found.",
+})

@@ -42,7 +42,7 @@ function tests.options_window_opens_with_ordered_tabs(T)
     T.ok(ow.window ~= nil and ow.window:IsVisible(), "window open")
     local ids = {}
     for _, tab in ipairs(A.Options.tabs) do ids[#ids + 1] = tab.id end
-    T.eq(table.concat(ids, ","), "general,unitframes,group,classresources,profiles,about")
+    T.eq(table.concat(ids, ","), "general,unitframes,group,classresources,auras,cooldowns,profiles,about")
     for i = 1, #A.Options.tabs do ow:ShowTab(i) end -- builds every tab
     NoErrors(T, A)
 end

@@ -31,7 +31,7 @@ end
 
 function Rows.builders.color(row, width, owner)
     local root = Root(width)
-    RowLabel(root, L[row.label])
+    RowLabel(root, Rows.Caption(row))
     local swatchBorder = Widgets.Box(root, "barBorder")
     swatchBorder:SetPosition(Rows.LABEL_W, 3)
     swatchBorder:SetSize(28, Rows.HEIGHT - 6)
@@ -93,7 +93,7 @@ function Rows.builders.button(row, width, owner)
     local armedAt = nil
     local function Refresh()
         armedAt = nil
-        button:SetText(L[row.label])
+        button:SetText(Rows.Caption(row))
     end
     Callbacks.Add(button, "Click", function()
         if row.confirm and (armedAt == nil or Now() - armedAt > CONFIRM_SECONDS) then
@@ -110,7 +110,7 @@ end
 -- Text box + button: row.onSubmit(text) returns true to clear the box.
 function Rows.builders.input(row, width, owner)
     local root = Root(width)
-    RowLabel(root, L[row.label])
+    RowLabel(root, Rows.Caption(row))
     local buttonW = 100
     local box = Turbine.UI.Lotro.TextBox()
     box:SetParent(root)

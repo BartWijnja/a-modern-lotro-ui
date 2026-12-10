@@ -24,6 +24,8 @@ Settings.defaults = {
         verbose = false,
     },
     theme = {},            -- overrides for Theme.defaults (colors, fonts)
+    -- Aura name filters shared by all aura bars (names are localized).
+    auras = { blacklist = {}, whitelist = {}, useWhitelist = false },
     modules = {
         Debug = {
             enabled = true,
@@ -60,6 +62,25 @@ Settings.defaults = {
             scale = 1, opacity = 1,
             columns = 6, cellWidth = 96, cellHeight = 36,
             minMembers = 7,        -- show from this many members
+        },
+        PlayerBuffs = {
+            enabled = true, x = 0.72, y = 0.02, width = 300, height = 60,
+            scale = 1, opacity = 1, iconSize = 32, columns = 10,
+            maxMinutes = 0,        -- hide buffs longer than this (0 = show all)
+        },
+        PlayerDebuffs = {
+            enabled = true, x = 0.72, y = 0.12, width = 300, height = 60,
+            scale = 1, opacity = 1, iconSize = 40, columns = 8,
+        },
+        TargetDebuffs = {
+            enabled = true, x = 0.70, y = 0.82, width = 300, height = 60,
+            scale = 1, opacity = 1, iconSize = 32, columns = 8,
+            anchor = "TargetFrame", -- below the target frame
+        },
+        Cooldowns = {
+            enabled = true, x = 0.45, y = 0.62, width = 200, height = 50,
+            scale = 1, opacity = 1, iconSize = 40, columns = 8,
+            onlyCooling = true, skills = {},
         },
         Options = {
             x = 0.5, y = 0.3, width = 560, height = 600,

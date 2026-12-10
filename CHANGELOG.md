@@ -4,6 +4,13 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added (0.4.0, in testing)
+- Your buffs and debuffs in separate movable rows, with large icons, game tooltips and readable countdowns. Debuffs show a category colour and letter. The aura ending soonest comes first.
+- Target debuffs below the target frame.
+- Filters: hide long buffs, hide an aura (Shift + right-click, or by name), or show only listed auras.
+- Cooldown tracker: pick skills in the options; they show with a countdown and flash when ready.
+- The option tabs wrap onto two rows when there are many.
+
 ### Added (0.3.0, in testing)
 - Fellowship frames: up to 6 members with name, level, morale, power, leader marker, dead/offline state and click-to-target.
 - Raid frames: up to 24 compact cells in a grid. Columns, cell size and the member count from which they appear are configurable.
