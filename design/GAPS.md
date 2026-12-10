@@ -37,5 +37,9 @@ Status on 2026-12-10, after adopting DESIGN.md. ✅ done · 🔧 to build (after
 - 🔧 §5/§12 Colour-blind and high-contrast presets, reduced-motion option, font-size option.
 - 🔧 §2 16 px safe margin from screen edges in Layout.
 
-## Skin
+## Skin (status after in-game check, 2026-12-10)
+- ✅ Character window reads as one object (banner, level shield, tabs, buttons in our style).
+- 🔧 Quest log text buttons and skills-list dividers were still blue; v3.1 targets them (needs a client restart to check).
+- ⛔ LOTRO Store buttons (e.g. "Enhance Character") are kept as the game draws them, deliberately.
+- ⛔ The skin choice is per character: each character must pick "A Modern LOTRO UI" once (Ctrl+O > UI Settings).
 - 🔧 §6 One level of ornament per window, square corners with small corner ornaments; check the generated skin against the squint test once the combat zone is approved.

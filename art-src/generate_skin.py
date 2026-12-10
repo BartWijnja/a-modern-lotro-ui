@@ -114,11 +114,33 @@ def classify(name, w, h, covered=1.0):
     return kind
 
 
+# Chrome the word rules miss, found by checking which unmapped official images
+# are predominantly blue (an average-colour statistic, no pixels copied).
+EXTRA = [
+    (re.compile(r"^bluebox_(tl|tr|bl|br|t|b|l|r)$", re.I), "edge"),
+    (re.compile(r"^bluebox_c$|^blue_50$|statbox", re.I), "panel"),
+    (re.compile(r"toggle_button|role_button|^configbutton|iatrackbutton|guild_button_changeview"
+                r"|micro_button|applybutton", re.I), "button"),
+    (re.compile(r"^buttonbar$|horizontal_bar|sortbar|basebar|side_bar|topmenu_list_items"
+                r"|permission_(left|right)barend", re.I), "bar"),
+    (re.compile(r"divider_(blue|teal)", re.I), "divider"),
+]
+
+
 def classify_by_name(name, w, h):
     t = tokens(name)
     low = name.lower()
     if w <= 0 or h <= 0:
         return None
+    for pattern, kind in EXTRA:
+        if pattern.search(name):
+            if kind == "edge":
+                side = pattern.search(name).group(1).lower()
+                return ("edge", {"t": "t", "b": "b", "l": "l", "r": "r",
+                                 "tl": "tl", "tr": "tr", "bl": "bl", "br": "br"}[side])
+            if kind == "button":
+                return ("button", state_of(t), None)
+            return (kind,)
     # Arrows (e.g. "uparrow"), character creation ("CharGen") and the game's
     # vitals (the plugin replaces those windows) keep their own art.
     if "arrow" in low or "chargen" in low or "vitals" in low:
@@ -260,8 +282,15 @@ def draw(kind, w, h, grain):
                 g = (p[0] + p[1] + p[2]) / 3
                 img.px[i] = (g, g, g, p[3] * 0.8)
         return img
+    if k == "bar":
+        # Strips and button bars: the title-bar gradient, calm, with a bronze line.
+        img = gradient(w, h, (0.20, 0.155, 0.10), (0.13, 0.10, 0.07))
+        for x in range(w):
+            img.set(x, h - 1, GOLD_DARK, 1.0)
+        return img
     if k == "selection":
-        a = 0.45 if kind[1] in ("light", "active", "down") else 0.28
+        # Calm in lists (DESIGN.md §6: no strong surfaces behind text); clearer when hovered or picked.
+        a = 0.32 if kind[1] in ("light", "active", "down") else 0.10
         img = gt.Image(w, h)
         for y in range(h):
             for x in range(w):
