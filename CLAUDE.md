@@ -230,7 +230,7 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Does `<Configuration Apartment="AModernLotroUI" />` in the `.plugin` file load fine, and does unload → load re-run the code cleanly?
   - When an event slot holds a *table* of functions, does Turbine call each one? (`Core/Callbacks.lua` relies on it; if not, the debug window's buttons won't respond.)
   - Does `Turbine.PluginData.Load(scope, key)` without a callback return the data synchronously at load time? (Check: the debug window position survives a relog.)
-  - `Turbine.UI.TextBox`: do `SetReadOnly` and `SetVerticalScrollBar` exist, and does Ctrl+A / Ctrl+C copy from a read-only box?
+  - `Turbine.UI.TextBox`: does `SetReadOnly` exist, and does Ctrl+A / Ctrl+C copy from a read-only box?
   - Does `Turbine.UI.Lotro.Window:SetMinimumSize` exist? (Called defensively.)
   - Do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly?
   - Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`?
@@ -244,4 +244,5 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Profiles: account-scope key `AModernLotroUI_Profiles` holds `{ version, profiles }`; character-scope key `AModernLotroUI_Character` holds `{ profile = name }`. A new character gets a profile named after it, or `Name (2)` if that name is taken (e.g. same name on another server).
 - 2026-12-10 — Layout: positions are fractions of the *free* screen space (screen size minus frame size), so 0 and 1 are always the edges and frames can't end up off-screen.
 - 2026-12-10 — `<Name>` in the `.plugin` file is `AModernLotroUI` (no spaces): in-game, `/plugins load A Modern LOTRO UI` only printed the usage text. The friendly name "A Modern LOTRO UI" is still used in chat messages and window titles.
+- 2026-12-10 — Confirmed in-game: `TextBox:SetVerticalScrollBar` exists, but once a scroll bar is bound, calling `GetMaximum` (and presumably `SetValue`) on it throws "Invalid operation while the scroll bar is bound". Never touch a bound scroll bar from Lua. The debug window therefore lists the newest line first instead of auto-scrolling.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.

@@ -1,5 +1,5 @@
 -- Debug log window (/amlu debug): a movable, resizable window showing the last
--- Log.MAX_LINES lines in a read-only text box the author can copy from.
+-- Log.MAX_LINES lines (newest first) in a read-only text box the author can copy from.
 --
 -- Refreshing is throttled: a new log line only marks the window dirty and turns
 -- on updates; the Update handler redraws at most every REFRESH_INTERVAL seconds
@@ -57,10 +57,16 @@ end
 
 function DebugWindow:Refresh()
     if self.window == nil then return end
-    self.box:SetText(table.concat(A.Log.GetLines(), "\n"))
-    if self.scrollbar ~= nil and self.scrollbar.GetMaximum ~= nil then
-        self.scrollbar:SetValue(self.scrollbar:GetMaximum())
+    -- Newest line first. A scroll bar bound to a TextBox can't be read or moved
+    -- from Lua ("Invalid operation while the scroll bar is bound"), so we can't
+    -- auto-scroll to the bottom; putting the newest lines on top keeps fresh
+    -- errors visible without scrolling.
+    local lines = A.Log.GetLines()
+    local reversed = {}
+    for i = #lines, 1, -1 do
+        reversed[#reversed + 1] = lines[i]
     end
+    self.box:SetText(table.concat(reversed, "\n"))
     self.dirty = false
     self.lastRefresh = Now()
 end
