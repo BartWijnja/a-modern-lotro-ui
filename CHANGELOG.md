@@ -9,6 +9,7 @@ Versions 0.3.0 to 0.8.0 were built back to back and are being tested in-game tog
 - Plugin icon in the plugin manager.
 - CI: luacheck and the offline tests on every push and pull request.
 - Full README: features, install, commands, the skin and the game's windows, FAQ.
+- MIT license. It ships in the zip as `Plugins/BartWijnja/AModernLotroUI/LICENSE.txt`.
 ### Changed
 - The load-failure message is localized.
 

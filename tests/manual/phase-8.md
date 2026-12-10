@@ -20,5 +20,5 @@ language, class and level for each session, and run `/amlu savelog` at the end o
 12. [ ] German or French client (if available): strings translated, decimal commas, settings load.
 13. [ ] Open questions in `CLAUDE.md` §10 answered (the probe output helps).
 
-Then: choose a license, bump to 1.0.0, tag `v1.0.0`, upload the zip to LoTROInterface, and
+Then: bump to 1.0.0, tag `v1.0.0`, upload the zip to LoTROInterface (license: MIT), and
 rebuild with `-CompendiumId` once the site assigns an id.

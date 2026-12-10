@@ -47,6 +47,9 @@ New-Item -ItemType Directory -Force $pluginsDst | Out-Null
 
 Copy-Item $pluginFile $pluginsDst
 Copy-Item (Join-Path $repo 'Plugins\BartWijnja\AModernLotroUI') $pluginsDst -Recurse
+# The license travels inside the plugin folder, not at the zip root, so it
+# doesn't end up loose in the player's LOTRO folder.
+Copy-Item (Join-Path $repo 'LICENSE') (Join-Path $pluginsDst 'AModernLotroUI\LICENSE.txt')
 $skinDst = Join-Path $stage 'ui\skins'
 New-Item -ItemType Directory -Force $skinDst | Out-Null
 Copy-Item $skinSrc $skinDst -Recurse
