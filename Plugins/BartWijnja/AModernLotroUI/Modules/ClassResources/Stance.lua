@@ -19,7 +19,9 @@ local STANCE_KEYS = {
 Stance.KEYS = STANCE_KEYS
 
 function Stance.Text(className, value)
-    if type(value) ~= "number" then
+    -- 0 is what a character without a stance reports (confirmed in-game on a
+    -- level 1 Guardian), so show nothing rather than "Stance 0".
+    if type(value) ~= "number" or value == 0 then
         return ""
     end
     local keys = STANCE_KEYS[className]

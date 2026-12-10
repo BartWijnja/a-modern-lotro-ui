@@ -168,6 +168,30 @@ function tests.unlock_lock_reset_probe(T)
     NoErrors(T, A)
 end
 
+function tests.savelog_writes_sortable_lines(T)
+    local state = Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    Run(state, "savelog")
+    local saved = state.data["account/AModernLotroUI_Log"]
+    T.ok(saved ~= nil, "log saved")
+    local found = false
+    for k, v in pairs(saved) do
+        T.ok(type(k) == "string" and type(v) == "string", "only strings in the file")
+        if v:find("Main: loaded", 1, true) then found = true end
+    end
+    T.ok(found, "the loaded line is in the file")
+    T.ok(saved.L001 ~= nil, "keys start at L001")
+    NoErrors(T, A)
+end
+
+function tests.stance_zero_shows_nothing(T)
+    local attrs = ChampionAttrs()
+    attrs.stance = 0
+    Fake.Install({ attrs = attrs })
+    local A = Fake.LoadPlugin()
+    T.eq(A.Modules.ClassResources.handler.stance:GetText(), "")
+end
+
 function tests.unload_removes_everything(T)
     local state = Fake.Install({ attrs = ChampionAttrs() })
     local A = Fake.LoadPlugin()

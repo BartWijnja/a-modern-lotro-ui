@@ -15,6 +15,7 @@ local function PrintHelp()
     A.Print(L["HelpReset"])
     A.Print(L["HelpDebug"])
     A.Print(L["HelpProbe"])
+    A.Print(L["HelpSaveLog"])
     A.Print(L["HelpVerbose"])
     A.Print(L["HelpVersion"])
     A.Print(L["HelpHelp"])
@@ -59,8 +60,14 @@ local handlers = {
     end,
     probe = function()
         A.Probe.Run()
+        A.Log.SaveToFile()
         A.Modules.Debug:SetVisible(true)
         A.Print(L["ProbeDone"])
+    end,
+    savelog = function()
+        if A.Log.SaveToFile() then
+            A.Print(L["LogSaved"])
+        end
     end,
     debug = function()
         A.Modules.Debug:Toggle()

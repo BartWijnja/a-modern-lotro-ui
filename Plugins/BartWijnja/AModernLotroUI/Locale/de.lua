@@ -35,5 +35,8 @@ AModernLotroUI.Locale.Register("de", {
     DebugTitle = "A Modern LOTRO UI: Debug-Protokoll",
     DebugClear = "Leeren",
     DebugClose = "Schließen",
-    DebugCopyHint = "Kopieren: Protokoll anklicken, Strg+A, dann Strg+C.",
+    DebugCopyHint = "Kopieren: Text mit der Maus markieren und Strg+C drücken, oder In Datei speichern.",
+    DebugSave = "In Datei speichern",
+    HelpSaveLog = "/amlu savelog: Debug-Protokoll in eine Datei speichern (lesen mit tools\\read-log.ps1)",
+    LogSaved = "Debug-Protokoll gespeichert in PluginData\\...\\AllServers\\AModernLotroUI_Log.plugindata.",
 })

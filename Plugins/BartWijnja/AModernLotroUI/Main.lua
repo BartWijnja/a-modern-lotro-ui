@@ -111,6 +111,7 @@ local function Shutdown()
     end
     pcall(A.Commands.Unregister)
     pcall(A.Settings.Save)
+    pcall(Log.SaveToFile) -- so errors from this session can still be read after unload
     A.Callbacks.RemoveAll()
     Log.ClearListeners()
 end

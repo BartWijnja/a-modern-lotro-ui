@@ -34,5 +34,8 @@ AModernLotroUI.Locale.Register("fr", {
     DebugTitle = "A Modern LOTRO UI : journal de débogage",
     DebugClear = "Effacer",
     DebugClose = "Fermer",
-    DebugCopyHint = "Pour copier : cliquez sur le journal, Ctrl+A, puis Ctrl+C.",
+    DebugCopyHint = "Pour copier : sélectionnez le texte à la souris puis Ctrl+C, ou Enregistrer.",
+    DebugSave = "Enregistrer",
+    HelpSaveLog = "/amlu savelog : enregistrer le journal dans un fichier (à lire avec tools\\read-log.ps1)",
+    LogSaved = "Journal enregistré dans PluginData\\...\\AllServers\\AModernLotroUI_Log.plugindata.",
 })
