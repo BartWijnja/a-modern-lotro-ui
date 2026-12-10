@@ -111,3 +111,13 @@ AModernLotroUI.Locale.Register("fr", {
     OptPickSkillsHelp = "Cochez les compétences dont vous voulez voir la recharge.",
     OptNoSkills = "Aucune compétence apprise avec recharge trouvée.",
 })
+
+-- Barres d'action (Phase 5)
+AModernLotroUI.Locale.Register("fr", {
+    ActionBarName = "Barre d'action %d", TabActionBars = "Barres", OptActionBars = "Barres d'action",
+    OptActionBarsHelp = "Glissez des compétences ou objets sur un emplacement ; ils sont enregistrés par profil. "
+        .. "LOTRO ne permet pas de raccourcis clavier pour les barres de plugin : utilisez-les en cliquant.",
+    OptSlots = "Emplacements", OptSlotSize = "Taille", OptSpacing = "Espacement", OptVisibility = "Afficher",
+    VisAlways = "Toujours", VisCombat = "En combat seulement", VisHover = "Au survol seulement",
+    OptClearBar = "Vider tous les emplacements de cette barre",
+})

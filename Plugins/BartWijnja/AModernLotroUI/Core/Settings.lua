@@ -96,6 +96,24 @@ Settings.defaults = {
     },
 }
 
+-- Action bars: six bar slots, the first two shown; stacked above the bottom
+-- centre of the screen. shortcuts[i] = { type, data } per quickslot.
+do
+    local bars = {}
+    for i = 1, 6 do
+        bars[i] = {
+            enabled = i <= 2,
+            x = 0.5, y = 0.96 - (i - 1) * 0.06,
+            width = 470, height = 44,
+            slots = 12, columns = 12, size = 36, spacing = 2,
+            visibility = "always", -- "always", "combat" or "hover"
+            scale = 1, opacity = 1,
+            shortcuts = {},
+        }
+    end
+    Settings.defaults.modules.ActionBars = { enabled = true, bars = bars }
+end
+
 -- migrations[n] upgrades one profile from version n-1 to version n.
 -- Never remove entries: a player may skip several releases.
 Settings.migrations = {}

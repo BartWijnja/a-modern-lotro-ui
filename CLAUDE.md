@@ -238,6 +238,11 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Do party members fire `MoraleChanged`/`PowerChanged` like the target does, and is `IsLinkDead()` available on them? (Offline is re-checked every 2 s.)
   - Does `Turbine.UI.Lotro.EntityControl():SetEntity(member)` make a click target that member? (Without it the cells are display-only.)
   - Range and effects for other members are not used (the reference lists no API for them).
+- Phase 5 (action bars, `tests/manual/phase-5.md`):
+  - Does `Lotro.Quickslot` accept drops with `SetAllowDrop(true)`, and does `DragDrop` carry `args.DragDropInfo:GetShortcut()`? Does `ShortcutChanged` fire when the game changes the slot (e.g. a skill dragged off)?
+  - Does `Lotro.Shortcut(type, data)` restore a saved skill/item shortcut, and does an empty `Lotro.Shortcut()` clear a slot?
+  - Is it right that plugin quickslots can't have key bindings? (The bars are click-only and the help text says so.) There is no `LotroUI` element for the game's own quickslot bars, so hiding those is left to the skin and README.
+  - Can a plugin see that a quickslot's skill is usable or unlocked by a Guardian/Champion response? (`ActiveSkill:IsUsable()` exists, but quickslots don't expose their skill.) No highlight for now.
 - Phase 4 (auras/cooldowns, `tests/manual/phase-4.md`):
   - Does `Lotro.EffectDisplay:SetEffect(effect)` show the icon and tooltip? Do `EffectList.EffectAdded`/`EffectRemoved`/`EffectsCleared` fire? Are `Effect:GetStartTime()` + `GetDuration()` on the same clock as `Turbine.Engine.GetGameTime()`?
   - Does the target object have `GetEffects()`?

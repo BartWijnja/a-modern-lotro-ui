@@ -32,6 +32,13 @@ function Commands.ResetPositions()
         if current ~= nil then
             current.x, current.y, current.width = defaults.x, defaults.y, defaults.width
             current.anchor = defaults.anchor
+            -- Modules with several frames (action bars) keep them in a list.
+            if type(defaults.bars) == "table" and type(current.bars) == "table" then
+                for i, barDefaults in pairs(defaults.bars) do
+                    local bar = current.bars[i]
+                    if bar ~= nil then bar.x, bar.y = barDefaults.x, barDefaults.y end
+                end
+            end
             local module = A.Modules[name]
             if module ~= nil then
                 module:ApplySettings(current)

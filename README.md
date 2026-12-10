@@ -54,7 +54,7 @@ plus a matching skin. Classic Tolkien look, modern usability.
    login, open `/plugins manager`, select **AModernLotroUI** and turn on automatic loading
    (this is set per character).
 
-3. You should see `[AMLU] A Modern LOTRO UI 0.4.0 loaded.` in chat. `/amlu debug` opens
+3. You should see `[AMLU] A Modern LOTRO UI 0.5.0 loaded.` in chat. `/amlu debug` opens
    the debug log window.
 
 ## Reporting problems
