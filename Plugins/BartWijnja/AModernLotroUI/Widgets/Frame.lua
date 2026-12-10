@@ -128,17 +128,34 @@ function Frame:Resize(width, height)
     self.handleLabel:SetSize(width, height)
 end
 
--- Visible frame rectangle on screen (without the shadow).
+-- Visible frame rectangle on screen (without the shadow), including scale.
 function Frame:GetRect()
     local w = self.window
-    return w:GetLeft() + S, w:GetTop() + S, w:GetWidth() - 2 * S, w:GetHeight() - 2 * S
+    local k = self.scale or 1
+    return w:GetLeft() + S * k, w:GetTop() + S * k, (w:GetWidth() - 2 * S) * k, (w:GetHeight() - 2 * S) * k
+end
+
+-- Scale (Window:SetScale, from the global UI scaling update) and opacity.
+-- Scaling is anchored at the top-left so the saved position stays put.
+function Frame:ApplyLook(scale, opacity)
+    local w = self.window
+    self.scale = 1
+    if scale ~= nil and w.SetScale ~= nil then
+        Widgets.Try(w, "SetScalingOriginPoint", 0, 0)
+        w:SetScale(scale)
+        self.scale = scale
+    end
+    if opacity ~= nil then
+        Widgets.Try(w, "SetOpacity", opacity)
+    end
 end
 
 function Frame:StorePosition()
     local sw, sh = Layout.GetScreenSize()
     local w = self.window
-    self.settings.x = Layout.ToFraction(w:GetLeft(), w:GetWidth(), sw)
-    self.settings.y = Layout.ToFraction(w:GetTop(), w:GetHeight(), sh)
+    local k = self.scale or 1
+    self.settings.x = Layout.ToFraction(w:GetLeft(), w:GetWidth() * k, sw)
+    self.settings.y = Layout.ToFraction(w:GetTop(), w:GetHeight() * k, sh)
 end
 
 -- Places the window from settings: below the anchor frame if it exists and
@@ -150,11 +167,14 @@ function Frame:Reposition()
     local anchor = s.anchor and Layout.GetFrame(s.anchor) or nil
     if anchor ~= nil and anchor ~= self then
         local left, top, _, height = anchor:GetRect()
-        w:SetPosition(left - S, top + height + Theme.GRID - S)
+        local k = self.scale or 1
+        w:SetPosition(math.floor(left - S * k + 0.5), math.floor(top + height + Theme.GRID - S * k + 0.5))
         return
     end
+    -- Use the scaled size so a scaled-up frame still fits on screen.
+    local k = self.scale or 1
     local sw, sh = Layout.GetScreenSize()
-    w:SetPosition(Layout.ToPixels(s.x, w:GetWidth(), sw), Layout.ToPixels(s.y, w:GetHeight(), sh))
+    w:SetPosition(Layout.ToPixels(s.x, w:GetWidth() * k, sw), Layout.ToPixels(s.y, w:GetHeight() * k, sh))
 end
 
 -- Applies size and position from settings ({ x, y, width, height, anchor }).
@@ -162,6 +182,7 @@ function Frame:ApplySettings(settings)
     self.settings = settings
     local sw, sh = Layout.GetScreenSize()
     self:Resize(math.min(settings.width, sw), math.min(settings.height, sh))
+    self:ApplyLook(settings.scale, settings.opacity)
     self:Reposition()
     Layout.NotifyMoved(self.name)
 end

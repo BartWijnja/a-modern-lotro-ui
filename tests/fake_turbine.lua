@@ -18,7 +18,18 @@ local STATEFUL = {
     IsVisible = function(self) return self._visible ~= false end,
     SetText = function(self, t) self._text = t end,
     GetText = function(self) return self._text end,
-    SetParent = function(self, p) self._parent = p end,
+    SetParent = function(self, p)
+        self._parent = p
+        if p ~= nil then
+            p._children = p._children or {}
+            table.insert(p._children, self)
+        end
+    end,
+    SetChecked = function(self, v) self._checked = v end,
+    IsChecked = function(self) return self._checked == true end,
+    SetValue = function(self, v) self._value = v end,
+    GetValue = function(self) return self._value or 0 end,
+    AddItem = function(self, item) self._items = self._items or {}; table.insert(self._items, item) end,
     GetParent = function(self) return self._parent end,
     SetBackColor = function(self, c) self._back = c end,
     GetBackColor = function(self) return self._back end,
@@ -108,15 +119,16 @@ function Fake.Install(opts)
             Color = function(a, r, g, b) return { A = a, R = r, G = g, B = b } end,
             Display = { GetWidth = function() return 1920 end, GetHeight = function() return 1080 end },
             Control = Ctor, Label = Ctor, TextBox = Ctor, Window = Ctor,
-            ContentAlignment = enum, FontStyle = { Outline = 1 }, Orientation = { Vertical = 1 },
+            ListBox = Ctor,
+            ContentAlignment = enum, FontStyle = { Outline = 1 }, Orientation = { Vertical = 1, Horizontal = 2 },
             Lotro = {
-                Window = Ctor, Button = Ctor, ScrollBar = Ctor,
+                Window = Ctor, Button = Ctor, ScrollBar = Ctor, CheckBox = Ctor, TextBox = Ctor,
                 Font = { Verdana12 = "V12", Verdana14 = "V14", TrajanPro14 = "T14" },
                 Action = { EscapeKey = 145 },
             },
         },
     }
-    plugin = { GetVersion = function() return "0.1.0" end }
+    plugin = { GetVersion = function() return "0.2.0" end }
     import = function(path)
         if path:match("^Turbine") then return end
         assert(loadfile("Plugins/" .. path:gsub("%.", "/") .. ".lua"))()
@@ -130,6 +142,16 @@ function Fake.LoadPlugin()
     import("BartWijnja.AModernLotroUI.Main")
     Fake.Fire(plugin, "Load")
     return AModernLotroUI
+end
+
+-- Depth-first search through controls created with SetParent.
+function Fake.Find(root, predicate)
+    for _, child in ipairs(root._children or {}) do
+        if predicate(child) then return child end
+        local found = Fake.Find(child, predicate)
+        if found ~= nil then return found end
+    end
+    return nil
 end
 
 function Fake.ErrorLines(A)

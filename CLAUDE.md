@@ -228,6 +228,11 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Do the approximate con-color thresholds in `Core/Format.lua` match the default target window?
   - Textures: does `Control:SetBackground(path)` show the generated `.tga` files, and does `SetBlendMode(Turbine.UI.BlendMode.Overlay)` alpha-blend them over the parent's colour? Are they right side up (written bottom-left origin)? Are backgrounds larger than the control clipped or stretched? (The textures are built to look right either way.)
   - Brawler and Mariner aren't in the reference's `Turbine.Gameplay.Class` list; what does `/amlu probe` report for them?
+- Phase 2 (check with `tests/manual/phase-2.md`). All of these are called defensively; the names come from the same third-party reference:
+  - Do `Turbine.UI.Lotro.CheckBox` (`SetChecked`/`IsChecked`/`CheckedChanged`), a horizontal `Lotro.ScrollBar` used as a slider (`ValueChanged`), `Turbine.UI.ListBox` + `SetVerticalScrollBar`, and `Lotro.TextBox` work as the options window uses them?
+  - Do `Turbine.UI.ContextMenu`, `MenuItem(text, checked, enabled)`, `GetItems():Add` and `ShowMenu()` work? (Only shown in an example; choice buttons cycle through values when they're missing.)
+  - Do `Window:SetScale` + `SetScalingOriginPoint(0, 0)` scale our frames from their top-left, and does `SetOpacity` fade them?
+  - Does `Turbine.UI.Lotro.Font.Arial14` exist (number font option)?
 - Which data is available for fellowship/raid members (morale, power, effects, range)?
 - Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
 - Does `ItemControl` support right-click use and drag from a custom bag window?
@@ -256,4 +261,5 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Frames can attach below another frame (`settings.anchor = "PlayerFrame"`, default for ClassResources) with a 4 px gap; dragging an attached frame detaches it (`anchor = false`, not nil, so defaults don't refill it); `/amlu reset` re-attaches.
 - 2026-12-10 — Champion confirmed in-game (class 172, low level): ChampionAttributes has exactly `GetFervor`, `GetStance`, `FervorChanged`, `StanceChanged` (plus `Constructor`, `IsA`). The fervour pips fill and drain live. `GetStance()` is 0 without a stance. The author has no high-level characters yet, so stance names and Guardian block/parry responses stay open until one is available.
 - 2026-12-10 — Visual direction confirmed after seeing the textured frames in-game: keep the gold/brown Tolkien look (the author sees it as "ElvUI-like, but gold and brown"). No flat/ElvUI theme variant.
+- 2026-12-10 — Phase 2: options are declarative. `Core/Options.lua` holds tabs of rows, each with a scope, module, key and an `apply` mode. `Modules/Options/Schema.lua` and `ProfilesTab.lua` describe the tabs, and `Widgets/OptionRows*.lua` draw them. `Core/ModuleManager.lua` starts, stops, applies and rebuilds modules for both Main and the options window. Colour, font and language changes recreate all frames, because controls take their colours when they are created; while a slider is dragged this is batched to at most 4 rebuilds a second. Destructive buttons confirm with a second click within 5 s, inside the window.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.

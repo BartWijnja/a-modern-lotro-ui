@@ -49,6 +49,21 @@ function Format.Short(n)
     return sign .. s
 end
 
+-- Fixed decimals with the language's separator: Decimal(1.25, 2) -> "1.25" / "1,25".
+function Format.Decimal(x, places)
+    if type(x) ~= "number" then return "?" end
+    places = places or 0
+    local sign = x < 0 and "-" or ""
+    local scale = 10 ^ places
+    local n = math.floor(math.abs(x) * scale + 0.5)
+    local whole = math.floor(n / scale)
+    if places == 0 then
+        return sign .. string.format("%d", whole)
+    end
+    local frac = string.format("%0" .. places .. "d", n - whole * scale)
+    return sign .. string.format("%d", whole) .. Sep() .. frac
+end
+
 function Format.Percent(current, max)
     if type(current) ~= "number" or type(max) ~= "number" or max <= 0 then
         return "0%"

@@ -107,4 +107,18 @@ function tests.corrupt_data_falls_back_to_defaults(T, A)
     T.eq(p.general.language, "auto")
 end
 
+function tests.create_and_rename_profiles(T, A)
+    FakeStorage(A)
+    A.Settings.Load("Thorin")
+    T.eq(A.Settings.CreateProfile("  Raid  "), "Raid", "trimmed")
+    local name, err = A.Settings.CreateProfile("Raid")
+    T.eq(name, nil)
+    T.eq(err, "exists")
+    T.eq(select(2, A.Settings.CreateProfile("")), "invalid")
+    T.eq(select(2, A.Settings.CreateProfile(string.rep("x", 41))), "invalid")
+    T.eq(A.Settings.RenameProfile("Thorin", "Main"), "Main")
+    T.eq(A.Settings.GetProfileName(), "Main", "active profile follows the rename")
+    T.eq(select(2, A.Settings.RenameProfile("Main", "Raid")), "exists")
+end
+
 return tests

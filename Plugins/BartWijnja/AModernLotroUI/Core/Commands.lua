@@ -10,6 +10,7 @@ local COMMAND_NAMES = "amlu;modernui"
 
 local function PrintHelp()
     A.Print(L.Format("HelpHeader", A.VERSION))
+    A.Print(L["HelpOptions"])
     A.Print(L["HelpUnlock"])
     A.Print(L["HelpLock"])
     A.Print(L["HelpReset"])
@@ -23,7 +24,7 @@ end
 
 -- Puts every module's frame back at its default position and width.
 -- Until the options window exists (Phase 2), "confirm" is typed in chat.
-local function ResetPositions()
+function Commands.ResetPositions()
     local profile = A.Settings.Get()
     if profile == nil then return end
     for name, defaults in pairs(A.Settings.defaults.modules) do
@@ -42,6 +43,9 @@ end
 
 local handlers = {
     help = PrintHelp,
+    options = function()
+        A.Modules.Options:Toggle()
+    end,
     unlock = function()
         A.Layout.SetUnlocked(true)
         A.Print(L["Unlocked"])
@@ -53,7 +57,7 @@ local handlers = {
     end,
     reset = function(rest)
         if rest:lower() == "confirm" then
-            ResetPositions()
+            Commands.ResetPositions()
             A.Print(L["ResetDone"])
         else
             A.Print(L["ResetConfirm"])

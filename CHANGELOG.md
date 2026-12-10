@@ -4,6 +4,13 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added (0.2.0, in testing)
+- Options window (`/amlu options`) with tabs General, Unit frames, Class, Profiles and About.
+- Per frame: show/hide, scale, opacity, width, morale/power text format. Class resources can be attached or free.
+- Colours (red/green/blue sliders per theme colour), name and number fonts, a language override, and debug messages in chat.
+- Profiles: switch, create, rename, copy into, delete and reset, with an in-window "click again to confirm" step.
+- Reset all frame positions from the options window.
+
 ### Added (0.1.0, in testing)
 - Player frame: name, level, morale and power with "12.3k / 15k" numbers, red trim in combat.
 - Target frame: name, level colored by difficulty, morale and power; hidden without a target.
