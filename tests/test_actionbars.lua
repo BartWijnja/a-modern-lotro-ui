@@ -140,7 +140,7 @@ function tests.reset_positions_includes_bars(T)
     cfg.x, cfg.y = 0.1, 0.1
     state.commands["amlu;modernui"]:Execute("amlu", "reset confirm")
     T.eq(cfg.x, 0.5)
-    T.eq(cfg.y, 0.96 - 0.06)
+    T.eq(cfg.y, 0.90 - 0.06)
 end
 
 return tests

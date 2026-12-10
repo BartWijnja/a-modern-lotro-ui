@@ -73,7 +73,8 @@ end
 
 function UnitFrame:SetMorale(current, max)
     self.morale:SetValue(current, max)
-    if type(current) == "number" then
+    -- No max morale (e.g. a non-combat NPC): show nothing rather than "0 / 0  0%".
+    if type(current) == "number" and type(max) == "number" and max > 0 then
         self.morale:SetText(Format.Bar(current, max, self.settings and self.settings.textFormat))
     else
         self.morale:SetText("")

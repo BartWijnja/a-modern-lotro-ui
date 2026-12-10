@@ -68,6 +68,15 @@ function tests.target_frame_follows_target(T)
     NoErrors(T, A)
 end
 
+function tests.target_without_morale_shows_no_numbers(T)
+    local state = Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    state.player.target = Fake.Actor({ Name = "Gandalf", Level = 1, Morale = 0, MaxMorale = 0,
+        Power = 0, MaxPower = 0 })
+    Fake.Fire(state.player, "TargetChanged")
+    T.eq(A.Modules.TargetFrame.view.morale.text:GetText(), "")
+end
+
 function tests.target_without_actor_methods_is_harmless(T)
     local state = Fake.Install({ attrs = ChampionAttrs() })
     local A = Fake.LoadPlugin()

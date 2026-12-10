@@ -46,10 +46,18 @@ function ActionBar.New(index, title)
 end
 
 function ActionBar:NewSlot(i)
+    -- A bronze-rimmed well behind each quickslot, so empty slots stay visible.
+    -- Created first so the quickslot draws on top of it.
+    local well = Widgets.Box(self.frame.content, "pipBorder")
+    local wellInner = Widgets.Box(well, "track")
     local qs = Turbine.UI.Lotro.Quickslot()
     qs:SetParent(self.frame.content)
+    -- In-game the well covered the quickslot despite being created first, so
+    -- the stacking order is set explicitly.
+    Widgets.Try(well, "SetZOrder", 0)
+    Widgets.Try(qs, "SetZOrder", 10)
     Widgets.Try(qs, "SetAllowDrop", true)
-    local slot = { quickslot = qs }
+    local slot = { quickslot = qs, well = well, wellInner = wellInner }
     -- A skill/item dropped on the slot: take its shortcut (the native slot may
     -- also do this itself; then ShortcutChanged saves it either way).
     Callbacks.Add(qs, "DragDrop", function(_, args)
@@ -91,7 +99,13 @@ function ActionBar:Apply(settings)
                 self.slots[i] = slot
             end
             local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
-            slot.quickslot:SetPosition(gap + c * (size + gap), gap + r * (size + gap))
+            local x, y = gap + c * (size + gap), gap + r * (size + gap)
+            slot.well:SetPosition(x, y)
+            slot.well:SetSize(size, size)
+            slot.well:SetVisible(true)
+            slot.wellInner:SetPosition(1, 1)
+            slot.wellInner:SetSize(size - 2, size - 2)
+            slot.quickslot:SetPosition(x, y)
             slot.quickslot:SetSize(size, size)
             slot.quickslot:SetVisible(true)
             local sc = ActionBar.ToShortcut(settings.shortcuts and settings.shortcuts[i])
@@ -103,6 +117,7 @@ function ActionBar:Apply(settings)
             end
         elseif slot ~= nil then
             slot.quickslot:SetVisible(false)
+            slot.well:SetVisible(false)
         end
     end
     self.restoring = false

@@ -82,13 +82,27 @@ def state_of(t):
     return "normal"
 
 
-def classify(name, w, h):
+# Minimum share of opaque pixels in the official image for us to redraw it as
+# a rectangle. Shaped art (round portraits, curved bars, ornaments) would turn
+# into ugly blocks, so it keeps the game's own look.
+SOLID_ENOUGH = {"panel": 0.9, "edge": 0.9, "titlebar": 0.9, "tab": 0.75, "button": 0.75}
+
+
+def classify(name, w, h, opaque=1.0):
+    kind = classify_by_name(name, w, h)
+    if kind is not None and opaque < SOLID_ENOUGH.get(kind[0], 0.0):
+        return None
+    return kind
+
+
+def classify_by_name(name, w, h):
     t = tokens(name)
     low = name.lower()
     if w <= 0 or h <= 0:
         return None
-    # Arrows (e.g. "uparrow") and character creation ("CharGen") keep their own art.
-    if "arrow" in low or "chargen" in low:
+    # Arrows (e.g. "uparrow"), character creation ("CharGen") and the game's
+    # vitals (the plugin replaces those windows) keep their own art.
+    if "arrow" in low or "chargen" in low or "vitals" in low:
         return None
     if "letterbox" in t:
         return ("clear",) if "overlay" in t or "glass" in t else ("toolbar",)
@@ -188,7 +202,16 @@ def draw(kind, w, h, grain):
     if k == "clear":
         return gt.Image(w, h)  # fully transparent
     if k == "toolbar":
-        return trim(panel(grain, w, h, alpha=0.92), "t")
+        # Subtle: a dark wash that fades out towards the top, no slab or line,
+        # so the toolbar icons sit on the world like a modern HUD.
+        if w < 64:
+            return gt.Image(w, h)
+        img = gt.Image(w, h)
+        for y in range(h):
+            a = 0.70 * (y / max(1, h - 1)) ** 1.5
+            for x in range(w):
+                img.px[y * w + x] = (BROWN[0], BROWN[1], BROWN[2], a)
+        return img
     if k == "panel":
         return panel(grain, w, h, ox=w * 7, oy=h * 3)
     if k == "edge":
@@ -244,8 +267,9 @@ def load_assets():
         for line in f:
             if line.startswith("#") or not line.strip():
                 continue
-            name, w, h, _ = line.rstrip("\n").split("\t")
-            out.append((name, int(w), int(h)))
+            parts = line.rstrip("\n").split("\t")
+            opaque = float(parts[4]) if len(parts) > 4 else 1.0
+            out.append((parts[0], int(parts[1]), int(parts[2]), opaque))
     return out
 
 
@@ -264,8 +288,8 @@ def write_definition(names):
 def plan():
     """(name, w, h, kind) for every asset we replace."""
     out = []
-    for name, w, h in load_assets():
-        kind = classify(name, w, h)
+    for name, w, h, opaque in load_assets():
+        kind = classify(name, w, h, opaque)
         if kind is not None:
             out.append((name, w, h, kind))
     return out

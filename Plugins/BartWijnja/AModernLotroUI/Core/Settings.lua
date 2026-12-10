@@ -10,7 +10,7 @@
 local A = AModernLotroUI
 
 local Settings = {
-    CURRENT_VERSION = 1,
+    CURRENT_VERSION = 2,
     ACCOUNT_KEY = "AModernLotroUI_Profiles",
     CHARACTER_KEY = "AModernLotroUI_Character",
     store = nil,       -- decoded account data
@@ -92,7 +92,8 @@ Settings.defaults = {
         },
         DefaultUI = {
             enabled = true,
-            hideVitals = false, hideTarget = false, hideParty = false,
+            -- On by default: this UI replaces these windows (they come back on unload).
+            hideVitals = true, hideTarget = true, hideParty = true,
         },
         Options = {
             x = 0.5, y = 0.3, width = 560, height = 600,
@@ -108,14 +109,18 @@ Settings.defaults = {
     },
 }
 
--- Action bars: six bar slots, the first two shown; stacked above the bottom
--- centre of the screen. shortcuts[i] = { type, data } per quickslot.
+-- Action bars: six bar slots, the first two shown; stacked above the game's
+-- own toolbar at the bottom centre. shortcuts[i] = { type, data } per quickslot.
+function Settings.ActionBarY(i)
+    return 0.90 - (i - 1) * 0.06
+end
+
 do
     local bars = {}
     for i = 1, 6 do
         bars[i] = {
             enabled = i <= 2,
-            x = 0.5, y = 0.96 - (i - 1) * 0.06,
+            x = 0.5, y = Settings.ActionBarY(i),
             width = 470, height = 44,
             slots = 12, columns = 12, size = 36, spacing = 2,
             visibility = "always", -- "always", "combat" or "hover"
@@ -128,7 +133,26 @@ end
 
 -- migrations[n] upgrades one profile from version n-1 to version n.
 -- Never remove entries: a player may skip several releases.
-Settings.migrations = {}
+Settings.migrations = {
+    -- v2: hide the game's vitals/target/fellowship windows (this UI replaces
+    -- them), and lift action bars still at their old default spot off the
+    -- game's toolbar.
+    [2] = function(profile)
+        local d = profile.modules and profile.modules.DefaultUI
+        if d ~= nil then
+            d.hideVitals, d.hideTarget, d.hideParty = true, true, true
+        end
+        local ab = profile.modules and profile.modules.ActionBars
+        if ab ~= nil and type(ab.bars) == "table" then
+            for i, bar in pairs(ab.bars) do
+                local oldY = 0.96 - (i - 1) * 0.06
+                if type(bar.y) == "number" and math.abs(bar.y - oldY) < 0.001 then
+                    bar.y = Settings.ActionBarY(i)
+                end
+            end
+        end
+    end,
+}
 
 -- Storage backend; replaced by a fake in the offline tests.
 Settings.storage = {
