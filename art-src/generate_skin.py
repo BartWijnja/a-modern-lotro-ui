@@ -1,130 +1,257 @@
-"""Generates the AModernLotroUI game skin: ui/skins/AModernLotroUI/.
+"""Generates the complete AModernLotroUI game skin: ui/skins/AModernLotroUI/.
 
 Run from the repository root:   python art-src/generate_skin.py
 
-A LOTRO skin can only replace images ("ArtAssetIDs"), not move or resize
-windows. The IDs and sizes below come from the ArtAssetID dictionary on
-LoTROInterface ("Custom UI Skinning in LOTRO", page 2; 2007-era, so some may
-have changed): window panels, borders and title bars. Each image is redrawn at
-the listed size in the plugin's gold/brown style. The dictionary has no IDs
-for the vitals, target or quickslot windows; the plugin hides those instead.
+Input: art-src/skin_assets.tsv, the ArtAssetIDs with their sizes from the
+official LOTRO skinning pack (Update 7.2). Only names and sizes are used:
+every image is drawn from scratch in the plugin's gold/brown style, nothing
+from the pack's art is copied or modified (its license forbids distributing
+it).
+
+Each ID is classified by the words in its name (see classify): window
+backgrounds, edges and corners, title bars, tabs, text buttons, selection
+highlights, scroll bars, dividers and the bottom toolbar get a new look.
+Icons, portraits, class/store/map art and character creation are left alone,
+so every button keeps its recognisable picture.
 """
 
 import os
 import random
+import re
+import sys
 
 import generate_textures as gt
 
 ROOT = gt.ROOT
 SKIN = os.path.join(ROOT, "ui", "skins", "AModernLotroUI")
+ASSETS = os.path.join(ROOT, "art-src", "skin_assets.tsv")
 
 BROWN = (0.10, 0.075, 0.05)
+BROWN_LIGHT = (0.20, 0.15, 0.10)
 GOLD = (0.66, 0.53, 0.30)
 GOLD_LIGHT = (0.86, 0.72, 0.42)
 GOLD_DARK = (0.36, 0.27, 0.14)
+GREY = (0.35, 0.33, 0.30)
 TRIM = 2
+
+# Words that mark art to leave alone (meaningful pictures, not window chrome).
+SKIP = {
+    "icon", "icons", "pip", "pips", "star", "stars", "chargen", "mtx", "store", "buynow", "portrait",
+    "race", "crest", "logo", "seal", "triskel", "gem", "hope", "dread", "radar", "cursor", "emote",
+    "map", "minimap", "compass", "class", "classtraits", "rank", "coin", "flag", "symbol", "glyph",
+    "rune", "fervor", "atunement", "attunement", "gambit", "mount", "horse", "pet", "avatar",
+    "checkbox", "check", "radio", "arrow", "arrows", "plus", "minus", "close", "x", "lock", "lockbox",
+    "deed", "loading", "splash", "screen", "creature", "relic", "relicforge", "itemadvancement",
+}
+FRAMEISH = {
+    "box", "border", "frame", "panel", "basepanel", "silver", "adorn", "noadorn", "innershadow",
+    "tooltip", "window", "edge", "corner", "basebox", "backdrop", "elements", "coloredboxes",
+}
+BACKGROUND = {"background", "backgrounds", "bg", "backdrop", "center", "centre", "fill", "base"}
+LIGHT_STATES = {"rollover", "mouseover", "highlight", "highlighted", "hover", "over"}
+DOWN_STATES = {"pressed", "down", "selected"}
+GHOST_STATES = {"ghosted", "ghost", "disabled", "inactive"}
+ACTIVE_STATES = {"active", "front", "on"}
+
+
+def tokens(name):
+    parts = re.split(r"[_\-\s.]+|(?<=[a-z])(?=[A-Z])", name)
+    return {p.lower() for p in parts if p and not p.isdigit()}
+
+
+def side_of(t):
+    """Which side(s) of a frame a piece sits on: 'tl','t','tr','l','r','bl','b','br' or None."""
+    top = bool(t & {"top", "upper", "tc", "topmid", "tl", "tr"})
+    bottom = bool(t & {"bottom", "lower", "bc", "bottommid", "bl", "br"})
+    left = bool(t & {"left", "l", "ml", "tl", "bl", "midleft"})
+    right = bool(t & {"right", "r", "mr", "tr", "br", "midright"})
+    v = "t" if top and not bottom else ("b" if bottom and not top else "")
+    h = "l" if left and not right else ("r" if right and not left else "")
+    return (v + h) or None
+
+
+def state_of(t):
+    if t & GHOST_STATES:
+        return "ghost"
+    if t & DOWN_STATES:
+        return "down"
+    if t & LIGHT_STATES:
+        return "light"
+    if t & ACTIVE_STATES:
+        return "active"
+    return "normal"
+
+
+def classify(name, w, h):
+    t = tokens(name)
+    low = name.lower()
+    if w <= 0 or h <= 0:
+        return None
+    # Arrows (e.g. "uparrow") and character creation ("CharGen") keep their own art.
+    if "arrow" in low or "chargen" in low:
+        return None
+    if "letterbox" in t:
+        return ("clear",) if "overlay" in t or "glass" in t else ("toolbar",)
+    if t & SKIP and not (t & {"background", "backgrounds", "bg", "money"}):
+        return None
+    if t & {"selection", "select", "selectable"}:
+        return ("selection", state_of(t))
+    if t & {"scrollbar", "scroll"}:
+        return ("thumb",) if t & {"thumb", "slider", "knob"} else ("track",)
+    if t & {"divider", "separator"}:
+        return ("divider",)
+    if t & {"title", "titlebar", "header"}:
+        return ("titlebar",)
+    if "tab" in t:
+        return ("tab", state_of(t), side_of(t))
+    if "textbutton" in t or "im" in t and "button" in t or ("button" in t and t & {"left", "mid", "right"}):
+        return ("button", state_of(t), side_of(t) or ("" if "mid" in t else None))
+    if t & {"button", "buttons"}:
+        return None  # buttons with their own picture
+    side = side_of(t)
+    if side is not None and t & FRAMEISH and (len(side) == 2 or min(w, h) <= 48):
+        return ("edge", side)
+    if t & BACKGROUND or (t & FRAMEISH and w >= 48 and h >= 48):
+        return ("panel",)
+    return None
+
+
+# --- drawing ---------------------------------------------------------------
+
+class Grain:
+    """One big tileable grain texture; panels are cut from it (fast)."""
+    SIZE = 512
+
+    def __init__(self):
+        rng = random.Random(42)
+        n = self.SIZE
+        big, mid = gt.value_noise(n, n, 64, rng), gt.value_noise(n, n, 16, rng)
+        self.v = [[0.65 * big[y][x] + 0.35 * mid[y][x] + (rng.random() - 0.5) * 0.06
+                   for x in range(n)] for y in range(n)]
+
+    def at(self, x, y):
+        return self.v[y % self.SIZE][x % self.SIZE]
 
 
 def mix(a, b, t):
-    return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
 
 
-def panel(w, h, seed=5, alpha=0.94):
-    """Deep brown with parchment grain (opaque-ish background)."""
-    rng = random.Random(seed)
-    cell = max(4, min(64, min(w, h) // 4 or 4))
-    big = gt.value_noise(w, h, cell, rng)
+def panel(grain, w, h, alpha=0.94, ox=0, oy=0, base=BROWN, light=BROWN_LIGHT):
+    img = gt.Image(w, h)
+    px = img.px
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            n = grain.at(x + ox, y + oy)
+            c = mix(base, light, max(0.0, min(1.0, n * 0.6)))
+            px[row + x] = (c[0], c[1], c[2], alpha)
+    return img
+
+
+def trim(img, sides, depth=TRIM):
+    """Bevelled gold line along the given sides (a string of t/b/l/r)."""
+    w, h = img.w, img.h
+    for d in range(min(depth + 1, w, h)):
+        color = GOLD_LIGHT if d == 0 else (GOLD if d == 1 else GOLD_DARK)
+        if "t" in sides:
+            for x in range(w): img.set(x, d, color, 1.0)
+        if "b" in sides:
+            for x in range(w): img.set(x, h - 1 - d, color, 1.0)
+        if "l" in sides:
+            for y in range(h): img.set(d, y, color, 1.0)
+        if "r" in sides:
+            for y in range(h): img.set(w - 1 - d, y, color, 1.0)
+    return img
+
+
+def gradient(w, h, top, bottom, alpha=0.96):
     img = gt.Image(w, h)
     for y in range(h):
+        c = mix(top, bottom, y / max(1, h - 1))
         for x in range(w):
-            n = big[y][x] + (rng.random() - 0.5) * 0.08
-            img.set(x, y, mix(BROWN, (0.20, 0.15, 0.10), max(0.0, min(1.0, n * 0.6))), alpha)
+            img.px[y * w + x] = (c[0], c[1], c[2], alpha)
     return img
 
 
-def gold_at(img, positions):
-    """Paints a bevelled gold line: positions = list of (x, y, depth) with depth 0 = outermost."""
-    for x, y, depth in positions:
-        color = GOLD_LIGHT if depth == 0 else (GOLD if depth == 1 else GOLD_DARK)
-        img.set(x, y, color, 1.0)
-
-
-def edge(w, h, side):
-    """A border piece: panel with a gold trim along the outer `side`."""
-    img = panel(w, h, seed=len(side) + w + h)
-    pts = []
-    for d in range(TRIM + 1):
-        if side == "top":
-            pts += [(x, d, d) for x in range(w)]
-        elif side == "bottom":
-            pts += [(x, h - 1 - d, d) for x in range(w)]
-        elif side == "left":
-            pts += [(d, y, d) for y in range(h)]
-        elif side == "right":
-            pts += [(w - 1 - d, y, d) for y in range(h)]
-    gold_at(img, pts)
-    return img
-
-
-def corner(size, which):
-    """Corner piece: gold along the two outer sides ("tl", "tr", "bl", "br")."""
-    img = panel(size, size, seed=size + len(which))
-    pts = []
-    for d in range(TRIM + 1):
-        for i in range(size):
-            pts.append((i, d, d) if "t" in which else (i, size - 1 - d, d))
-            pts.append((d, i, d) if "l" in which else (size - 1 - d, i, d))
-    gold_at(img, pts)
-    return img
-
-
-def titlebar(w, h):
-    """Title bar: warm gradient with a gold line at the bottom."""
-    img = gt.Image(w, h)
-    for y in range(h):
-        t = y / max(1, h - 1)
-        c = mix((0.22, 0.16, 0.10), BROWN, t)
-        for x in range(w):
-            img.set(x, y, c, 0.96)
-    gold_at(img, [(x, h - 1, 1) for x in range(w)] + [(x, h - 2, 2) for x in range(w)])
-    return img
-
-
-# ArtAssetID -> generator (sizes from the dictionary).
-ASSETS = {
-    "base_box_center": lambda: panel(1024, 1024, seed=11),
-    "base_box_center_silver": lambda: panel(1024, 1024, seed=12),
-    "base_box_titlebar_left": lambda: titlebar(35, 42),
-    "base_box_titlebar_right": lambda: titlebar(35, 42),
-    "base_box_titlebar_top": lambda: titlebar(139, 42),
-    "box_01_titlebar": lambda: titlebar(512, 20),
-    "box_silver_upper": lambda: edge(434, 37, "top"),
-    "box_silver_bottom": lambda: edge(103, 36, "bottom"),
-    "box_silver_side_left": lambda: edge(36, 105, "left"),
-    "box_silver_side_right": lambda: edge(36, 237, "right"),
-    "box_silver_upper_left": lambda: corner(36, "tl"),
-    "box_silver_upper_left_noadorn": lambda: corner(36, "tl"),
-    "box_silver_upper_right": lambda: corner(36, "tr"),
-    "box_silver_upper_right_noadorn": lambda: corner(36, "tr"),
-    "box_silver_bottom_left": lambda: corner(36, "bl"),
-    "box_silver_bottom_left_noadorn": lambda: corner(36, "bl"),
-    "box_silver_lower_right": lambda: corner(36, "br"),
-    "box_silver_lower_right_noadorn": lambda: corner(36, "br"),
-    "basepanel_topleft": lambda: corner(19, "tl"),
-    "basepanel_topright": lambda: corner(19, "tr"),
-    "basepanel_bottomleft": lambda: corner(19, "bl"),
-    "basepanel_bottomright": lambda: corner(19, "br"),
-    "basepanel_topmid": lambda: edge(2, 3, "top"),
-    "basepanel_bottommid": lambda: edge(2, 3, "bottom"),
-    "basepanel_midleft": lambda: edge(3, 2, "left"),
-    "basepanel_midright": lambda: edge(3, 2, "right"),
-    "panel_border": lambda: panel(256, 256, seed=21),
+STATE_COLORS = {
+    "normal": ((0.24, 0.18, 0.11), (0.13, 0.10, 0.06)),
+    "light": ((0.36, 0.28, 0.16), (0.20, 0.15, 0.09)),
+    "down": ((0.10, 0.075, 0.05), (0.20, 0.15, 0.09)),
+    "active": ((0.42, 0.33, 0.18), (0.24, 0.18, 0.10)),
+    "ghost": ((0.22, 0.21, 0.20), (0.14, 0.13, 0.12)),
 }
+
+
+def draw(kind, w, h, grain):
+    k = kind[0]
+    if k == "clear":
+        return gt.Image(w, h)  # fully transparent
+    if k == "toolbar":
+        return trim(panel(grain, w, h, alpha=0.92), "t")
+    if k == "panel":
+        return panel(grain, w, h, ox=w * 7, oy=h * 3)
+    if k == "edge":
+        side = kind[1]
+        return trim(panel(grain, w, h, ox=w, oy=h), side.replace("t", "t").replace("b", "b"))
+    if k == "titlebar":
+        img = gradient(w, h, (0.24, 0.18, 0.11), BROWN)
+        for d in range(min(2, h)):
+            for x in range(w):
+                img.set(x, h - 1 - d, GOLD if d == 0 else GOLD_DARK, 1.0)
+        return img
+    if k in ("tab", "button"):
+        state, side = kind[1], kind[2]
+        top, bottom = STATE_COLORS[state]
+        img = gradient(w, h, top, bottom)
+        edges = "tb" if k == "button" else "t"
+        if side in ("l", "tl", "bl") or side is None:
+            edges += "l"
+        if side in ("r", "tr", "br") or side is None:
+            edges += "r"
+        img = trim(img, edges, depth=1)
+        if state == "ghost":
+            for i, p in enumerate(img.px):
+                g = (p[0] + p[1] + p[2]) / 3
+                img.px[i] = (g, g, g, p[3] * 0.8)
+        return img
+    if k == "selection":
+        a = 0.45 if kind[1] in ("light", "active", "down") else 0.28
+        img = gt.Image(w, h)
+        for y in range(h):
+            for x in range(w):
+                img.px[y * w + x] = (GOLD_LIGHT[0], GOLD_LIGHT[1], GOLD_LIGHT[2], a)
+        return trim(img, "tb", depth=0)
+    if k == "track":
+        return trim(panel(grain, w, h, alpha=0.9, base=(0.05, 0.035, 0.025), light=BROWN), "lr", depth=0)
+    if k == "thumb":
+        return trim(gradient(w, h, GOLD, GOLD_DARK, alpha=1.0), "tblr", depth=0)
+    if k == "divider":
+        img = gt.Image(w, h)
+        y = h // 2
+        for x in range(w):
+            fade = min(1.0, min(x, w - 1 - x) / max(1, w * 0.15))
+            img.set(x, y, GOLD, fade)
+            if y + 1 < h:
+                img.set(x, y + 1, GOLD_DARK, fade * 0.8)
+        return img
+    raise ValueError(k)
+
+
+def load_assets():
+    out = []
+    with open(ASSETS, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            name, w, h, _ = line.rstrip("\n").split("\t")
+            out.append((name, int(w), int(h)))
+    return out
 
 
 def write_definition(names):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             "<!-- Generated by art-src/generate_skin.py. Do not edit by hand. -->",
+             "<!-- Generated by art-src/generate_skin.py from art-src/skin_assets.tsv. Do not edit by hand. -->",
              "<opt>",
              '  <SkinName Name="A Modern LOTRO UI"></SkinName>']
     for name in names:
@@ -134,13 +261,39 @@ def write_definition(names):
         f.write("\n".join(lines) + "\n")
 
 
+def plan():
+    """(name, w, h, kind) for every asset we replace."""
+    out = []
+    for name, w, h in load_assets():
+        kind = classify(name, w, h)
+        if kind is not None:
+            out.append((name, w, h, kind))
+    return out
+
+
 def main():
+    only_plan = "--plan" in sys.argv
+    items = plan()
+    counts = {}
+    for _, _, _, kind in items:
+        counts[kind[0]] = counts.get(kind[0], 0) + 1
+    print("replacing %d of %d assets: %s" % (len(items), len(load_assets()),
+          ", ".join("%s %d" % kv for kv in sorted(counts.items()))))
+    if only_plan:
+        for name, w, h, kind in items:
+            print("%s\t%dx%d\t%s" % (name, w, h, " ".join(str(k) for k in kind)))
+        return
     os.makedirs(SKIN, exist_ok=True)
-    names = sorted(ASSETS)
-    for name in names:
-        gt.write_tga(ASSETS[name](), name, folder=SKIN)
-    write_definition(names)
-    print("wrote %d skin images and SkinDefinition.xml to %s" % (len(names), SKIN))
+    for old in os.listdir(SKIN):
+        if old.lower().endswith(".tga"):
+            os.remove(os.path.join(SKIN, old))
+    grain = Grain()
+    for i, (name, w, h, kind) in enumerate(items):
+        gt.write_tga(draw(kind, w, h, grain), name, folder=SKIN)
+        if (i + 1) % 200 == 0:
+            print("  %d / %d" % (i + 1, len(items)))
+    write_definition([name for name, _, _, _ in items])
+    print("wrote %d skin images and SkinDefinition.xml to %s" % (len(items), SKIN))
 
 
 if __name__ == "__main__":
