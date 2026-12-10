@@ -91,3 +91,23 @@ AModernLotroUI.Locale.Register("fr", {
     OptColumns = "Colonnes", OptCellWidth = "Largeur des cases", OptCellHeight = "Hauteur des cases",
     OptMinMembers = "Afficher à partir de ce nombre de membres",
 })
+
+-- Effets et temps de recharge (Phase 4)
+AModernLotroUI.Locale.Register("fr", {
+    PlayerBuffsName = "Bonus", PlayerDebuffsName = "Malus", TargetDebuffsName = "Malus de la cible",
+    CooldownsName = "Recharges", TabAuras = "Effets", TabCooldowns = "Recharges",
+    AuraHidden = "« %s » est masqué. Options > Effets permet de le réafficher.",
+    OptPlayerBuffs = "Vos bonus", OptPlayerDebuffs = "Vos malus", OptTargetDebuffs = "Malus de la cible",
+    OptIconSize = "Taille des icônes", OptMaxMinutes = "Masquer les bonus de plus de", ShowAll = "tout afficher",
+    OptAuraFilters = "Filtres",
+    OptAuraFiltersHelp = "Masquer un effet : tapez son nom exact, ou Maj + clic droit sur son icône. "
+        .. "Les noms suivent la langue de votre client.",
+    OptHideAura = "Masquer l'effet", OptAdd = "Ajouter", OptNoHidden = "Aucun effet masqué.",
+    OptShowAgain = "Réafficher : %s",
+    OptUseWhitelist = "N'afficher que les effets listés ci-dessous", OptAlwaysShow = "Afficher l'effet",
+    OptNoWhitelist = "Aucun effet listé.", OptRemoveName = "Retirer : %s",
+    OptCooldowns = "Suivi des recharges", OptOnlyCooling = "N'afficher que les compétences en recharge",
+    OptPickSkills = "Compétences suivies",
+    OptPickSkillsHelp = "Cochez les compétences dont vous voulez voir la recharge.",
+    OptNoSkills = "Aucune compétence apprise avec recharge trouvée.",
+})

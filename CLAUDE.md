@@ -238,6 +238,12 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Do party members fire `MoraleChanged`/`PowerChanged` like the target does, and is `IsLinkDead()` available on them? (Offline is re-checked every 2 s.)
   - Does `Turbine.UI.Lotro.EntityControl():SetEntity(member)` make a click target that member? (Without it the cells are display-only.)
   - Range and effects for other members are not used (the reference lists no API for them).
+- Phase 4 (auras/cooldowns, `tests/manual/phase-4.md`):
+  - Does `Lotro.EffectDisplay:SetEffect(effect)` show the icon and tooltip? Do `EffectList.EffectAdded`/`EffectRemoved`/`EffectsCleared` fire? Are `Effect:GetStartTime()` + `GetDuration()` on the same clock as `Turbine.Engine.GetGameTime()`?
+  - Does the target object have `GetEffects()`?
+  - Is there a stack count on effects (`GetStackCount` is used only if it exists)? Can a plugin tell *your* debuffs from others' on a target? (No caster API is listed, so ours aren't highlighted.)
+  - Does `MouseClick` on an EffectDisplay give `args.Button`, and does `Turbine.UI.Control.IsShiftKeyDown()` work (for Shift + right-click to hide)?
+  - Does `LocalPlayer:GetTrainedSkills()` list skills whose `GetResetTime()` is the game time at which the cooldown ends? Does `SetBackground(SkillInfo:GetIconImageID())` show the skill icon?
 - Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
 - Does `ItemControl` support right-click use and drag from a custom bag window?
 - Is there an API to move backpack items safely (for real sorting)?

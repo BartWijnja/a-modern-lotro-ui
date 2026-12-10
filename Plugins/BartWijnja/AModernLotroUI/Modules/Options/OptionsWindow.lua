@@ -14,6 +14,7 @@ local Rows = Widgets.OptionRows
 local OWNER = "Options"
 local INSET_LEFT, INSET_TOP, INSET_RIGHT, INSET_BOTTOM = 20, 40, 20, 20
 local TAB_H, TAB_GAP = 24, 4
+local MIN_TAB_W = 96 -- narrower than this and the tabs wrap onto another row
 local SCROLLBAR_W = 10
 local FLUSH_INTERVAL = 0.25
 
@@ -24,10 +25,10 @@ local function Now()
     return Turbine.Engine.GetGameTime()
 end
 
-function OptionsWindow:BuildTabButton(index, tab, x, width)
+function OptionsWindow:BuildTabButton(index, tab, x, y, width)
     local box = Widgets.Box(self.window, "panel")
     box:SetMouseVisible(true)
-    box:SetPosition(x, INSET_TOP)
+    box:SetPosition(x, y)
     box:SetSize(width, TAB_H)
     local label = Widgets.Label(box, "small", "textDim", "MiddleCenter")
     label:SetSize(width, TAB_H - 2)
@@ -49,7 +50,7 @@ end
 
 function OptionsWindow:BuildTabContent(tab)
     local w = self.window
-    local top = INSET_TOP + TAB_H + Theme.Space(2)
+    local top = INSET_TOP + self.tabRows * (TAB_H + TAB_GAP) - TAB_GAP + Theme.Space(2)
     local width = w:GetWidth() - INSET_LEFT - INSET_RIGHT - SCROLLBAR_W - Theme.Space(2)
     local height = w:GetHeight() - top - INSET_BOTTOM
 
@@ -125,9 +126,14 @@ function OptionsWindow:Create()
 
     local count = #A.Options.tabs
     local inner = w:GetWidth() - INSET_LEFT - INSET_RIGHT
-    local tabW = math.floor((inner - (count - 1) * TAB_GAP) / count)
+    local perRow = math.max(1, math.min(count, math.floor((inner + TAB_GAP) / (MIN_TAB_W + TAB_GAP))))
+    self.tabRows = math.ceil(count / perRow)
+    perRow = math.ceil(count / self.tabRows) -- spread evenly over the rows
+    local tabW = math.floor((inner - (perRow - 1) * TAB_GAP) / perRow)
     for i, tab in ipairs(A.Options.tabs) do
-        self.tabButtons[i] = self:BuildTabButton(i, tab, INSET_LEFT + (i - 1) * (tabW + TAB_GAP), tabW)
+        local col, row = (i - 1) % perRow, math.floor((i - 1) / perRow)
+        self.tabButtons[i] = self:BuildTabButton(i, tab, INSET_LEFT + col * (tabW + TAB_GAP),
+            INSET_TOP + row * (TAB_H + TAB_GAP), tabW)
     end
 
     -- Looked up on each move: switching profiles replaces the settings table.

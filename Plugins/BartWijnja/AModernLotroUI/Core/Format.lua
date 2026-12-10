@@ -64,6 +64,21 @@ function Format.Decimal(x, places)
     return sign .. string.format("%d", whole) .. Sep() .. frac
 end
 
+-- Remaining time on an aura or cooldown: "2h", "12m", "45", "4.2".
+-- Under 10 s a decimal is shown because those last seconds matter.
+function Format.Timer(seconds)
+    if type(seconds) ~= "number" or seconds <= 0 then
+        return ""
+    elseif seconds >= 3600 then
+        return string.format("%d", math.floor(seconds / 3600 + 0.5)) .. "h"
+    elseif seconds >= 60 then
+        return string.format("%d", math.floor(seconds / 60 + 0.5)) .. "m"
+    elseif seconds >= 10 then
+        return string.format("%d", math.floor(seconds + 0.5))
+    end
+    return Format.Decimal(math.floor(seconds * 10) / 10, 1)
+end
+
 function Format.Percent(current, max)
     if type(current) ~= "number" or type(max) ~= "number" or max <= 0 then
         return "0%"
