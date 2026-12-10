@@ -81,3 +81,13 @@ AModernLotroUI.Locale.Register("fr", {
     ProfileExists = "Un profil porte déjà ce nom.",
     ProfileInvalid = "Veuillez saisir un nom (40 caractères au maximum).",
 })
+
+-- Cadres de communauté et de raid (Phase 3)
+AModernLotroUI.Locale.Register("fr", {
+    PartyFramesName = "Communauté", RaidFramesName = "Raid", TabGroup = "Groupe",
+    Offline = "Hors ligne", Dead = "Mort",
+    OptPartyFrames = "Cadres de communauté", OptRaidFrames = "Cadres de raid",
+    OptShowSelf = "Vous inclure", OptHideInRaid = "Masquer quand les cadres de raid sont affichés",
+    OptColumns = "Colonnes", OptCellWidth = "Largeur des cases", OptCellHeight = "Hauteur des cases",
+    OptMinMembers = "Afficher à partir de ce nombre de membres",
+})

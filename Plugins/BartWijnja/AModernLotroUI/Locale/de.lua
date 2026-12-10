@@ -81,3 +81,13 @@ AModernLotroUI.Locale.Register("de", {
     ProfileExists = "Ein Profil mit diesem Namen gibt es schon.",
     ProfileInvalid = "Bitte gib einen Namen ein (bis zu 40 Zeichen).",
 })
+
+-- Gefährten- und Schlachtzugsrahmen (Phase 3)
+AModernLotroUI.Locale.Register("de", {
+    PartyFramesName = "Gemeinschaft", RaidFramesName = "Schlachtzug", TabGroup = "Gruppe",
+    Offline = "Offline", Dead = "Tot",
+    OptPartyFrames = "Gemeinschaftsrahmen", OptRaidFrames = "Schlachtzugsrahmen",
+    OptShowSelf = "Dich selbst anzeigen", OptHideInRaid = "Ausblenden, wenn Schlachtzugsrahmen sichtbar sind",
+    OptColumns = "Spalten", OptCellWidth = "Zellbreite", OptCellHeight = "Zellhöhe",
+    OptMinMembers = "Anzeigen ab so vielen Mitgliedern",
+})

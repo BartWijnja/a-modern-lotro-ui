@@ -78,3 +78,13 @@ AModernLotroUI.Locale.Register("en", {
     ProfileExists = "A profile with that name already exists.",
     ProfileInvalid = "Please type a name (up to 40 characters).",
 })
+
+-- Fellowship and raid frames (Phase 3)
+AModernLotroUI.Locale.Register("en", {
+    PartyFramesName = "Fellowship", RaidFramesName = "Raid", TabGroup = "Group",
+    Offline = "Offline", Dead = "Dead",
+    OptPartyFrames = "Fellowship frames", OptRaidFrames = "Raid frames",
+    OptShowSelf = "Include yourself", OptHideInRaid = "Hide when the raid frames are shown",
+    OptColumns = "Columns", OptCellWidth = "Cell width", OptCellHeight = "Cell height",
+    OptMinMembers = "Show from this many members",
+})

@@ -23,7 +23,7 @@ OUT = os.path.join(ROOT, "Plugins", "BartWijnja", "AModernLotroUI", "Resources")
 SHADOW = 6           # px of soft shadow around frames (Theme.SHADOW)
 TRIM = 2             # px of gold trim (Theme.TRIM)
 LONG = 512           # length of edge/bar textures
-GLOSS_HEIGHTS = (10, 12, 14, 16, 20)  # inner heights of bars and pips that get gloss
+GLOSS_HEIGHTS = (10, 12, 14, 16, 20, 28)  # inner heights of bars and pips that get gloss
 
 WHITE = (1.0, 1.0, 1.0)
 BLACK = (0.0, 0.0, 0.0)

@@ -46,6 +46,21 @@ Settings.defaults = {
             textFormat = "both",
             powerFormat = "percent",
         },
+        PartyFrames = {
+            enabled = true,
+            x = 0.02, y = 0.30, width = 200, height = 60,
+            scale = 1, opacity = 1,
+            showSelf = false,      -- include yourself in the list
+            hideInRaid = true,     -- the raid frames take over above 6 members
+            textFormat = "percent",
+        },
+        RaidFrames = {
+            enabled = true,
+            x = 0.02, y = 0.55, width = 300, height = 100,
+            scale = 1, opacity = 1,
+            columns = 6, cellWidth = 96, cellHeight = 36,
+            minMembers = 7,        -- show from this many members
+        },
         Options = {
             x = 0.5, y = 0.3, width = 560, height = 600,
         },

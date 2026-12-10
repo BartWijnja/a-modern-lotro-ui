@@ -10,7 +10,7 @@ import "Turbine.UI.Lotro"
 -- The plugin's single global namespace. Recreated on every load so a reload
 -- never sees stale state from a previous run.
 AModernLotroUI = {
-    VERSION = "0.2.0",
+    VERSION = "0.3.0",
     Modules = {},
 }
 
@@ -41,6 +41,10 @@ import "BartWijnja.AModernLotroUI.Modules.Debug.DebugWindow"
 import "BartWijnja.AModernLotroUI.Modules.UnitFrames.UnitFrame"
 import "BartWijnja.AModernLotroUI.Modules.UnitFrames.PlayerFrame"
 import "BartWijnja.AModernLotroUI.Modules.UnitFrames.TargetFrame"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.Group"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.MemberCell"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.PartyFrames"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.RaidFrames"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.ClassResources"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Stance"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Champion"

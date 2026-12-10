@@ -233,7 +233,11 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Does our own dropdown (`Widgets/Dropdown.lua`) open below the button? `Control:PointToScreen` is unverified; when it's missing, the popup opens at the mouse instead. Does it close when you click elsewhere (`Window.Deactivated`)?
   - Do `Window:SetScale` + `SetScalingOriginPoint(0, 0)` scale our frames from their top-left, and does `SetOpacity` fade them?
   - Does `Turbine.UI.Lotro.Font.Arial14` exist (number font option)?
-- Which data is available for fellowship/raid members (morale, power, effects, range)?
+- Phase 3 (fellowship/raid, `tests/manual/phase-3.md`):
+  - Does `LocalPlayer:GetParty()` return a party whose `GetMember(i)` / `GetMemberCount()` include yourself, and up to 24 members in a raid? Do `PartyChanged`/`RaidChanged` and `Party.MemberAdded`/`MemberRemoved`/`LeaderChanged` fire?
+  - Do party members fire `MoraleChanged`/`PowerChanged` like the target does, and is `IsLinkDead()` available on them? (Offline is re-checked every 2 s.)
+  - Does `Turbine.UI.Lotro.EntityControl():SetEntity(member)` make a click target that member? (Without it the cells are display-only.)
+  - Range and effects for other members are not used (the reference lists no API for them).
 - Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
 - Does `ItemControl` support right-click use and drag from a custom bag window?
 - Is there an API to move backpack items safely (for real sorting)?
