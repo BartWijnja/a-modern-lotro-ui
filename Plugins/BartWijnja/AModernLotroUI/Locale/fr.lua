@@ -1,6 +1,7 @@
 -- French strings. Missing keys fall back to English.
 -- TODO(localization): have a native speaker review before v1.0.0.
 AModernLotroUI.Locale.Register("fr", {
+    LoadFailed = "A Modern LOTRO UI n'a pas pu être chargé : %s",
     LoadedMessage = "A Modern LOTRO UI %s chargé. Tapez /amlu pour l'aide.",
     HelpHeader = "A Modern LOTRO UI %s, commandes :",
     HelpDebug = "/amlu debug : afficher ou masquer la fenêtre du journal de débogage",

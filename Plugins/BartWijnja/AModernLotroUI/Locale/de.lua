@@ -1,6 +1,7 @@
 -- German strings. Missing keys fall back to English.
 -- TODO(localization): have a native speaker review before v1.0.0.
 AModernLotroUI.Locale.Register("de", {
+    LoadFailed = "A Modern LOTRO UI konnte nicht geladen werden: %s",
     LoadedMessage = "A Modern LOTRO UI %s geladen. Gib /amlu ein, um Hilfe zu erhalten.",
     HelpHeader = "A Modern LOTRO UI %s, Befehle:",
     HelpDebug = "/amlu debug: Debug-Protokollfenster ein- oder ausblenden",

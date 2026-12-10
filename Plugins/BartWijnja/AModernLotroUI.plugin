@@ -3,8 +3,9 @@
   <Information>
     <Name>AModernLotroUI</Name>
     <Author>BartWijnja</Author>
-    <Version>0.7.0</Version>
-    <Description>A refined, modern replacement UI.</Description>
+    <Version>0.8.0</Version>
+    <Description>A refined, modern replacement UI: unit frames, fellowship and raid frames, auras, cooldowns, action bars, bags and a matching skin.</Description>
+    <Image>BartWijnja/AModernLotroUI/Resources/icon.tga</Image>
   </Information>
   <Package>BartWijnja.AModernLotroUI.Main</Package>
   <!-- Own apartment (separate Lua state), so unload/reload re-runs our code cleanly
