@@ -20,7 +20,8 @@ function tests.timer_format(T, A)
     T.eq(F(7200), "2h")
     T.eq(F(725), "12m")
     T.eq(F(45.4), "45")
-    T.eq(F(4.27), "4.2")
+    T.eq(F(4.27), "4")
+    T.eq(F(2.47), "2.4")
 end
 
 function tests.filter_kinds_lists_and_long_buffs(T)
@@ -83,7 +84,7 @@ function tests.player_aura_bars_show_and_update(T)
 
     state.time = 125
     Fake.Fire(buffs.frame.window, "Update")
-    T.eq(buffs.slots[1].timer:GetText(), "5.0")
+    T.eq(buffs.slots[1].timer:GetText(), "5")
     NoErrors(T, A)
 end
 

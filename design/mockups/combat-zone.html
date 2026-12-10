@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup — combat zone (A Modern LOTRO UI)</title>
+<style>
+  /* Tokens: DESIGN.md §5 / Core/Theme.lua */
+  :root {
+    --ink: #15100B; --walnut-dark: #241C14; --walnut: #33281D; --bronze: #7A5C34;
+    --gold: #B8913A; --gold-bright: #E2C06C; --parchment: #D9C8A0;
+    --text: #EDE3CC; --text-dim: #B3A486; --text-muted: #7A6E5B;
+    --morale: #A8322D; --morale-low: #D8442F; --power: #3B6EA8; --fervour: #D4772B;
+    --block: #A9BCCB; --parry: #E2C06C; --evade: #8FB7A0;
+    --friendly: #6E9C5A; --hostile: #B23A2E; --neutral: #C9A93E;
+    --wound: #B03A2E; --fear: #8556B0; --poison: #5E9A36; --disease: #B8962A;
+    --track: rgba(13, 9, 6, .95);
+    --display: "Trajan Pro", "Book Antiqua", "Palatino Linotype", Georgia, serif;
+    --body: Verdana, "DejaVu Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b1b1b; color: var(--text); font-family: var(--body); }
+  header { padding: 24px 32px 8px; max-width: 1100px; }
+  h1 { font-family: var(--display); font-weight: normal; color: var(--gold-bright); font-size: 22px; margin: 0 0 8px; letter-spacing: .04em; }
+  h2 { font-family: var(--display); font-weight: normal; color: var(--gold); font-size: 17px; margin: 32px 32px 4px; letter-spacing: .03em; }
+  p, li { color: #c9c2b3; font-size: 13px; line-height: 1.55; }
+  .note { margin: 0 32px 12px; max-width: 1050px; }
+
+  /* Backgrounds to test against (§13: mid-grey and a screenshot-like scene) */
+  .stage { margin: 12px 32px; padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .grey { background: #7f7f7f; }
+  .scene { background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.9), transparent 55%),
+      radial-gradient(ellipse at 75% 70%, rgba(220,225,230,.85), transparent 60%),
+      repeating-linear-gradient(35deg, #b9b2a6 0 6px, #cfc9bd 6px 14px, #a7a094 14px 17px),
+      #c9c3b8; }
+  .dark { background: radial-gradient(ellipse at 50% 40%, #2c2a26, #0b0a09 70%); }
+  .cap { font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000; margin-bottom: 6px; letter-spacing: .02em; }
+  .grey .cap { color: #111; text-shadow: none; }
+
+  /* Unit frame: plain combat frame (§6: no grain, no bevel, no shadow) */
+  .uf { width: 240px; background: rgba(21,16,11,.94); border: 1px solid var(--bronze); padding: 4px; }
+  .uf.combat { border-color: var(--gold-bright); box-shadow: 0 0 0 1px rgba(226,192,108,.25), 0 0 6px rgba(226,192,108,.35); }
+  .uf.faded { opacity: .4; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; height: 18px; }
+  .name { font-family: var(--display); font-size: 15px; color: var(--text); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lvl { font-size: 13px; color: var(--text-dim); }
+  .mirror .row { flex-direction: row-reverse; }
+  .bar { position: relative; height: 20px; margin-top: 4px; background: var(--track); outline: 1px solid #080604; }
+  .bar.power { height: 8px; margin-top: 2px; }
+  .fill { position: absolute; inset: 0 auto 0 0; }
+  .fill.m { background: var(--morale); }
+  .fill.low { background: var(--morale-low); }
+  .fill.p { background: var(--power); }
+  .fill.dead { background: #4a4640; }
+  .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text);
+         text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+  .mirror .fill { inset: 0 0 0 auto; }
+  .low-warn { outline: 1px solid var(--morale-low); animation: pulse 1s ease-out 1; }
+  .marker { position: absolute; left: -14px; top: 2px; width: 10px; height: 16px; background: var(--morale-low); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  @keyframes pulse { 0% { outline-color: #fff; } 100% { outline-color: var(--morale-low); } }
+
+  /* Class resources */
+  .res { display: flex; gap: 4px; margin-top: 4px; align-items: center; }
+  .pip { width: 14px; height: 14px; border: 1px solid var(--fervour); background: transparent; }
+  .pip.on { background: var(--fervour); box-shadow: inset 0 0 4px rgba(255,220,180,.5); }
+  .res.full .pip.on { box-shadow: inset 0 0 4px rgba(255,220,180,.5), 0 0 6px rgba(212,119,43,.55); }
+  .stance { margin-left: auto; font-size: 12px; color: var(--text-dim); }
+  .slot { width: 22px; height: 22px; display: grid; place-items: center; font: bold 13px var(--body); color: var(--text-muted); border: 1px solid #4A3824; background: rgba(21,16,11,.94); }
+  .slot.b.on { color: #10161b; background: var(--block); border-color: var(--block); }
+  .slot.p.on { color: #1b1408; background: var(--parry); border-color: var(--parry); }
+  .slot.e.na { opacity: .35; }
+
+  /* Auras: self debuffs 32, target debuffs 24, buffs 28 */
+  .auras { display: flex; gap: 4px; margin-top: 8px; }
+  .aura { position: relative; width: 32px; }
+  .aura.t { width: 24px; } .aura.b { width: 28px; }
+  .icon { width: 100%; aspect-ratio: 1; border: 2px solid var(--c, var(--bronze));
+          background: linear-gradient(135deg, #6b5a44, #2a2118 60%, #514233); }
+  .aura .tag { position: absolute; left: 2px; top: 1px; font: bold 10px var(--body); color: #fff; text-shadow: 0 0 2px #000; }
+  .aura .stack { position: absolute; right: 3px; top: 18px; font: bold 11px var(--body); color: #fff; text-shadow: 0 0 2px #000, 1px 1px 0 #000; }
+  .aura.t .stack { top: 11px; }
+  .aura .time { font-size: 12px; text-align: center; color: var(--text); text-shadow: 1px 1px 0 #000, -1px 0 0 #000; }
+  .more { font-size: 12px; color: var(--text-dim); align-self: center; }
+
+  /* Action bars: 36 px slots, 4 px spacing (§7) */
+  .bars { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .ab { display: flex; gap: 4px; }
+  .qs { width: 36px; height: 36px; background: linear-gradient(135deg, #7d6a50, #2b221a 65%, #594a37); border: 1px solid #080604; position: relative; }
+  .qs.empty { background: transparent; border: 1px dashed rgba(122,92,52,.45); }
+  .qs.cd::after { content: "8"; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55);
+                  font: bold 14px var(--body); color: var(--text); text-shadow: 1px 1px 0 #000; }
+  .qs.proc { outline: 2px solid var(--gold-bright); outline-offset: 0; box-shadow: 0 0 6px rgba(226,192,108,.6); }
+
+  /* Full-screen layout preview at 50% */
+  .screen { margin: 12px 32px; width: 960px; height: 540px; position: relative; overflow: hidden; border: 1px solid #333; }
+  .screen .zone { position: absolute; border: 1px dashed rgba(0,0,0,.35); font-size: 10px; color: rgba(0,0,0,.6); padding: 2px 4px; }
+  .screen .scale { transform: scale(.5); transform-origin: 0 0; position: absolute; }
+  .char { position: absolute; left: 456px; top: 250px; width: 48px; height: 96px; background: rgba(60,40,30,.6); border-radius: 24px 24px 8px 8px; }
+  .legend { font-size: 12px; color: #aaa; margin: 4px 32px 24px; }
+  table { border-collapse: collapse; margin: 8px 32px 24px; font-size: 12px; }
+  td, th { border: 1px solid #333; padding: 4px 8px; text-align: left; color: #ccc; }
+  th { color: var(--gold); font-weight: normal; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Combat zone mockup</h1>
+  <p>Real pixel size (1920×1080, UI scale 100%), colours and sizes from DESIGN.md §5–§8. Combat frames are plain (§6): ink-brown
+  surface, 1 px bronze trim, no grain or shadow. The Tolkien character lives in the display font of the names and in window chrome,
+  not around bars. Please approve or comment before this is built (§13 step 2).</p>
+</header>
+
+<h2>1. Player frame states (left) and target frame (mirrored, right)</h2>
+<p class="note">Name + level on one line (15 px display font, level 13 px) → morale 20 px with 13 px numbers → power 8 px. Low morale
+uses a second cue besides colour: a pulse of the outline and a warning marker. In combat: thin bright-gold trim, no flashing.</p>
+<div class="stage scene">
+  <div><div class="cap">Normal (out of combat)</div>
+    <div class="uf"><div class="row"><span class="name">Skjalmundrir</span><span class="lvl">150</span></div>
+      <div class="bar"><div class="fill m" style="width:86%"></div><div class="num">58.4k / 68k</div></div>
+      <div class="bar power"><div class="fill p" style="width:70%"></div></div></div></div>
+  <div><div class="cap">In combat</div>
+    <div class="uf combat"><div class="row"><span class="name">Skjalmundrir</span><span class="lvl">150</span></div>
+      <div class="bar"><div class="fill m" style="width:63%"></div><div class="num">42.7k / 68k</div></div>
+      <div class="bar power"><div class="fill p" style="width:45%"></div></div></div></div>
+  <div><div class="cap">Low morale (&lt;30%)</div>
+    <div class="uf combat" style="position:relative"><div class="row"><span class="name">Skjalmundrir</span><span class="lvl">150</span></div>
+      <div class="bar low-warn"><span class="marker"></span><div class="fill low" style="width:22%"></div><div class="num">15k / 68k</div></div>
+      <div class="bar power"><div class="fill p" style="width:30%"></div></div></div></div>
+  <div><div class="cap">Dead</div>
+    <div class="uf"><div class="row"><span class="name" style="color:var(--text-muted)">Skjalmundrir</span><span class="lvl">150</span></div>
+      <div class="bar"><div class="fill dead" style="width:100%"></div><div class="num" style="color:var(--text-dim)">Dead</div></div>
+      <div class="bar power"><div class="fill dead" style="width:0"></div></div></div></div>
+  <div><div class="cap">Idle fade (40%)</div>
+    <div class="uf faded"><div class="row"><span class="name">Skjalmundrir</span><span class="lvl">150</span></div>
+      <div class="bar"><div class="fill m" style="width:100%"></div><div class="num">68k / 68k</div></div>
+      <div class="bar power"><div class="fill p" style="width:100%"></div></div></div></div>
+</div>
+<div class="stage dark">
+  <div><div class="cap">Target: hostile (name by reaction*)</div>
+    <div class="uf combat mirror"><div class="row"><span class="name" style="color:var(--hostile)">Orc Defiler</span><span class="lvl" style="color:#E0B050">152 ◆</span></div>
+      <div class="bar"><div class="fill m" style="width:54%"></div><div class="num">54%</div></div>
+      <div class="bar power"><div class="fill p" style="width:80%"></div></div></div></div>
+  <div><div class="cap">Target: neutral</div>
+    <div class="uf mirror"><div class="row"><span class="name" style="color:var(--neutral)">Mountain Goat</span><span class="lvl">148</span></div>
+      <div class="bar"><div class="fill m" style="width:100%"></div><div class="num">100%</div></div>
+      <div class="bar power"><div class="fill p" style="width:0"></div></div></div></div>
+  <div><div class="cap">Target: friendly (no morale → no numbers)</div>
+    <div class="uf mirror"><div class="row"><span class="name" style="color:var(--friendly)">Gandalf</span><span class="lvl">1</span></div>
+      <div class="bar"><div class="fill m" style="width:0"></div><div class="num"></div></div>
+      <div class="bar power"><div class="fill p" style="width:0"></div></div></div></div>
+</div>
+<p class="note">* The API reference lists no hostility/reaction call. Until one is found, the target name uses the vellum text colour and
+the level keeps its difficulty colour; elite ◆ likewise depends on the API (see design/GAPS.md).</p>
+
+<h2>2. Class resources (under the player frame)</h2>
+<div class="stage scene">
+  <div><div class="cap">Champion: 3 fervour</div>
+    <div class="uf" style="width:240px"><div class="res"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="stance">Glory</span></div></div></div>
+  <div><div class="cap">Champion: full (steady glow, no flash)</div>
+    <div class="uf"><div class="res full"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="stance">Glory</span></div></div></div>
+  <div><div class="cap">Guardian: nothing available</div>
+    <div class="uf"><div class="res"><span class="slot b">B</span><span class="slot p">P</span><span class="slot e na">E</span><span class="stance">Defensive</span></div></div></div>
+  <div><div class="cap">Guardian: parry response lit</div>
+    <div class="uf"><div class="res"><span class="slot b">B</span><span class="slot p on">P</span><span class="slot e na">E</span><span class="stance">Defensive</span></div></div></div>
+  <div><div class="cap">Guardian: block + parry</div>
+    <div class="uf"><div class="res"><span class="slot b on">B</span><span class="slot p on">P</span><span class="slot e na">E</span><span class="stance">Defensive</span></div></div></div>
+</div>
+<p class="note">E (evade) is drawn dimmed because the API has no evade response; it lights up only if one is found.</p>
+
+<h2>3. Debuffs, buffs and action bars</h2>
+<div class="stage scene">
+  <div><div class="cap">Debuffs on you (32 px, type colour + letter, time under)</div>
+    <div class="auras">
+      <div class="aura" style="--c:var(--wound)"><div class="icon"></div><span class="tag">W</span><span class="stack">3</span><div class="time">12</div></div>
+      <div class="aura" style="--c:var(--fear)"><div class="icon"></div><span class="tag">F</span><div class="time">2.4</div></div>
+      <div class="aura" style="--c:var(--poison)"><div class="icon"></div><span class="tag">P</span><div class="time">45</div></div>
+      <div class="aura" style="--c:var(--disease)"><div class="icon"></div><span class="tag">D</span><div class="time">1m</div></div>
+    </div></div>
+  <div><div class="cap">Target debuffs (24 px)</div>
+    <div class="auras">
+      <div class="aura t" style="--c:var(--wound)"><div class="icon"></div><span class="tag">W</span><div class="time">8</div></div>
+      <div class="aura t"><div class="icon"></div><div class="time">20</div></div>
+      <div class="aura t"><div class="icon"></div><div class="time">5</div></div>
+      <span class="more">+2</span>
+    </div></div>
+  <div><div class="cap">Buffs (28 px, periphery; permanent last)</div>
+    <div class="auras">
+      <div class="aura b"><div class="icon"></div><div class="time">30</div></div>
+      <div class="aura b"><div class="icon"></div><div class="time">12m</div></div>
+      <div class="aura b"><div class="icon"></div><div class="time">1h</div></div>
+      <div class="aura b"><div class="icon"></div><div class="time"></div></div>
+    </div></div>
+</div>
+<div class="stage dark">
+  <div><div class="cap">Action bars: 36 px, 4 px spacing, 8 px between bars. Ready · cooldown (sweep + number) · response available (gold glow) · empty (faint, only when unlocked/dragging)</div>
+    <div class="bars">
+      <div class="ab"><div class="qs"></div><div class="qs proc"></div><div class="qs cd"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs cd"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div></div>
+      <div class="ab"><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs empty"></div><div class="qs empty"></div><div class="qs empty"></div><div class="qs empty"></div><div class="qs empty"></div><div class="qs empty"></div><div class="qs empty"></div><div class="qs empty"></div></div>
+    </div></div>
+</div>
+
+<h2>4. Default layout (1920×1080 at 50%)</h2>
+<div class="screen scene">
+  <div class="zone" style="left:16px;top:8px;width:300px;height:40px">buffs 28 px (periphery)</div>
+  <div class="zone" style="left:800px;top:8px;width:150px;height:150px">minimap (game)</div>
+  <div class="zone" style="left:336px;top:100px;width:288px;height:200px;border-color:rgba(180,0,0,.4)">centre column: keep clear</div>
+  <div class="zone" style="left:16px;top:200px;width:110px;height:170px">fellowship / raid</div>
+  <div class="char"></div>
+  <div class="scale" style="left:300px;top:336px">
+    <div style="display:flex;gap:96px">
+      <div><div class="uf combat"><div class="row"><span class="name">Skjalmundrir</span><span class="lvl">150</span></div>
+        <div class="bar"><div class="fill m" style="width:63%"></div><div class="num">42.7k / 68k</div></div>
+        <div class="bar power"><div class="fill p" style="width:45%"></div></div></div>
+        <div class="uf" style="margin-top:4px"><div class="res"><span class="slot b">B</span><span class="slot p on">P</span><span class="slot e na">E</span><span class="stance">Defensive</span></div></div>
+        <div class="auras"><div class="aura" style="--c:var(--wound)"><div class="icon"></div><span class="tag">W</span><div class="time">12</div></div></div></div>
+      <div><div class="uf combat mirror"><div class="row"><span class="name">Orc Defiler</span><span class="lvl" style="color:#E0B050">152</span></div>
+        <div class="bar"><div class="fill m" style="width:54%"></div><div class="num">54%</div></div>
+        <div class="bar power"><div class="fill p" style="width:80%"></div></div></div>
+        <div class="auras"><div class="aura t" style="--c:var(--wound)"><div class="icon"></div><span class="tag">W</span><div class="time">8</div></div><div class="aura t"><div class="icon"></div><div class="time">20</div></div></div></div>
+    </div>
+  </div>
+  <div class="scale" style="left:327px;top:440px">
+    <div class="bars"><div class="ab"><div class="qs"></div><div class="qs proc"></div><div class="qs cd"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div></div>
+      <div class="ab"><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div><div class="qs"></div></div></div>
+  </div>
+  <div class="zone" style="left:16px;top:400px;width:200px;height:120px">chat (game)</div>
+  <div class="zone" style="left:250px;top:505px;width:460px;height:30px">game toolbar (skin: quiet wash, icons only)</div>
+</div>
+<p class="legend">Player and target mirror each other, equidistant from the centre at ~62–72% height; resource and self debuffs under the
+player, target debuffs under the target, action bars below, all within one short vertical eye movement.</p>
+
+<h2>5. One designed object: how the skin treats the game's windows</h2>
+<table>
+  <tr><th>Game element</th><th>Now (mixed)</th><th>Proposed</th></tr>
+  <tr><td>Rectangular panels, borders, tabs, text buttons</td><td>redrawn in our style</td><td>redrawn (no change)</td></tr>
+  <tr><td>Shaped title banners (blue "Character"), curls, gems, glows</td><td>left as the game's blue/silver art</td><td><b>neutralized</b> (transparent): title text sits on our dark panel</td></tr>
+  <tr><td>Blue buttons ("Enhance Character") and blue selection strips</td><td>left blue</td><td>neutralized or redrawn gold where rectangular</td></tr>
+  <tr><td>Skill, item, effect, class and map pictures</td><td>game art</td><td>game art (content, not chrome)</td></tr>
+  <tr><td>Vitals, target, fellowship, bags windows</td><td>hidden by the plugin (bags optional)</td><td>hidden by the plugin; bags replaced by default</td></tr>
+</table>
+</body>
+</html>

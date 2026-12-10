@@ -2,6 +2,8 @@
 
 This file is the single source of truth for this repository. Read it fully before writing code, and keep it up to date as decisions are made (add them to **Decision log** at the bottom).
 
+**Read [DESIGN.md](DESIGN.md) too.** It sets how everything must look and feel: layout zones, information tiers, the color palette, spacing, components, motion, and the mock-first process with its review checklist. Where DESIGN.md and the visual notes in §1 below differ, DESIGN.md wins.
+
 - **Repo:** `BartWijnja/a-modern-lotro-ui`
 - **Author (in plugin metadata):** BartWijnja
 - **Display name:** A Modern LOTRO UI

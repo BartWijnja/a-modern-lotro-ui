@@ -21,6 +21,8 @@ local PIP = 14
 local LABEL_W = 60
 local TIERS = 3
 local RESPONSES = { "Block", "Parry" }
+-- Each response has its own colour (DESIGN.md §5: block steel, parry gold).
+local RESPONSE_COLOR = { Block = "blockResponse", Parry = "parryResponse" }
 
 local Guardian = {}
 Guardian.__index = Guardian
@@ -51,7 +53,7 @@ function Guardian.New(parent, attrs, width, owner)
         label:SetPosition(x + PAD, y)
         label:SetSize(LABEL_W, ROW_H)
         label:SetText(L[response])
-        local pips = Widgets.Pips(parent, TIERS, "guardianResponse")
+        local pips = Widgets.Pips(parent, TIERS, RESPONSE_COLOR[response])
         pips:SetBounds(x + PAD + LABEL_W, y + (ROW_H - PIP) / 2, PIP, PAD)
         self.groups[i] = { name = response, glow = glow, label = label, pips = pips, states = {},
             flash = Widgets.Flash(glow, "responseGlow", A.Theme.colors.responseGlow[4]) }
@@ -79,7 +81,7 @@ function Guardian:Refresh()
             g.lit = any
             g.glow:SetVisible(any)
             if any then g.flash:Start(Turbine.Engine.GetGameTime()) end
-            Widgets.SetLabelColor(g.label, any and "guardianResponse" or "textDim")
+            Widgets.SetLabelColor(g.label, any and RESPONSE_COLOR[g.name] or "textDim")
         end
         anyActive = anyActive or any
     end
