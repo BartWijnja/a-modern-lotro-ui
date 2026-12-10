@@ -10,7 +10,7 @@ import "Turbine.UI.Lotro"
 -- The plugin's single global namespace. Recreated on every load so a reload
 -- never sees stale state from a previous run.
 AModernLotroUI = {
-    VERSION = "0.4.0",
+    VERSION = "0.5.0",
     Modules = {},
 }
 
@@ -48,6 +48,8 @@ import "BartWijnja.AModernLotroUI.Modules.UnitFrames.RaidFrames"
 import "BartWijnja.AModernLotroUI.Modules.Auras.AuraFilter"
 import "BartWijnja.AModernLotroUI.Modules.Auras.AuraBar"
 import "BartWijnja.AModernLotroUI.Modules.Auras.Cooldowns"
+import "BartWijnja.AModernLotroUI.Modules.ActionBars.ActionBar"
+import "BartWijnja.AModernLotroUI.Modules.ActionBars.ActionBars"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.ClassResources"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Stance"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Champion"
@@ -56,6 +58,7 @@ import "BartWijnja.AModernLotroUI.Modules.Options.OptionsWindow"
 import "BartWijnja.AModernLotroUI.Modules.Options.Schema"
 import "BartWijnja.AModernLotroUI.Modules.Options.ProfilesTab"
 import "BartWijnja.AModernLotroUI.Modules.Options.AurasTab"
+import "BartWijnja.AModernLotroUI.Modules.Options.ActionBarsTab"
 import "BartWijnja.AModernLotroUI.Core.Commands"
 
 local A = AModernLotroUI

@@ -107,3 +107,13 @@ AModernLotroUI.Locale.Register("en", {
     OptPickSkillsHelp = "Tick the skills whose cooldown you want to see. The list shows your trained skills.",
     OptNoSkills = "No trained skills with a cooldown were found.",
 })
+
+-- Action bars (Phase 5)
+AModernLotroUI.Locale.Register("en", {
+    ActionBarName = "Action bar %d", TabActionBars = "Action bars", OptActionBars = "Action bars",
+    OptActionBarsHelp = "Drag skills or items onto a slot to place them; they are saved per profile. "
+        .. "LOTRO doesn't let plugin bars have key bindings, so these are used by clicking.",
+    OptSlots = "Slots", OptSlotSize = "Slot size", OptSpacing = "Spacing", OptVisibility = "Show",
+    VisAlways = "Always", VisCombat = "Only in combat", VisHover = "Only on mouse-over",
+    OptClearBar = "Clear all slots of this bar",
+})
