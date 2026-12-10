@@ -61,6 +61,37 @@ function Layout.Apply(control, saved)
     control:SetPosition(Layout.ToPixels(saved.x, w, sw), Layout.ToPixels(saved.y, h, sh))
 end
 
+-- Unlock mode ----------------------------------------------------------------
+-- Movable frames register here; each implements :SetUnlocked(bool).
+
+Layout.movables = {}
+Layout.unlocked = false
+
+function Layout.RegisterMovable(frame)
+    Layout.movables[#Layout.movables + 1] = frame
+    if Layout.unlocked then
+        frame:SetUnlocked(true)
+    end
+end
+
+function Layout.UnregisterMovable(frame)
+    for i = #Layout.movables, 1, -1 do
+        if Layout.movables[i] == frame then
+            table.remove(Layout.movables, i)
+        end
+    end
+end
+
+function Layout.SetUnlocked(unlocked)
+    Layout.unlocked = unlocked == true
+    for _, frame in ipairs(Layout.movables) do
+        local ok, err = pcall(frame.SetUnlocked, frame, Layout.unlocked)
+        if not ok and A.Log ~= nil then
+            A.Log.Error("Layout", "unlock failed: " .. tostring(err))
+        end
+    end
+end
+
 -- Reads a control's position/size back into a saved table.
 function Layout.Store(control, saved)
     local sw, sh = Layout.GetScreenSize()

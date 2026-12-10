@@ -149,11 +149,13 @@ function DebugWindow:Create()
     end, OWNER)
 
     -- Escape closes the window, like the game's own windows.
+    -- The documented member is EscapeKey (145); Escape is kept as a fallback.
     local actions = Turbine.UI.Lotro.Action
-    if actions ~= nil and actions.Escape ~= nil then
+    local escape = actions ~= nil and (actions.EscapeKey or actions.Escape) or nil
+    if escape ~= nil then
         w:SetWantsKeyEvents(true)
         Callbacks.Add(w, "KeyDown", function(_, args)
-            if args ~= nil and args.Action == actions.Escape then
+            if args ~= nil and args.Action == escape then
                 DebugWindow:SetVisible(false)
             end
         end, OWNER)

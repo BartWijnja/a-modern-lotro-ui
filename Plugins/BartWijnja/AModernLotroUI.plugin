@@ -3,7 +3,7 @@
   <Information>
     <Name>AModernLotroUI</Name>
     <Author>BartWijnja</Author>
-    <Version>0.0.1</Version>
+    <Version>0.1.0</Version>
     <Description>A refined, modern replacement UI.</Description>
   </Information>
   <Package>BartWijnja.AModernLotroUI.Main</Package>

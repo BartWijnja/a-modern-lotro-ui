@@ -8,11 +8,13 @@ local TEST_FILES = {
     "tests/test_locale.lua",
     "tests/test_callbacks.lua",
     "tests/test_log.lua",
+    "tests/test_format.lua",
+    "tests/test_smoke.lua",
 }
 
 local CORE = {
     "Core.Class", "Core.Log", "Core.Callbacks", "Core.Serialize", "Core.Locale",
-    "Locale.en", "Locale.de", "Locale.fr", "Core.Theme", "Core.Layout", "Core.Settings",
+    "Locale.en", "Locale.de", "Locale.fr", "Core.Theme", "Core.Layout", "Core.Settings", "Core.Format", "Core.Probe",
 }
 
 -- Turbine stubs ------------------------------------------------------------
@@ -25,7 +27,7 @@ local function InstallStubs()
             GetGameTime = function() return gameTime end,
             GetLanguage = function() return Turbine.Language.English end,
         },
-        Language = { English = 2, German = 268435457, French = 268435459 },
+        Language = { English = 2, EnglishGB = 268435457, French = 268435459, German = 268435460 },
         Shell = { WriteLine = function(s) chat[#chat + 1] = s end },
         UI = {
             Color = function(a, r, g, b) return { A = a, R = r, G = g, B = b } end,

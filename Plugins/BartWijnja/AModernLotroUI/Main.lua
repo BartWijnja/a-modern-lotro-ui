@@ -10,7 +10,7 @@ import "Turbine.UI.Lotro"
 -- The plugin's single global namespace. Recreated on every load so a reload
 -- never sees stale state from a previous run.
 AModernLotroUI = {
-    VERSION = "0.0.1",
+    VERSION = "0.1.0",
     Modules = {},
 }
 
@@ -25,14 +25,27 @@ import "BartWijnja.AModernLotroUI.Locale.fr"
 import "BartWijnja.AModernLotroUI.Core.Theme"
 import "BartWijnja.AModernLotroUI.Core.Layout"
 import "BartWijnja.AModernLotroUI.Core.Settings"
+import "BartWijnja.AModernLotroUI.Core.Format"
+import "BartWijnja.AModernLotroUI.Core.Probe"
+import "BartWijnja.AModernLotroUI.Widgets.Base"
+import "BartWijnja.AModernLotroUI.Widgets.StatusBar"
+import "BartWijnja.AModernLotroUI.Widgets.Pips"
+import "BartWijnja.AModernLotroUI.Widgets.Frame"
 import "BartWijnja.AModernLotroUI.Modules.Debug.DebugWindow"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.UnitFrame"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.PlayerFrame"
+import "BartWijnja.AModernLotroUI.Modules.UnitFrames.TargetFrame"
+import "BartWijnja.AModernLotroUI.Modules.ClassResources.ClassResources"
+import "BartWijnja.AModernLotroUI.Modules.ClassResources.Stance"
+import "BartWijnja.AModernLotroUI.Modules.ClassResources.Champion"
+import "BartWijnja.AModernLotroUI.Modules.ClassResources.Guardian"
 import "BartWijnja.AModernLotroUI.Core.Commands"
 
 local A = AModernLotroUI
 local Log = A.Log
 
 -- Modules that follow the Enable/Disable/ApplySettings/Destroy contract, in start order.
-local MODULE_ORDER = { "Debug" }
+local MODULE_ORDER = { "Debug", "PlayerFrame", "TargetFrame", "ClassResources" }
 
 local function GetPluginVersion()
     -- Prefer the descriptor's version so the two can't drift apart.

@@ -17,16 +17,32 @@ local Theme = {
             textDim = { 0.66, 0.60, 0.50, 1 },
             morale = { 0.62, 0.09, 0.08, 1 },           -- deep red
             power = { 0.16, 0.36, 0.76, 1 },            -- blue
+            track = { 0.05, 0.035, 0.025, 0.95 },       -- empty part of a bar
+            highlight = { 1, 1, 1, 0.10 },              -- soft sheen on bar fills
+            shadow = { 0, 0, 0, 1 },                    -- text outline
+            combat = { 0.78, 0.16, 0.12, 1 },           -- frame trim while in combat
+            pipEmpty = { 0.18, 0.14, 0.10, 1 },
             fervour = { 0.86, 0.42, 0.12, 1 },          -- Champion
-            guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry/evade
+            guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry
+            responseGlow = { 0.95, 0.80, 0.30, 0.35 },
+            conGrey = { 0.60, 0.60, 0.60, 1 },
+            conGreen = { 0.40, 0.80, 0.35, 1 },
+            conBlue = { 0.45, 0.65, 1.00, 1 },
+            conWhite = { 0.95, 0.95, 0.95, 1 },
+            conYellow = { 1.00, 0.90, 0.30, 1 },
+            conOrange = { 1.00, 0.60, 0.20, 1 },
+            conRed = { 1.00, 0.30, 0.25, 1 },
+            conPurple = { 0.80, 0.45, 1.00, 1 },
         },
         -- Names of Turbine.UI.Lotro.Font members. Looked up defensively, so a
         -- font missing from the client falls back instead of erroring.
         fonts = {
             title = "TrajanPro16",
+            name = "TrajanPro14",
             body = "Verdana14",
             small = "Verdana12",
-            number = "Verdana16",
+            number = "Verdana14",
+            numberSmall = "Verdana12",
             mono = "Verdana12",
         },
     },

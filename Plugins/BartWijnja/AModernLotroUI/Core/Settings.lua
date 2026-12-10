@@ -30,6 +30,23 @@ Settings.defaults = {
             visible = false,
             x = 0.65, y = 0.15, width = 520, height = 360,
         },
+        -- x/y are fractions of the free screen space (see Layout.ToFraction).
+        PlayerFrame = {
+            enabled = true,
+            x = 0.30, y = 0.72, width = 240, height = 64,
+            textFormat = "values",  -- "values", "percent", "both" or "current"
+            powerFormat = "values",
+        },
+        TargetFrame = {
+            enabled = true,
+            x = 0.70, y = 0.72, width = 240, height = 64,
+            textFormat = "both",
+            powerFormat = "percent",
+        },
+        ClassResources = {
+            enabled = true,
+            x = 0.30, y = 0.80, width = 240, height = 24,
+        },
     },
 }
 

@@ -4,15 +4,19 @@ A refined, modern replacement UI for *The Lord of the Rings Online*: a Lua plugi
 new unit frames, class resources, auras, action bars and a combined bags + wallet window,
 plus a matching skin. Classic Tolkien look, modern usability.
 
-> **Status: early development (v0.0.x, foundation).** Nothing visible yet apart from a
-> debug window. Not ready for general use.
+> **Status: early development (v0.1.0).** Player frame, target frame and class resources
+> (Champion fervour, Guardian block/parry responses). Not ready for general use yet.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `/amlu` or `/amlu help` | Show the command list |
+| `/amlu unlock` | Unlock frames: drag the gold handles to move them |
+| `/amlu lock` | Lock frames and save their positions |
+| `/amlu reset` | Put all frames back in their default place (asks you to type `/amlu reset confirm`) |
 | `/amlu debug` | Show or hide the debug log window |
+| `/amlu probe` | Write API details for your class and target to the debug log (for bug reports) |
 | `/amlu verbose` | Toggle debug messages in chat |
 | `/amlu version` | Show the installed version |
 
@@ -44,7 +48,7 @@ plus a matching skin. Classic Tolkien look, modern usability.
    After changing files, run the deploy script again, then
    `/plugins unload AModernLotroUI` and load it again. `/plugins manager` works too.
 
-3. You should see `[AMLU] A Modern LOTRO UI 0.0.1 loaded.` in chat. `/amlu debug` opens
+3. You should see `[AMLU] A Modern LOTRO UI 0.1.0 loaded.` in chat. `/amlu debug` opens
    the debug log window.
 
 ## Reporting problems

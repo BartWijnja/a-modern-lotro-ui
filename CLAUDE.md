@@ -218,22 +218,21 @@ In-game testing is primary, but keep fast offline checks for pure logic:
 ## 10. Open API questions (to verify in-game or in the docs)
 
 Add to this list as you go; remove items once confirmed and move the answer into the Decision log.
-- Exact Champion attribute API for fervour and stance, and its change events.
-- Exact Guardian attribute API for stance and block/parry/evade response events.
-- Is target-of-target available?
+- Phase 1 (check with `/amlu probe` and `tests/manual/phase-1.md`). Source for the names used: a third-party compilation of the docs, https://github.com/jagnat/Songbook3/blob/main/LOTRO-LUA-PLUGIN-API.md (the lotrointerface.com wiki pages serve empty bodies as of 2026-12-10).
+  - Champion: do `GetFervor()` / `GetStance()` and the `FervorChanged` / `StanceChanged` events work? Which `GetStance()` number is which stance?
+  - Guardian: do `IsBlockTier1..3Available()` / `IsParryTier1..3Available()` work, and which event spelling fires: `IsBlockTier1AvailableChanged` or `IsBlockTier1Changed`? Which `GetStance()` number is which stance? Is there any evade API? (None is listed.)
+  - Do target events (`MoraleChanged` etc.) fire on the object returned by `GetTarget()`?
+  - Is target-of-target available? The reference lists no `Actor:GetTarget`; the probe reports whether the target object has one.
+  - Do the `Turbine.UI.Lotro.Font` names `TrajanPro14`, `Verdana12` and `Verdana14` exist? (Missing ones fall back to Verdana14.)
+  - Does `Label:SetFontStyle(Turbine.UI.FontStyle.Outline)` + `SetOutlineColor` work? (Called defensively.)
+  - Do the approximate con-color thresholds in `Core/Format.lua` match the default target window?
+  - Brawler and Mariner aren't in the reference's `Turbine.Gameplay.Class` list; what does `/amlu probe` report for them?
 - Which data is available for fellowship/raid members (morale, power, effects, range)?
 - Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
 - Does `ItemControl` support right-click use and drag from a custom bag window?
 - Is there an API to move backpack items safely (for real sorting)?
 - How do plugin windows behave with Global UI Scale (Update 46.1), and is there a way to opt a window out?
-- Phase 0 (check while running `tests/manual/phase-0.md`):
-  - Does `<Configuration Apartment="AModernLotroUI" />` in the `.plugin` file load fine, and does unload → load re-run the code cleanly?
-  - When an event slot holds a *table* of functions, does Turbine call each one? (`Core/Callbacks.lua` relies on it; if not, the debug window's buttons won't respond.)
-  - Does `Turbine.PluginData.Load(scope, key)` without a callback return the data synchronously at load time? (Check: the debug window position survives a relog.)
-  - `Turbine.UI.TextBox`: does `SetReadOnly` exist, and does Ctrl+A / Ctrl+C copy from a read-only box?
-  - Does `Turbine.UI.Lotro.Window:SetMinimumSize` exist? (Called defensively.)
-  - Do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly?
-  - Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`?
+- Phase 0 leftovers: do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly (needs a German/French client)? Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`? (The loaded message shows the version; it can't tell which source it came from.)
 
 ## Decision log
 
@@ -245,4 +244,8 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Layout: positions are fractions of the *free* screen space (screen size minus frame size), so 0 and 1 are always the edges and frames can't end up off-screen.
 - 2026-12-10 — `<Name>` in the `.plugin` file is `AModernLotroUI` (no spaces): in-game, `/plugins load A Modern LOTRO UI` only printed the usage text. The friendly name "A Modern LOTRO UI" is still used in chat messages and window titles.
 - 2026-12-10 — Confirmed in-game: `TextBox:SetVerticalScrollBar` exists, but once a scroll bar is bound, calling `GetMaximum` (and presumably `SetValue`) on it throws "Invalid operation while the scroll bar is bound". Never touch a bound scroll bar from Lua. The debug window therefore lists the newest line first instead of auto-scrolling.
+- 2026-12-10 — Phase 0 confirmed in-game (English client): the own apartment loads and reloads cleanly; tables of event handlers are all called; `PluginData.Load` without a callback works at load time (positions survive a relog); read-only TextBox copy, window resizing and Clear/Close all work.
+- 2026-12-10 — Phase 1: `Turbine.UI.Lotro.Action.EscapeKey` (145) is the Escape action (not `Escape`). `Turbine.Language.German` is 268435460; 268435457 is `EnglishGB`.
+- 2026-12-10 — Phase 1: class resources react to class-attribute events, and also re-read values at 5 Hz while in combat or while something is lit, because the event names come from a third-party reference. Updates are off when idle. `/amlu probe` lists methods and values so stance numbers and API names can be confirmed from one paste.
+- 2026-12-10 — Phase 1: `/amlu reset` asks for `/amlu reset confirm` in chat until the options window (Phase 2) can host the confirmation.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.
