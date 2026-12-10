@@ -131,16 +131,33 @@ function tests.toggle_row_writes_setting(T)
     NoErrors(T, A)
 end
 
-function tests.choice_row_cycles_without_context_menu(T)
-    local _, A = Load()
+function tests.choice_row_opens_dropdown_and_picks(T)
+    local state, A = Load()
     local def = Row(A, "unitframes", ByKey("PlayerFrame", "textFormat"))
     local row = A.Widgets.OptionRows.Build(def, 400, "Test")
     row.Refresh()
     local button = Fake.Find(row.control, function(c) return c._text == "12.3k / 15k" end)
     T.ok(button ~= nil, "shows current value")
     Fake.Fire(button, "Click")
+    local dd = A.Widgets.Dropdown
+    T.ok(dd.IsOpen(), "dropdown open")
+    T.ok(dd.current.window:IsVisible())
+    local label = Fake.Find(dd.current.content, function(c) return c._text == "82%" end)
+    T.ok(label ~= nil, "option listed")
+    -- Losing focus straight after opening must not close it.
+    Fake.Fire(dd.current.window, "Deactivated")
+    T.ok(dd.IsOpen(), "still open right after opening")
+    Fake.Fire(label:GetParent(), "MouseClick")
+    T.eq(dd.IsOpen(), false, "closed after picking")
     T.eq(A.Settings.Get().modules.PlayerFrame.textFormat, "percent")
     T.eq(A.Modules.PlayerFrame.view.morale.text:GetText(), "82%")
+    T.eq(button:GetText(), "82%", "button shows the new value")
+
+    Fake.Fire(button, "Click")
+    state.time = state.time + 1
+    Fake.Fire(dd.current.window, "Deactivated")
+    T.eq(dd.IsOpen(), false, "clicking elsewhere closes it")
+    NoErrors(T, A)
 end
 
 function tests.confirm_button_needs_two_clicks(T)

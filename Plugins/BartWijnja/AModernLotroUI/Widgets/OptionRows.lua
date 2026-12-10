@@ -91,8 +91,9 @@ function Rows.builders.toggle(row, width, owner)
     return { control = root, Refresh = Refresh }
 end
 
--- A button showing the current value. Clicking opens a context menu of the
--- choices; if this client has no ContextMenu, it cycles to the next value.
+-- A button showing the current value. Clicking opens our own dropdown list
+-- (Widgets/Dropdown.lua); the game's ContextMenu opened but its items did not
+-- respond to clicks in-game.
 function Rows.builders.choice(row, width, owner)
     local root = Root(width)
     RowLabel(root, L[row.label])
@@ -111,23 +112,11 @@ function Rows.builders.choice(row, width, owner)
     Callbacks.Add(button, "Click", function()
         local values = type(row.values) == "function" and row.values() or row.values
         if #values == 0 then return end
-        local current = Options.Get(row)
-        if Turbine.UI.ContextMenu ~= nil and Turbine.UI.MenuItem ~= nil then
-            local menu = Turbine.UI.ContextMenu()
-            local items = menu:GetItems()
-            for _, v in ipairs(values) do
-                local item = Turbine.UI.MenuItem(ChoiceText(row, v), v == current, true)
-                item.Click = function() Choose(v) end
-                items:Add(item)
-            end
-            menu:ShowMenu()
-        else
-            local nextIndex = 1
-            for i, v in ipairs(values) do
-                if v == current then nextIndex = i % #values + 1 end
-            end
-            Choose(values[nextIndex])
+        local items = {}
+        for _, v in ipairs(values) do
+            items[#items + 1] = { text = ChoiceText(row, v), value = v }
         end
+        Widgets.Dropdown.Open(button, items, Options.Get(row), Choose, button:GetWidth())
     end, owner)
     return { control = root, Refresh = Refresh }
 end

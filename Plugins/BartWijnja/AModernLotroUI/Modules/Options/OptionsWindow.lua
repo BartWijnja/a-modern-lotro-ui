@@ -186,6 +186,7 @@ function OptionsWindow:Disable()
 end
 
 function OptionsWindow:Destroy()
+    Widgets.Dropdown.Close()
     Callbacks.RemoveAll(OWNER)
     for _, tab in ipairs(A.Options.tabs) do
         Callbacks.RemoveAll(OWNER .. ".tab." .. tab.id)
@@ -206,6 +207,7 @@ function OptionsWindow:SetVisible(visible)
         self:Create()
     end
     if self.window == nil then return end
+    if not visible then Widgets.Dropdown.Close() end
     if visible and self.current ~= nil then
         self:ShowTab(self.current)
     end

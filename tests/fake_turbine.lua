@@ -117,7 +117,8 @@ function Fake.Install(opts)
         },
         UI = {
             Color = function(a, r, g, b) return { A = a, R = r, G = g, B = b } end,
-            Display = { GetWidth = function() return 1920 end, GetHeight = function() return 1080 end },
+            Display = { GetWidth = function() return 1920 end, GetHeight = function() return 1080 end,
+                        GetMouseX = function() return 600 end, GetMouseY = function() return 400 end },
             Control = Ctor, Label = Ctor, TextBox = Ctor, Window = Ctor,
             ListBox = Ctor,
             ContentAlignment = enum, FontStyle = { Outline = 1 }, Orientation = { Vertical = 1, Horizontal = 2 },
