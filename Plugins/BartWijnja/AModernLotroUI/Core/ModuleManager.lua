@@ -6,7 +6,7 @@ local A = AModernLotroUI
 
 local ModuleManager = {
     -- Start order. Attached frames come after the frame they attach to.
-    ORDER = { "Debug", "PlayerFrame", "TargetFrame", "ClassResources" },
+    ORDER = { "Debug", "PlayerFrame", "TargetFrame", "ClassResources", "PartyFrames", "RaidFrames" },
 }
 A.ModuleManager = ModuleManager
 

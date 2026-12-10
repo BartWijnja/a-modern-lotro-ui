@@ -10,7 +10,7 @@ local Theme = {
     SHADOW = 6, -- soft shadow around frames (idem)
     TEXTURE_PATH = "BartWijnja/AModernLotroUI/Resources/",
     -- Inner heights for which a gloss_<h>.tga exists.
-    GLOSS_HEIGHTS = { [10] = true, [12] = true, [14] = true, [16] = true, [20] = true },
+    GLOSS_HEIGHTS = { [10] = true, [12] = true, [14] = true, [16] = true, [20] = true, [28] = true },
 
     defaults = {
         colors = {

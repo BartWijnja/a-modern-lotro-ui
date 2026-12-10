@@ -4,6 +4,11 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added (0.3.0, in testing)
+- Fellowship frames: up to 6 members with name, level, morale, power, leader marker, dead/offline state and click-to-target.
+- Raid frames: up to 24 compact cells in a grid. Columns, cell size and the member count from which they appear are configurable.
+- A new "Group" tab in the options window.
+
 ### Added (0.2.0, in testing)
 - Options window (`/amlu options`) with tabs General, Unit frames, Class, Profiles and About.
 - Per frame: show/hide, scale, opacity, width, morale/power text format. Class resources can be attached or free.

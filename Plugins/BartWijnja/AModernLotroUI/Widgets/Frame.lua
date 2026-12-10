@@ -48,15 +48,18 @@ local function BuildTrim(self, w)
 end
 
 -- name: owner id for callbacks and anchors; title: localized label for unlock mode.
-function Widgets.Frame(name, title)
+-- opts.interactive: the frame takes mouse clicks while locked (e.g. clicking a
+-- fellowship member to target them); other frames let clicks pass through.
+function Widgets.Frame(name, title, opts)
     local self = setmetatable({}, Frame)
     self.name = name
+    self.interactive = opts ~= nil and opts.interactive == true
     self.shown = false
     self.unlocked = false
     self.trimColor = "border"
 
     local w = Turbine.UI.Window()
-    w:SetMouseVisible(false)
+    w:SetMouseVisible(self.interactive)
     self.window = w
     BuildShadow(self, w)
     BuildTrim(self, w)
@@ -265,7 +268,7 @@ function Frame:SetUnlocked(unlocked)
     self.unlocked = unlocked
     self.dragging = false
     self.handle:SetVisible(unlocked)
-    self.window:SetMouseVisible(unlocked)
+    self.window:SetMouseVisible(unlocked or self.interactive)
     self:UpdateVisibility()
     self:ApplyOpacity()
 end

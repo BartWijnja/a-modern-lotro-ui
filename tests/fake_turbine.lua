@@ -129,7 +129,7 @@ function Fake.Install(opts)
             },
         },
     }
-    plugin = { GetVersion = function() return "0.2.0" end }
+    plugin = { GetVersion = function() return "0.3.0" end }
     import = function(path)
         if path:match("^Turbine") then return end
         assert(loadfile("Plugins/" .. path:gsub("%.", "/") .. ".lua"))()

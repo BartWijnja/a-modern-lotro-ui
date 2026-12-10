@@ -25,9 +25,11 @@ local function FrameRows(module, header, extra)
           min = 0.5, max = 2, step = 0.05, format = Times },
         { type = "range", label = "OptOpacity", scope = "module", module = module, key = "opacity",
           min = 0.2, max = 1, step = 0.05, format = Percent },
-        { type = "range", label = "OptWidth", scope = "module", module = module, key = "width",
-          min = 160, max = 400, step = 4, apply = extra and extra.widthApply or "apply" },
     }
+    if not (extra and extra.noWidth) then
+        rows[#rows + 1] = { type = "range", label = "OptWidth", scope = "module", module = module, key = "width",
+          min = 160, max = 400, step = 4, apply = extra and extra.widthApply or "apply" }
+    end
     for _, row in ipairs(extra and extra.rows or {}) do
         rows[#rows + 1] = row
     end
@@ -133,6 +135,25 @@ Options.AddTab("classresources", "TabClassResources", FrameRows("ClassResources"
           module = "ClassResources" },
     }),
 }), 30)
+
+local function Range(module, key, label, min, max, step)
+    return { type = "range", label = label, scope = "module", module = module, key = key,
+             min = min, max = max, step = step }
+end
+
+Options.AddTab("group", "TabGroup", Concat(
+    FrameRows("PartyFrames", "OptPartyFrames", { rows = {
+        { type = "toggle", label = "OptShowSelf", scope = "module", module = "PartyFrames", key = "showSelf" },
+        { type = "toggle", label = "OptHideInRaid", scope = "module", module = "PartyFrames", key = "hideInRaid" },
+        TextFormat("PartyFrames", "textFormat", "OptMoraleText"),
+    } }),
+    FrameRows("RaidFrames", "OptRaidFrames", { noWidth = true, rows = {
+        Range("RaidFrames", "columns", "OptColumns", 1, 12, 1),
+        Range("RaidFrames", "cellWidth", "OptCellWidth", 60, 160, 4),
+        Range("RaidFrames", "cellHeight", "OptCellHeight", 24, 60, 2),
+        Range("RaidFrames", "minMembers", "OptMinMembers", 2, 13, 1),
+    } })
+), 25)
 
 Options.AddTab("about", "TabAbout", {
     { type = "header", label = "AboutTitle" },
