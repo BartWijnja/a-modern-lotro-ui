@@ -262,4 +262,13 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Champion confirmed in-game (class 172, low level): ChampionAttributes has exactly `GetFervor`, `GetStance`, `FervorChanged`, `StanceChanged` (plus `Constructor`, `IsA`). The fervour pips fill and drain live. `GetStance()` is 0 without a stance. The author has no high-level characters yet, so stance names and Guardian block/parry responses stay open until one is available.
 - 2026-12-10 — Visual direction confirmed after seeing the textured frames in-game: keep the gold/brown Tolkien look (the author sees it as "ElvUI-like, but gold and brown"). No flat/ElvUI theme variant.
 - 2026-12-10 — Phase 2: options are declarative. `Core/Options.lua` holds tabs of rows, each with a scope, module, key and an `apply` mode. `Modules/Options/Schema.lua` and `ProfilesTab.lua` describe the tabs, and `Widgets/OptionRows*.lua` draw them. `Core/ModuleManager.lua` starts, stops, applies and rebuilds modules for both Main and the options window. Colour, font and language changes recreate all frames, because controls take their colours when they are created; while a slider is dragged this is batched to at most 4 rebuilds a second. Destructive buttons confirm with a second click within 5 s, inside the window.
+- 2026-12-10 — Look-and-feel pass, at the author's request, using the "game-ui-design" skill's reference files as guidance (github.com/omer-metin/skills-for-antigravity, `skills/game-ui-design/references/*.md`, read only, not installed). Applied the parts that fit a PC MMO HUD:
+  - HUD text ≥ 14 px, with morale numbers at 16 px (bars now 22/16 px).
+  - A 1 px drop-shadow copy under bar text, as well as the outline style.
+  - A combat marker shape next to the level, so combat isn't shown by colour alone.
+  - Idle fade (contextual visibility): instant return, then a 2 s hold and a 0.5 s fade to `idleOpacity` (0.4). Default on for the player frame and class resources; the player can switch it off per frame.
+  - A ≤ 0.25 s "ready" flash when a block/parry response lights or fervour reaches 5, plus a glow behind full fervour.
+  - Hover states on option tabs.
+
+  Skipped as not applicable: controller/console navigation, TV safe zones, touch targets and diegetic UI.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.

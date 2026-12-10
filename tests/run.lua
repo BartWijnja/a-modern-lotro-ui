@@ -11,6 +11,7 @@ local TEST_FILES = {
     "tests/test_format.lua",
     "tests/test_smoke.lua",
     "tests/test_options.lua",
+    "tests/test_lookfeel.lua",
 }
 
 local CORE = {

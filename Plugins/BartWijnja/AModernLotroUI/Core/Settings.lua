@@ -33,14 +33,15 @@ Settings.defaults = {
         -- x/y are fractions of the free screen space (see Layout.ToFraction).
         PlayerFrame = {
             enabled = true,
-            x = 0.30, y = 0.72, width = 240, height = 66,
+            x = 0.30, y = 0.72, width = 240, height = 76,
             scale = 1, opacity = 1,
+            fadeIdle = true, idleOpacity = 0.4, -- fade when out of combat at full morale/power
             textFormat = "values",  -- "values", "percent", "both" or "current"
             powerFormat = "values",
         },
         TargetFrame = {
             enabled = true,
-            x = 0.70, y = 0.72, width = 240, height = 66,
+            x = 0.70, y = 0.72, width = 240, height = 76,
             scale = 1, opacity = 1,
             textFormat = "both",
             powerFormat = "percent",
@@ -52,6 +53,7 @@ Settings.defaults = {
             enabled = true,
             x = 0.30, y = 0.80, width = 240, height = 26,
             scale = 1, opacity = 1,
+            fadeIdle = true, idleOpacity = 0.4,
             -- Attached below the player frame; dragging it detaches it.
             anchor = "PlayerFrame",
         },

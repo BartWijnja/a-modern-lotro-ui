@@ -35,6 +35,13 @@ Profiles tab
 - [ ] Delete a profile (two clicks); the one in use can't be deleted (it isn't offered).
 - [ ] Log in on another character: it keeps its own profile; you can pick the shared one.
 
+Look and feel
+- [ ] Bar numbers and labels are larger than before and easy to read; the numbers have a dark shadow.
+- [ ] In combat a small red square appears next to your level, besides the red trim.
+- [ ] Out of combat with full morale and power, the player frame (and class box) fades to about 40% after ~2 s; taking damage or entering combat brings it back at once. "Fade when idle" can be switched off per frame.
+- [ ] Champion: at 5 fervour the pips get an orange glow with a short flash when they fill up.
+- [ ] Option tabs brighten when you hover over them.
+
 Robustness
 - [ ] No red errors while using any control; `/amlu savelog` afterwards and say "lees het log".
 - [ ] Settings survive `/plugins unload AModernLotroUI` + load, and a relog.

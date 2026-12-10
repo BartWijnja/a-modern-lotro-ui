@@ -42,6 +42,14 @@ local function Concat(...)
     return out
 end
 
+local function FadeRows(module)
+    return {
+        { type = "toggle", label = "OptFadeIdle", scope = "module", module = module, key = "fadeIdle" },
+        { type = "range", label = "OptIdleOpacity", scope = "module", module = module, key = "idleOpacity",
+          min = 0, max = 1, step = 0.05, format = Percent },
+    }
+end
+
 local function TextFormat(module, key, label)
     return { type = "choice", label = label, scope = "module", module = module, key = key,
              values = TEXT_FORMATS, labels = TEXT_FORMAT_LABELS }
@@ -64,10 +72,10 @@ Options.AddTab("general", "TabGeneral", {
 
     { type = "header", label = "OptFonts" },
     { type = "choice", label = "OptNameFont", scope = "font", key = "name",
-      values = { "TrajanPro14", "BookAntiqua14", "Verdana14" },
+      values = { "TrajanPro16", "BookAntiqua16", "Verdana16" },
       labels = { "FontTrajan", "FontBookAntiqua", "FontVerdana" } },
     { type = "choice", label = "OptNumberFont", scope = "font", key = "number",
-      values = { "Verdana14", "Arial14", "BookAntiqua14" },
+      values = { "Verdana16", "Arial16", "BookAntiqua16" },
       labels = { "FontVerdana", "FontArial", "FontBookAntiqua" } },
 
     { type = "header", label = "OptColors" },
@@ -95,10 +103,10 @@ Options.AddTab("general", "TabGeneral", {
 }, 10)
 
 Options.AddTab("unitframes", "TabUnitFrames", Concat(
-    FrameRows("PlayerFrame", "OptPlayerFrame", { rows = {
+    FrameRows("PlayerFrame", "OptPlayerFrame", { rows = Concat({
         TextFormat("PlayerFrame", "textFormat", "OptMoraleText"),
         TextFormat("PlayerFrame", "powerFormat", "OptPowerText"),
-    } }),
+    }, FadeRows("PlayerFrame")) }),
     FrameRows("TargetFrame", "OptTargetFrame", { rows = {
         TextFormat("TargetFrame", "textFormat", "OptMoraleText"),
         TextFormat("TargetFrame", "powerFormat", "OptPowerText"),
@@ -108,7 +116,7 @@ Options.AddTab("unitframes", "TabUnitFrames", Concat(
 Options.AddTab("classresources", "TabClassResources", FrameRows("ClassResources", "OptClassResources", {
     -- The handler lays itself out for the width it is created with.
     widthApply = "restart",
-    rows = {
+    rows = Concat(FadeRows("ClassResources"), {
         { type = "toggle", label = "OptAttach",
           get = function()
               return A.Settings.Get().modules.ClassResources.anchor == "PlayerFrame"
@@ -123,7 +131,7 @@ Options.AddTab("classresources", "TabClassResources", FrameRows("ClassResources"
               s.anchor = on and "PlayerFrame" or false
           end,
           module = "ClassResources" },
-    },
+    }),
 }), 30)
 
 Options.AddTab("about", "TabAbout", {

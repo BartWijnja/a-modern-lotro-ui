@@ -16,6 +16,9 @@ function Widgets.StatusBar(parent, colorName, fontRole)
     self.track = Widgets.Box(self.border, "track")
     self.fill = Widgets.Box(self.track, colorName)
     self.gloss = nil -- created in SetBounds once the height is known
+    -- A black copy 1 px down-right acts as a drop shadow, so the numbers stay
+    -- readable over bright fills even if the outline font style is missing.
+    self.shadowText = Widgets.Label(self.track, fontRole or "number", "shadow", "MiddleCenter")
     self.text = Widgets.Label(self.track, fontRole or "number", "text", "MiddleCenter")
     return self
 end
@@ -26,6 +29,8 @@ function StatusBar:SetBounds(x, y, width, height)
     self.border:SetSize(width, height)
     self.track:SetPosition(1, 1)
     self.track:SetSize(width - 2, height - 2)
+    self.shadowText:SetPosition(1, 1)
+    self.shadowText:SetSize(width - 2, height - 2)
     self.text:SetPosition(0, 0)
     self.text:SetSize(width - 2, height - 2)
     local glossName = Theme.GlossFor(height - 2)
@@ -60,6 +65,7 @@ end
 
 function StatusBar:SetText(text)
     self.text:SetText(text or "")
+    self.shadowText:SetText(text or "")
 end
 
 function StatusBar:SetColor(colorName)

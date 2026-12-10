@@ -16,9 +16,9 @@ local Call = A.SafeCall
 local Stance = A.ClassResources.Stance
 
 local PAD = 4
-local ROW_H = 16
-local PIP = 12
-local LABEL_W = 52
+local ROW_H = 18
+local PIP = 14
+local LABEL_W = 60
 local TIERS = 3
 local RESPONSES = { "Block", "Parry" }
 
@@ -53,7 +53,8 @@ function Guardian.New(parent, attrs, width, owner)
         label:SetText(L[response])
         local pips = Widgets.Pips(parent, TIERS, "guardianResponse")
         pips:SetBounds(x + PAD + LABEL_W, y + (ROW_H - PIP) / 2, PIP, PAD)
-        self.groups[i] = { name = response, glow = glow, label = label, pips = pips, states = {} }
+        self.groups[i] = { name = response, glow = glow, label = label, pips = pips, states = {},
+            flash = Widgets.Flash(glow, "responseGlow", A.Theme.colors.responseGlow[4]) }
         table.insert(self.controls, glow)
         table.insert(self.controls, label)
     end
@@ -77,6 +78,7 @@ function Guardian:Refresh()
         if any ~= g.lit then
             g.lit = any
             g.glow:SetVisible(any)
+            if any then g.flash:Start(Turbine.Engine.GetGameTime()) end
             Widgets.SetLabelColor(g.label, any and "guardianResponse" or "textDim")
         end
         anyActive = anyActive or any
@@ -93,6 +95,17 @@ end
 
 function Guardian:IsActive()
     return self.active
+end
+
+function Guardian:IsAnimating()
+    for _, g in ipairs(self.groups) do
+        if g.flash:IsRunning() then return true end
+    end
+    return false
+end
+
+function Guardian:Animate(now)
+    for _, g in ipairs(self.groups) do g.flash:Step(now) end
 end
 
 function Guardian:Subscribe(onChange)

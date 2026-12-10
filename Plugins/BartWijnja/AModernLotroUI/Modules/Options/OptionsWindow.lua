@@ -37,6 +37,13 @@ function OptionsWindow:BuildTabButton(index, tab, x, width)
     underline:SetSize(width, 2)
     underline:SetVisible(false)
     Callbacks.Add(box, "MouseClick", function() self:ShowTab(index) end, OWNER)
+    -- Hover state: unselected tabs brighten under the mouse, so they read as clickable.
+    Callbacks.Add(box, "MouseEnter", function()
+        if self.current ~= index then Widgets.SetLabelColor(label, "text") end
+    end, OWNER)
+    Callbacks.Add(box, "MouseLeave", function()
+        if self.current ~= index then Widgets.SetLabelColor(label, "textDim") end
+    end, OWNER)
     return { box = box, label = label, underline = underline }
 end
 

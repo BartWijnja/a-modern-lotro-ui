@@ -43,12 +43,14 @@ function ClassResources:WantsUpdates()
         return self.retries ~= nil and self.retries < ATTRS_RETRY_LIMIT
     end
     if self.handler == nil then return false end
-    return self.inCombat or self.handler:IsActive()
+    return self.inCombat or self.handler:IsActive() or self.handler:IsAnimating()
 end
 
 function ClassResources:UpdateLoop()
     if self.frame ~= nil then
         self.frame:SetWantsUpdates(self:WantsUpdates())
+        local active = self.handler ~= nil and self.handler:IsActive()
+        self.frame:SetIdle(not self.inCombat and not active)
     end
 end
 
@@ -60,9 +62,15 @@ function ClassResources:OnUpdate()
             self.retries = (self.retries or 0) + 1
             self:TryAttach()
         end
-    elseif now - (self.lastPoll or 0) >= POLL_INTERVAL then
-        self.lastPoll = now
-        self.handler:Refresh()
+    else
+        if now - (self.lastPoll or 0) >= POLL_INTERVAL then
+            self.lastPoll = now
+            self.handler:Refresh()
+        end
+        -- Flashes run every frame, but only for their ~0.25 s.
+        if self.handler:IsAnimating() then
+            self.handler:Animate(now)
+        end
     end
     self:UpdateLoop()
 end

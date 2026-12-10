@@ -60,6 +60,7 @@ AModernLotroUI.Locale.Register("en", {
     OptEnabled = "Show", OptScale = "Scale", OptOpacity = "Opacity", OptWidth = "Width",
     OptMoraleText = "Morale text", OptPowerText = "Power text",
     FmtValues = "12.3k / 15k", FmtPercent = "82%", FmtBoth = "12.3k / 15k  82%", FmtCurrent = "12.3k",
+    OptFadeIdle = "Fade when idle (out of combat, nothing to watch)", OptIdleOpacity = "Idle opacity",
     OptAttach = "Attach below the player frame",
     AboutTitle = "A Modern LOTRO UI", AboutAuthor = "By BartWijnja",
     AboutCommands = "/amlu options, /amlu unlock, /amlu lock, /amlu reset, /amlu debug, "

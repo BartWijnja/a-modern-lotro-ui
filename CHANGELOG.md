@@ -10,6 +10,12 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - Colours (red/green/blue sliders per theme colour), name and number fonts, a language override, and debug messages in chat.
 - Profiles: switch, create, rename, copy into, delete and reset, with an in-window "click again to confirm" step.
 - Reset all frame positions from the options window.
+- Look and feel:
+  - Larger, easier-to-read text and bars, with a shadow behind the bar numbers.
+  - A small combat marker.
+  - Frames fade when you're idle and come back instantly (can be switched off).
+  - A short flash when a Guardian response becomes available or Champion fervour is full.
+  - Hover highlight on option tabs.
 
 ### Added (0.1.0, in testing)
 - Player frame: name, level, morale and power with "12.3k / 15k" numbers, red trim in combat.
