@@ -91,6 +91,27 @@ function Log.Clear()
     end
 end
 
+-- Writes the log to PluginData (account scope), i.e. the text file
+--   Documents\The Lord of the Rings Online\PluginData\<account>\AllServers\AModernLotroUI_Log.plugindata
+-- Copying from an in-game text box is unreliable, so this is the dependable
+-- way to get the log out of the game (tools\read-log.ps1 reads it back).
+-- Keys are zero-padded strings so the file sorts in order and has no numbers.
+Log.FILE_KEY = "AModernLotroUI_Log"
+
+function Log.SaveToFile()
+    local out = {}
+    for i, line in ipairs(Log.lines) do
+        out[string.format("L%03d", i)] = line
+    end
+    local ok, err = pcall(function()
+        Turbine.PluginData.Save(Turbine.DataScope.Account, Log.FILE_KEY, out)
+    end)
+    if not ok then
+        Log.Error("Log", "saving the log failed: " .. tostring(err))
+    end
+    return ok
+end
+
 function Log.AddListener(fn)
     Log.listeners[#Log.listeners + 1] = fn
 end

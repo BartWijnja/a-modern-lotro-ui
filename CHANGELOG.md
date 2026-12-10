@@ -4,6 +4,21 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added (0.1.0, in testing)
+- Player frame: name, level, morale and power with "12.3k / 15k" numbers, red trim in combat.
+- Target frame: name, level colored by difficulty, morale and power; hidden without a target.
+- Class resources: Champion fervour pips and stance; Guardian stance and block/parry response tiers that glow when available.
+- `/amlu unlock`, `lock`, `reset` (with confirm) and `probe`.
+- Numbers use the client language's decimal separator.
+
+### Changed
+- New look: soft shadows, bevelled gold trim, parchment grain and glossy bars/pips, all from original generated textures.
+- The class resource frame is attached below the player frame with an even gap; dragging it detaches it.
+- The debug log can be saved to a file (`/amlu savelog`, `tools\read-log.ps1`).
+
+### Fixed
+- Escape now closes the debug window (the key action is `EscapeKey`).
+
 ### Added
 - Phase 0 foundation: plugin descriptor, clean Load/Unload, Core (Callbacks, Settings with
   profiles and migrations, locale-safe Serialize, Locale en/de/fr, Theme, Layout, Log, Commands).

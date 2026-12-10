@@ -102,6 +102,18 @@ function Callbacks.Count(owner)
     return n
 end
 
+-- Calls obj:method(...) if obj and the method exist; returns nil on any error.
+-- Game objects can vanish or be half-initialised (loading screens, a target
+-- that just died), so data reads go through this.
+function A.SafeCall(obj, method, ...)
+    if obj == nil then return nil end
+    local fn = obj[method]
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, obj, ...)
+    if ok then return v end
+    return nil
+end
+
 -- Short aliases matching the names in the project brief.
 A.AddCallback = Callbacks.Add
 A.RemoveCallback = Callbacks.Remove

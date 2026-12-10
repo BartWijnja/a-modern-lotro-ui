@@ -10,14 +10,66 @@ local COMMAND_NAMES = "amlu;modernui"
 
 local function PrintHelp()
     A.Print(L.Format("HelpHeader", A.VERSION))
+    A.Print(L["HelpUnlock"])
+    A.Print(L["HelpLock"])
+    A.Print(L["HelpReset"])
     A.Print(L["HelpDebug"])
+    A.Print(L["HelpProbe"])
+    A.Print(L["HelpSaveLog"])
     A.Print(L["HelpVerbose"])
     A.Print(L["HelpVersion"])
     A.Print(L["HelpHelp"])
 end
 
+-- Puts every module's frame back at its default position and width.
+-- Until the options window exists (Phase 2), "confirm" is typed in chat.
+local function ResetPositions()
+    local profile = A.Settings.Get()
+    if profile == nil then return end
+    for name, defaults in pairs(A.Settings.defaults.modules) do
+        local current = profile.modules[name]
+        if current ~= nil then
+            current.x, current.y, current.width = defaults.x, defaults.y, defaults.width
+            current.anchor = defaults.anchor
+            local module = A.Modules[name]
+            if module ~= nil then
+                module:ApplySettings(current)
+            end
+        end
+    end
+    A.Settings.Save()
+end
+
 local handlers = {
     help = PrintHelp,
+    unlock = function()
+        A.Layout.SetUnlocked(true)
+        A.Print(L["Unlocked"])
+    end,
+    lock = function()
+        A.Layout.SetUnlocked(false)
+        A.Settings.Save()
+        A.Print(L["Locked"])
+    end,
+    reset = function(rest)
+        if rest:lower() == "confirm" then
+            ResetPositions()
+            A.Print(L["ResetDone"])
+        else
+            A.Print(L["ResetConfirm"])
+        end
+    end,
+    probe = function()
+        A.Probe.Run()
+        A.Log.SaveToFile()
+        A.Modules.Debug:SetVisible(true)
+        A.Print(L["ProbeDone"])
+    end,
+    savelog = function()
+        if A.Log.SaveToFile() then
+            A.Print(L["LogSaved"])
+        end
+    end,
     debug = function()
         A.Modules.Debug:Toggle()
     end,

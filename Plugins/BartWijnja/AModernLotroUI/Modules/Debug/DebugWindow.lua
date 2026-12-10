@@ -16,7 +16,7 @@ local REFRESH_INTERVAL = 0.25
 local MIN_WIDTH, MIN_HEIGHT = 320, 200
 -- Turbine.UI.Lotro.Window chrome: approximate insets of its content area.
 local INSET_LEFT, INSET_TOP, INSET_RIGHT, INSET_BOTTOM = 20, 40, 20, 20
-local BUTTON_HEIGHT, BUTTON_WIDTH, SCROLLBAR_WIDTH = 20, 90, 10
+local BUTTON_HEIGHT, BUTTON_WIDTH, SCROLLBAR_WIDTH = 20, 120, 10
 
 local DebugWindow = { settings = nil, window = nil, dirty = false, lastRefresh = 0 }
 A.Modules.Debug = DebugWindow
@@ -52,6 +52,7 @@ function DebugWindow:Layout()
     self.hint:SetPosition(INSET_LEFT, hintTop)
     self.hint:SetSize(innerW, 16)
     self.clearButton:SetPosition(INSET_LEFT, buttonsTop)
+    self.saveButton:SetPosition(math.floor((width - BUTTON_WIDTH) / 2), buttonsTop)
     self.closeButton:SetPosition(width - INSET_RIGHT - BUTTON_WIDTH, buttonsTop)
 end
 
@@ -104,7 +105,9 @@ function DebugWindow:Create()
     local box = Turbine.UI.TextBox()
     box:SetParent(w)
     box:SetMultiline(true)
-    Try(box, "SetReadOnly", true)
+    -- Not read-only: in-game, selecting and copying from a read-only box did
+    -- not work. Anything typed here is simply replaced on the next refresh.
+    Try(box, "SetReadOnly", false)
     if Theme.Font("mono") ~= nil then box:SetFont(Theme.Font("mono")) end
     box:SetForeColor(Theme.Color("text"))
     box:SetBackColor(Theme.Color("background"))
@@ -126,6 +129,9 @@ function DebugWindow:Create()
     self.hint = hint
 
     self.clearButton = MakeButton(w, L["DebugClear"], function() A.Log.Clear() end)
+    self.saveButton = MakeButton(w, L["DebugSave"], function()
+        if A.Log.SaveToFile() then A.Print(L["LogSaved"]) end
+    end)
     self.closeButton = MakeButton(w, L["DebugClose"], function() DebugWindow:SetVisible(false) end)
 
     Callbacks.Add(w, "SizeChanged", function() DebugWindow:Layout() end, OWNER)
@@ -149,11 +155,13 @@ function DebugWindow:Create()
     end, OWNER)
 
     -- Escape closes the window, like the game's own windows.
+    -- The documented member is EscapeKey (145); Escape is kept as a fallback.
     local actions = Turbine.UI.Lotro.Action
-    if actions ~= nil and actions.Escape ~= nil then
+    local escape = actions ~= nil and (actions.EscapeKey or actions.Escape) or nil
+    if escape ~= nil then
         w:SetWantsKeyEvents(true)
         Callbacks.Add(w, "KeyDown", function(_, args)
-            if args ~= nil and args.Action == actions.Escape then
+            if args ~= nil and args.Action == escape then
                 DebugWindow:SetVisible(false)
             end
         end, OWNER)

@@ -13,8 +13,30 @@ AModernLotroUI.Locale.Register("de", {
     VerboseOff = "Ausführliche Protokollierung ist aus.",
     VersionMessage = "A Modern LOTRO UI Version %s.",
 
+    HelpUnlock = "/amlu unlock: Rahmen entsperren, um sie zu verschieben",
+    HelpLock = "/amlu lock: Rahmen sperren und Positionen speichern",
+    HelpReset = "/amlu reset: alle Rahmen an ihre Standardposition setzen",
+    HelpProbe = "/amlu probe: API-Details zu Klasse und Ziel ins Debug-Protokoll schreiben",
+    Unlocked = "Rahmen entsperrt. Ziehe die goldenen Griffe, dann gib /amlu lock ein.",
+    Locked = "Rahmen gesperrt, Positionen gespeichert.",
+    ResetConfirm = "Damit werden alle Rahmen an ihre Standardposition gesetzt. "
+        .. "Gib /amlu reset confirm ein, um fortzufahren.",
+    ResetDone = "Alle Rahmen sind wieder an ihrer Standardposition.",
+    ProbeDone = "API-Details ins Debug-Protokoll geschrieben.",
+
+    DecimalSeparator = ",",
+    PlayerFrameName = "Spieler",
+    TargetFrameName = "Ziel",
+    ClassResourcesName = "Klassenressourcen",
+    StanceN = "Haltung %d",
+    Block = "Blocken",
+    Parry = "Parieren",
+
     DebugTitle = "A Modern LOTRO UI: Debug-Protokoll",
     DebugClear = "Leeren",
     DebugClose = "Schließen",
-    DebugCopyHint = "Kopieren: Protokoll anklicken, Strg+A, dann Strg+C.",
+    DebugCopyHint = "Kopieren: Text mit der Maus markieren und Strg+C drücken, oder In Datei speichern.",
+    DebugSave = "In Datei speichern",
+    HelpSaveLog = "/amlu savelog: Debug-Protokoll in eine Datei speichern (lesen mit tools\\read-log.ps1)",
+    LogSaved = "Debug-Protokoll gespeichert in PluginData\\...\\AllServers\\AModernLotroUI_Log.plugindata.",
 })

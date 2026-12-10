@@ -212,28 +212,29 @@ In-game testing is primary, but keep fast offline checks for pure logic:
 ## 9. Open decisions (ask the author when they become relevant)
 
 - **License:** MIT suggested for a public plugin; confirm before the first public release.
-- **Art:** all textures must be original, made for this project (no ripped game art, no other plugins' assets without permission). Decide whether to draw them procedurally from simple shapes or create `.tga` files in `art-src/`.
+- **Art:** all textures must be original, made for this project (no ripped game art, no other plugins' assets without permission). *Decided 2026-12-10:* generated procedurally by `art-src/generate_textures.py` (see Decision log).
 - **Minimap, chat and quest tracker:** out of scope for now; ask before adding.
 
 ## 10. Open API questions (to verify in-game or in the docs)
 
 Add to this list as you go; remove items once confirmed and move the answer into the Decision log.
-- Exact Champion attribute API for fervour and stance, and its change events.
-- Exact Guardian attribute API for stance and block/parry/evade response events.
-- Is target-of-target available?
+- Phase 1 (check with `/amlu probe` and `tests/manual/phase-1.md`). Source for the names used: a third-party compilation of the docs, https://github.com/jagnat/Songbook3/blob/main/LOTRO-LUA-PLUGIN-API.md (the lotrointerface.com wiki pages serve empty bodies as of 2026-12-10).
+  - Champion: which `GetStance()` number is which stance? Needs a Champion that has stances (the author's low-level Champion reports 0).
+  - Guardian: do `IsBlockTier1..3Available()` / `IsParryTier1..3Available()` turn true when a response procs, and which event spelling actually fires (both exist, see Decision log)? Needs a character that has block/parry response skills. Which `GetStance()` number is which stance?
+  - Do target events (`MoraleChanged` etc.) fire on the object returned by `GetTarget()`?
+  - Is target-of-target available? The reference lists no `Actor:GetTarget`; the probe reports whether the target object has one.
+  - Do the `Turbine.UI.Lotro.Font` names `TrajanPro14`, `Verdana12` and `Verdana14` exist? (Missing ones fall back to Verdana14.)
+  - Does `Label:SetFontStyle(Turbine.UI.FontStyle.Outline)` + `SetOutlineColor` work? (Called defensively.)
+  - Do the approximate con-color thresholds in `Core/Format.lua` match the default target window?
+  - Textures: does `Control:SetBackground(path)` show the generated `.tga` files, and does `SetBlendMode(Turbine.UI.BlendMode.Overlay)` alpha-blend them over the parent's colour? Are they right side up (written bottom-left origin)? Are backgrounds larger than the control clipped or stretched? (The textures are built to look right either way.)
+  - Brawler and Mariner aren't in the reference's `Turbine.Gameplay.Class` list; what does `/amlu probe` report for them?
 - Which data is available for fellowship/raid members (morale, power, effects, range)?
 - Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
 - Does `ItemControl` support right-click use and drag from a custom bag window?
 - Is there an API to move backpack items safely (for real sorting)?
 - How do plugin windows behave with Global UI Scale (Update 46.1), and is there a way to opt a window out?
-- Phase 0 (check while running `tests/manual/phase-0.md`):
-  - Does `<Configuration Apartment="AModernLotroUI" />` in the `.plugin` file load fine, and does unload → load re-run the code cleanly?
-  - When an event slot holds a *table* of functions, does Turbine call each one? (`Core/Callbacks.lua` relies on it; if not, the debug window's buttons won't respond.)
-  - Does `Turbine.PluginData.Load(scope, key)` without a callback return the data synchronously at load time? (Check: the debug window position survives a relog.)
-  - `Turbine.UI.TextBox`: does `SetReadOnly` exist, and does Ctrl+A / Ctrl+C copy from a read-only box?
-  - Does `Turbine.UI.Lotro.Window:SetMinimumSize` exist? (Called defensively.)
-  - Do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly?
-  - Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`?
+- What is the exact label of the auto-load option in `/plugins manager`, and does it work per character? (README tells players to use it; logging out unloads the plugin cleanly and `/plugins load` doesn't persist.)
+- Phase 0 leftovers: do accented characters in the UTF-8 `Locale/de.lua` and `fr.lua` files display correctly (needs a German/French client)? Does `plugin:GetVersion()` return the `.plugin` file's `<Version>`? (The loaded message shows the version; it can't tell which source it came from.)
 
 ## Decision log
 
@@ -245,4 +246,14 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Layout: positions are fractions of the *free* screen space (screen size minus frame size), so 0 and 1 are always the edges and frames can't end up off-screen.
 - 2026-12-10 — `<Name>` in the `.plugin` file is `AModernLotroUI` (no spaces): in-game, `/plugins load A Modern LOTRO UI` only printed the usage text. The friendly name "A Modern LOTRO UI" is still used in chat messages and window titles.
 - 2026-12-10 — Confirmed in-game: `TextBox:SetVerticalScrollBar` exists, but once a scroll bar is bound, calling `GetMaximum` (and presumably `SetValue`) on it throws "Invalid operation while the scroll bar is bound". Never touch a bound scroll bar from Lua. The debug window therefore lists the newest line first instead of auto-scrolling.
+- 2026-12-10 — Phase 0 confirmed in-game (English client): the own apartment loads and reloads cleanly; tables of event handlers are all called; `PluginData.Load` without a callback works at load time (positions survive a relog); read-only TextBox copy, window resizing and Clear/Close all work.
+- 2026-12-10 — Phase 1: `Turbine.UI.Lotro.Action.EscapeKey` (145) is the Escape action (not `Escape`). `Turbine.Language.German` is 268435460; 268435457 is `EnglishGB`.
+- 2026-12-10 — Phase 1: class resources react to class-attribute events, and also re-read values at 5 Hz while in combat or while something is lit, because the event names come from a third-party reference. Updates are off when idle. `/amlu probe` lists methods and values so stance numbers and API names can be confirmed from one paste.
+- 2026-12-10 — Phase 1: `/amlu reset` asks for `/amlu reset confirm` in chat until the options window (Phase 2) can host the confirmation.
+- 2026-12-10 — `/amlu probe` on a level 1 Guardian (class 23, English client = language 2): GuardianAttributes has `GetStance`, `IsA`, `IsBlockTier1..3Available`, `IsParryTier1..3Available`, and *both* event spellings `IsBlockTierNAvailableChanged` and `IsBlockTierNChanged` (same for Parry), plus `StanceChanged`. No evade member. Event slots show up as functions on the class, so a default handler already sits there (Callbacks keeps it). `GetStance()` is 0 with no stance yet, and is shown as blank.
+- 2026-12-10 — Copying from the in-game TextBox (read-only) did not work. The log TextBox is now editable, and the dependable route is `/amlu savelog` (or the "Save to file" button, `/amlu probe`, or unload). These write `PluginData\<account>\AllServers\AModernLotroUI_Log.plugindata`, which `tools\read-log.ps1` prints and copies to the clipboard. PluginData files are plain Lua table text (`["key"] = "value"`).
+- 2026-12-10 — Art: textures are generated by `art-src/generate_textures.py` (stdlib-only Python) into `Resources/`. They are colourless overlays (white/black + alpha: shadow, bevel, gloss, parchment grain) on top of theme-coloured controls, so recolouring through the Theme still works. Each one is uniform along the direction it may be stretched or clipped. `art-src/preview.png` shows a composite. Frames are layered as shadow (6 px, outside the frame) > 2 px gold trim > panel + grain; `settings.width/height` are the visible frame size.
+- 2026-12-10 — Frames can attach below another frame (`settings.anchor = "PlayerFrame"`, default for ClassResources) with a 4 px gap; dragging an attached frame detaches it (`anchor = false`, not nil, so defaults don't refill it); `/amlu reset` re-attaches.
+- 2026-12-10 — Champion confirmed in-game (class 172, low level): ChampionAttributes has exactly `GetFervor`, `GetStance`, `FervorChanged`, `StanceChanged` (plus `Constructor`, `IsA`). The fervour pips fill and drain live. `GetStance()` is 0 without a stance. The author has no high-level characters yet, so stance names and Guardian block/parry responses stay open until one is available.
+- 2026-12-10 — Visual direction confirmed after seeing the textured frames in-game: keep the gold/brown Tolkien look (the author sees it as "ElvUI-like, but gold and brown"). No flat/ElvUI theme variant.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.

@@ -5,28 +5,51 @@
 local A = AModernLotroUI
 
 local Theme = {
-    GRID = 4, -- base spacing unit in pixels; use Theme.Space(n) for n units
+    GRID = 4,   -- base spacing unit in pixels; use Theme.Space(n) for n units
+    TRIM = 2,   -- gold frame trim thickness (matches art-src/generate_textures.py)
+    SHADOW = 6, -- soft shadow around frames (idem)
+    TEXTURE_PATH = "BartWijnja/AModernLotroUI/Resources/",
+    -- Inner heights for which a gloss_<h>.tga exists.
+    GLOSS_HEIGHTS = { [10] = true, [12] = true, [16] = true },
 
     defaults = {
         colors = {
-            background = { 0.09, 0.065, 0.045, 0.94 },  -- deep brown
+            background = { 0.10, 0.075, 0.05, 0.94 },   -- deep brown (grain texture on top)
             panel = { 0.16, 0.12, 0.08, 0.94 },         -- dark parchment
-            border = { 0.62, 0.50, 0.28, 1 },           -- bronze trim
+            border = { 0.66, 0.53, 0.30, 1 },           -- gold-bronze trim (bevel texture on top)
+            barBorder = { 0.03, 0.02, 0.015, 1 },       -- dark rim around bars
+            pipBorder = { 0.34, 0.27, 0.16, 1 },        -- quiet rim around empty pips
             accent = { 0.82, 0.68, 0.36, 1 },           -- gold
             text = { 0.93, 0.88, 0.76, 1 },
             textDim = { 0.66, 0.60, 0.50, 1 },
             morale = { 0.62, 0.09, 0.08, 1 },           -- deep red
             power = { 0.16, 0.36, 0.76, 1 },            -- blue
+            track = { 0.05, 0.035, 0.025, 0.95 },       -- empty part of a bar
+            highlight = { 1, 1, 1, 0.10 },              -- soft sheen on bar fills
+            shadow = { 0, 0, 0, 1 },                    -- text outline
+            combat = { 0.78, 0.16, 0.12, 1 },           -- frame trim while in combat
+            pipEmpty = { 0.18, 0.14, 0.10, 1 },
             fervour = { 0.86, 0.42, 0.12, 1 },          -- Champion
-            guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry/evade
+            guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry
+            responseGlow = { 0.95, 0.80, 0.30, 0.35 },
+            conGrey = { 0.60, 0.60, 0.60, 1 },
+            conGreen = { 0.40, 0.80, 0.35, 1 },
+            conBlue = { 0.45, 0.65, 1.00, 1 },
+            conWhite = { 0.95, 0.95, 0.95, 1 },
+            conYellow = { 1.00, 0.90, 0.30, 1 },
+            conOrange = { 1.00, 0.60, 0.20, 1 },
+            conRed = { 1.00, 0.30, 0.25, 1 },
+            conPurple = { 0.80, 0.45, 1.00, 1 },
         },
         -- Names of Turbine.UI.Lotro.Font members. Looked up defensively, so a
         -- font missing from the client falls back instead of erroring.
         fonts = {
             title = "TrajanPro16",
+            name = "TrajanPro14",
             body = "Verdana14",
             small = "Verdana12",
-            number = "Verdana16",
+            number = "Verdana14",
+            numberSmall = "Verdana12",
             mono = "Verdana12",
         },
     },
@@ -79,6 +102,19 @@ function Theme.Color(name, alphaOverride)
         colorCache[key] = cached
     end
     return cached
+end
+
+-- Plugin-relative path of a generated texture (art-src/generate_textures.py).
+function Theme.Texture(name)
+    return Theme.TEXTURE_PATH .. name .. ".tga"
+end
+
+-- Gloss texture name for a given inner height, or nil if none was generated.
+function Theme.GlossFor(height)
+    if Theme.GLOSS_HEIGHTS[height] then
+        return "gloss_" .. height
+    end
+    return nil
 end
 
 -- Returns a Turbine.UI.Lotro.Font value for a theme font role.
