@@ -52,6 +52,15 @@ Copy-Item (Join-Path $pluginSrc 'AModernLotroUI.plugin') $pluginDst -Force
 Write-Host "Plugin deployed to $pluginDst"
 
 $skinSrc = Join-Path $repo 'ui\skins\AModernLotroUI'
+# The skin's images are generated (not stored in git): build them if missing.
+if (-not (Get-ChildItem $skinSrc -Filter *.tga -ErrorAction SilentlyContinue)) {
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        Write-Host "Generating skin images..."
+        python (Join-Path $repo 'art-src\generate_skin.py') | Out-Null
+    } else {
+        Write-Warning "Python not found: skin images not generated (run art-src\generate_skin.py)."
+    }
+}
 if (Sync-Folder $skinSrc (Join-Path $LotroPath 'ui\skins\AModernLotroUI')) {
     Write-Host "Skin deployed to $(Join-Path $LotroPath 'ui\skins\AModernLotroUI')"
 }

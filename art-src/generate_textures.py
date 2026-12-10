@@ -46,7 +46,7 @@ def to_byte(v):
     return max(0, min(255, int(round(v * 255))))
 
 
-def write_tga(img, name):
+def write_tga(img, name, folder=None):
     """Uncompressed 32-bit TGA, bottom-left origin (the most widely supported form)."""
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, img.w, img.h, 32, 8)
     rows = []
@@ -56,7 +56,7 @@ def write_tga(img, name):
             r, g, b, a = img.get(x, y)
             row += bytes((to_byte(b), to_byte(g), to_byte(r), to_byte(a)))
         rows.append(bytes(row))
-    with open(os.path.join(OUT, name + ".tga"), "wb") as f:
+    with open(os.path.join(folder or OUT, name + ".tga"), "wb") as f:
         f.write(header + b"".join(rows))
 
 

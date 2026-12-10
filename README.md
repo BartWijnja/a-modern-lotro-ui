@@ -54,8 +54,26 @@ plus a matching skin. Classic Tolkien look, modern usability.
    login, open `/plugins manager`, select **AModernLotroUI** and turn on automatic loading
    (this is set per character).
 
-3. You should see `[AMLU] A Modern LOTRO UI 0.6.0 loaded.` in chat. `/amlu debug` opens
+3. You should see `[AMLU] A Modern LOTRO UI 0.7.0 loaded.` in chat. `/amlu debug` opens
    the debug log window.
+
+## The matching skin and the game's own windows
+
+LOTRO plugins can't remove every built-in window, so the look is completed in three ways:
+
+1. **Options > General > "The game's own windows"** hides the game's morale/power,
+   target and fellowship windows, which this UI replaces. Untick an option, or unload
+   the plugin, to get them back.
+2. **Options > Bags > "Replace the game's bags"** hides the game's bags; your bag key
+   then opens the combined bag window.
+3. **The skin** restyles the game's other windows (panel backgrounds, borders, title
+   bars) in the same gold/brown style. To select it: press Ctrl+O, open **UI Settings**,
+   pick **A Modern LOTRO UI** under *Current User Skin*, and click **Accept**. The game
+   only picks up a new or changed skin after a restart.
+
+The game's quickslot bars can't be hidden by a plugin or the skin. If you use the plugin's
+action bars, you can switch off the extra quickslot bars in the game's own options
+(Ctrl+O, UI Settings) and keep only the main bar.
 
 ## Reporting problems
 

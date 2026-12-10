@@ -135,3 +135,12 @@ AModernLotroUI.Locale.Register("fr", {
     OptSort = "Tri (affichage seulement)", OptWalletHelp = "Cochez les monnaies à afficher sous vos sacs.",
     OptNoWallet = "Votre portefeuille est vide.",
 })
+
+-- Interface du jeu et skin (Phase 7)
+AModernLotroUI.Locale.Register("fr", {
+    OptGameUI = "Fenêtres du jeu",
+    OptGameUIHelp = "Masque les fenêtres du jeu que cette interface remplace. Elles reviennent si vous décochez "
+        .. "ou déchargez le plugin.",
+    OptHideVitals = "Masquer la fenêtre moral/puissance du jeu", OptHideTarget = "Masquer la fenêtre de cible du jeu",
+    OptHideParty = "Masquer la fenêtre de communauté du jeu",
+})
