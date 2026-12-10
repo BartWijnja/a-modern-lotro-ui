@@ -19,6 +19,16 @@ local Callbacks = A.Callbacks
 
 local S, T = Theme.SHADOW, Theme.TRIM
 
+-- Idle fade (contextual visibility): when a module reports "idle", the frame
+-- waits FADE_HOLD seconds, then fades to settings.idleOpacity over FADE_OUT.
+-- Becoming active again restores full opacity instantly: critical info must
+-- never lag behind.
+local FADE_HOLD, FADE_OUT = 2, 0.5
+
+local function Now()
+    return Turbine.Engine.GetGameTime()
+end
+
 local Frame = {}
 Frame.__index = Frame
 
@@ -83,6 +93,8 @@ function Widgets.Frame(name, title)
         Layout.NotifyMoved(self.name)
     end, name)
 
+    Callbacks.Add(w, "Update", function() self:UpdateFade() end, name)
+
     -- Start hidden explicitly; modules call SetShown(true) when they have data.
     self:UpdateVisibility()
     Layout.RegisterMovable(self)
@@ -128,17 +140,70 @@ function Frame:Resize(width, height)
     self.handleLabel:SetSize(width, height)
 end
 
--- Visible frame rectangle on screen (without the shadow).
+-- Visible frame rectangle on screen (without the shadow), including scale.
 function Frame:GetRect()
     local w = self.window
-    return w:GetLeft() + S, w:GetTop() + S, w:GetWidth() - 2 * S, w:GetHeight() - 2 * S
+    local k = self.scale or 1
+    return w:GetLeft() + S * k, w:GetTop() + S * k, (w:GetWidth() - 2 * S) * k, (w:GetHeight() - 2 * S) * k
+end
+
+-- Scale (Window:SetScale, from the global UI scaling update) and opacity
+-- (settings.opacity, times the idle fade).
+-- Scaling is anchored at the top-left so the saved position stays put.
+function Frame:ApplyLook(scale)
+    local w = self.window
+    self.scale = 1
+    if scale ~= nil and w.SetScale ~= nil then
+        Widgets.Try(w, "SetScalingOriginPoint", 0, 0)
+        w:SetScale(scale)
+        self.scale = scale
+    end
+    self:ApplyOpacity()
+end
+
+function Frame:ApplyOpacity()
+    local base = self.settings ~= nil and self.settings.opacity or 1
+    local factor = self.unlocked and 1 or (self.fadeFactor or 1)
+    Widgets.Try(self.window, "SetOpacity", base * factor)
+end
+
+-- idle: what the module says (out of combat, nothing to watch).
+function Frame:SetIdle(idle)
+    local s = self.settings
+    idle = idle and s ~= nil and s.fadeIdle == true
+    if idle == self.idle then return end
+    self.idle = idle
+    if idle then
+        self.fadeStart = Now() + FADE_HOLD
+        self:SetWantsUpdates(true, "fade")
+    else
+        self.fadeStart = nil
+        self.fadeFactor = 1
+        self:ApplyOpacity()
+        self:SetWantsUpdates(false, "fade")
+    end
+end
+
+function Frame:UpdateFade()
+    if self.fadeStart == nil then return end
+    local t = Now() - self.fadeStart
+    if t < 0 then return end
+    local target = self.settings ~= nil and self.settings.idleOpacity or 1
+    local f = math.min(t / FADE_OUT, 1)
+    self.fadeFactor = 1 - f * (1 - target)
+    self:ApplyOpacity()
+    if f >= 1 then
+        self.fadeStart = nil
+        self:SetWantsUpdates(false, "fade")
+    end
 end
 
 function Frame:StorePosition()
     local sw, sh = Layout.GetScreenSize()
     local w = self.window
-    self.settings.x = Layout.ToFraction(w:GetLeft(), w:GetWidth(), sw)
-    self.settings.y = Layout.ToFraction(w:GetTop(), w:GetHeight(), sh)
+    local k = self.scale or 1
+    self.settings.x = Layout.ToFraction(w:GetLeft(), w:GetWidth() * k, sw)
+    self.settings.y = Layout.ToFraction(w:GetTop(), w:GetHeight() * k, sh)
 end
 
 -- Places the window from settings: below the anchor frame if it exists and
@@ -150,18 +215,23 @@ function Frame:Reposition()
     local anchor = s.anchor and Layout.GetFrame(s.anchor) or nil
     if anchor ~= nil and anchor ~= self then
         local left, top, _, height = anchor:GetRect()
-        w:SetPosition(left - S, top + height + Theme.GRID - S)
+        local k = self.scale or 1
+        w:SetPosition(math.floor(left - S * k + 0.5), math.floor(top + height + Theme.GRID - S * k + 0.5))
         return
     end
+    -- Use the scaled size so a scaled-up frame still fits on screen.
+    local k = self.scale or 1
     local sw, sh = Layout.GetScreenSize()
-    w:SetPosition(Layout.ToPixels(s.x, w:GetWidth(), sw), Layout.ToPixels(s.y, w:GetHeight(), sh))
+    w:SetPosition(Layout.ToPixels(s.x, w:GetWidth() * k, sw), Layout.ToPixels(s.y, w:GetHeight() * k, sh))
 end
 
 -- Applies size and position from settings ({ x, y, width, height, anchor }).
 function Frame:ApplySettings(settings)
     self.settings = settings
+    if not settings.fadeIdle then self:SetIdle(false) end
     local sw, sh = Layout.GetScreenSize()
     self:Resize(math.min(settings.width, sw), math.min(settings.height, sh))
+    self:ApplyLook(settings.scale)
     self:Reposition()
     Layout.NotifyMoved(self.name)
 end
@@ -197,10 +267,15 @@ function Frame:SetUnlocked(unlocked)
     self.handle:SetVisible(unlocked)
     self.window:SetMouseVisible(unlocked)
     self:UpdateVisibility()
+    self:ApplyOpacity()
 end
 
-function Frame:SetWantsUpdates(on)
-    self.window:SetWantsUpdates(on)
+-- Several users (the module, the fade) can want per-frame updates; they
+-- stay on while any of them does. key defaults to "module".
+function Frame:SetWantsUpdates(on, key)
+    self.updateKeys = self.updateKeys or {}
+    self.updateKeys[key or "module"] = on and true or nil
+    self.window:SetWantsUpdates(next(self.updateKeys) ~= nil)
 end
 
 function Frame:Destroy()

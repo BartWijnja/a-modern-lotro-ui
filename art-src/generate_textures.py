@@ -23,7 +23,7 @@ OUT = os.path.join(ROOT, "Plugins", "BartWijnja", "AModernLotroUI", "Resources")
 SHADOW = 6           # px of soft shadow around frames (Theme.SHADOW)
 TRIM = 2             # px of gold trim (Theme.TRIM)
 LONG = 512           # length of edge/bar textures
-GLOSS_HEIGHTS = (10, 12, 16)  # inner heights of bars and pips that get gloss
+GLOSS_HEIGHTS = (10, 12, 14, 16, 20)  # inner heights of bars and pips that get gloss
 
 WHITE = (1.0, 1.0, 1.0)
 BLACK = (0.0, 0.0, 0.0)
@@ -247,10 +247,10 @@ def preview(t):
             fill = int((bw - 2) * frac)
             paint(canvas, fx + bx + 1, fy + by + 1, fill, bh - 2, color, t["gloss_%d" % (bh - 2)])
 
-    frame(30, 30, 240, 66, [(6, 26, 228, 18, (0.62, 0.09, 0.08, 1), 0.8),
-                            (6, 48, 228, 12, (0.16, 0.36, 0.76, 1), 0.55)])
-    pips = [(6 + i * 18, 6, 14, 14, (0.86, 0.42, 0.12, 1), 1.0 if i < 3 else 0.0) for i in range(5)]
-    frame(30, 104, 240, 26, pips)
+    frame(30, 30, 240, 76, [(6, 28, 228, 22, (0.62, 0.09, 0.08, 1), 0.8),
+                            (6, 54, 228, 16, (0.16, 0.36, 0.76, 1), 0.55)])
+    pips = [(6 + i * 20, 6, 16, 16, (0.86, 0.42, 0.12, 1), 1.0 if i < 3 else 0.0) for i in range(5)]
+    frame(30, 114, 240, 28, pips)
     write_png(canvas, os.path.join(ROOT, "art-src", "preview.png"))
 
 

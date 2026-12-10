@@ -33,19 +33,27 @@ Settings.defaults = {
         -- x/y are fractions of the free screen space (see Layout.ToFraction).
         PlayerFrame = {
             enabled = true,
-            x = 0.30, y = 0.72, width = 240, height = 66,
+            x = 0.30, y = 0.72, width = 240, height = 76,
+            scale = 1, opacity = 1,
+            fadeIdle = true, idleOpacity = 0.4, -- fade when out of combat at full morale/power
             textFormat = "values",  -- "values", "percent", "both" or "current"
             powerFormat = "values",
         },
         TargetFrame = {
             enabled = true,
-            x = 0.70, y = 0.72, width = 240, height = 66,
+            x = 0.70, y = 0.72, width = 240, height = 76,
+            scale = 1, opacity = 1,
             textFormat = "both",
             powerFormat = "percent",
+        },
+        Options = {
+            x = 0.5, y = 0.3, width = 560, height = 600,
         },
         ClassResources = {
             enabled = true,
             x = 0.30, y = 0.80, width = 240, height = 26,
+            scale = 1, opacity = 1,
+            fadeIdle = true, idleOpacity = 0.4,
             -- Attached below the player frame; dragging it detaches it.
             anchor = "PlayerFrame",
         },
@@ -221,6 +229,38 @@ function Settings.DeleteProfile(name)
     end
     Settings.store.profiles[name] = nil
     return true
+end
+
+-- Trims a proposed profile name; returns nil if it is empty or too long.
+function Settings.CleanName(name)
+    if type(name) ~= "string" then return nil end
+    name = name:match("^%s*(.-)%s*$")
+    if name == "" or #name > 40 then return nil end
+    return name
+end
+
+-- Creates a profile with default settings. Returns the name, or nil plus a
+-- reason ("invalid" or "exists").
+function Settings.CreateProfile(name)
+    name = Settings.CleanName(name)
+    if name == nil then return nil, "invalid" end
+    if Settings.store.profiles[name] ~= nil then return nil, "exists" end
+    Settings.store.profiles[name] = Settings.NewProfile()
+    return name
+end
+
+function Settings.RenameProfile(old, new)
+    new = Settings.CleanName(new)
+    local profiles = Settings.store.profiles
+    if new == nil then return nil, "invalid" end
+    if profiles[old] == nil then return nil, "missing" end
+    if profiles[new] ~= nil then return nil, "exists" end
+    profiles[new] = profiles[old]
+    profiles[old] = nil
+    if Settings.profileName == old then
+        Settings.profileName = new
+    end
+    return new
 end
 
 function Settings.ResetProfile(name)

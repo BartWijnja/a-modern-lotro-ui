@@ -10,7 +10,7 @@ import "Turbine.UI.Lotro"
 -- The plugin's single global namespace. Recreated on every load so a reload
 -- never sees stale state from a previous run.
 AModernLotroUI = {
-    VERSION = "0.1.0",
+    VERSION = "0.2.0",
     Modules = {},
 }
 
@@ -27,10 +27,16 @@ import "BartWijnja.AModernLotroUI.Core.Layout"
 import "BartWijnja.AModernLotroUI.Core.Settings"
 import "BartWijnja.AModernLotroUI.Core.Format"
 import "BartWijnja.AModernLotroUI.Core.Probe"
+import "BartWijnja.AModernLotroUI.Core.ModuleManager"
+import "BartWijnja.AModernLotroUI.Core.Options"
 import "BartWijnja.AModernLotroUI.Widgets.Base"
 import "BartWijnja.AModernLotroUI.Widgets.StatusBar"
 import "BartWijnja.AModernLotroUI.Widgets.Pips"
 import "BartWijnja.AModernLotroUI.Widgets.Frame"
+import "BartWijnja.AModernLotroUI.Widgets.Flash"
+import "BartWijnja.AModernLotroUI.Widgets.Dropdown"
+import "BartWijnja.AModernLotroUI.Widgets.OptionRows"
+import "BartWijnja.AModernLotroUI.Widgets.OptionRowsExtra"
 import "BartWijnja.AModernLotroUI.Modules.Debug.DebugWindow"
 import "BartWijnja.AModernLotroUI.Modules.UnitFrames.UnitFrame"
 import "BartWijnja.AModernLotroUI.Modules.UnitFrames.PlayerFrame"
@@ -39,13 +45,14 @@ import "BartWijnja.AModernLotroUI.Modules.ClassResources.ClassResources"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Stance"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Champion"
 import "BartWijnja.AModernLotroUI.Modules.ClassResources.Guardian"
+import "BartWijnja.AModernLotroUI.Modules.Options.OptionsWindow"
+import "BartWijnja.AModernLotroUI.Modules.Options.Schema"
+import "BartWijnja.AModernLotroUI.Modules.Options.ProfilesTab"
 import "BartWijnja.AModernLotroUI.Core.Commands"
 
 local A = AModernLotroUI
 local Log = A.Log
 
--- Modules that follow the Enable/Disable/ApplySettings/Destroy contract, in start order.
-local MODULE_ORDER = { "Debug", "PlayerFrame", "TargetFrame", "ClassResources" }
 
 local function GetPluginVersion()
     -- Prefer the descriptor's version so the two can't drift apart.
@@ -72,26 +79,9 @@ local function Startup()
     A.VERSION = GetPluginVersion()
     A.Locale.Detect()
 
-    local profile = A.Settings.Load(GetCharacterName())
-    A.Locale.ApplySetting(profile.general.language)
-    A.Theme.ApplyOverrides(profile.theme)
-    Log.SetVerbose(profile.general.verbose)
-
-    for _, name in ipairs(MODULE_ORDER) do
-        local module = A.Modules[name]
-        local settings = profile.modules[name]
-        if module ~= nil then
-            local ok, err = pcall(function()
-                module:ApplySettings(settings)
-                if settings == nil or settings.enabled ~= false then
-                    module:Enable()
-                end
-            end)
-            if not ok then
-                Log.Error(name, "failed to start: " .. tostring(err))
-            end
-        end
-    end
+    A.Settings.Load(GetCharacterName())
+    A.ModuleManager.ApplyGlobals()
+    A.ModuleManager.StartAll()
 
     A.Commands.Register()
     A.Print(A.L.Format("LoadedMessage", A.VERSION))
@@ -100,15 +90,10 @@ end
 
 local function Shutdown()
     -- Each step is isolated so one failure can't stop the rest of the teardown.
-    for i = #MODULE_ORDER, 1, -1 do
-        local module = A.Modules[MODULE_ORDER[i]]
-        if module ~= nil then
-            local ok, err = pcall(module.Destroy, module)
-            if not ok then
-                Log.Error(MODULE_ORDER[i], "destroy failed: " .. tostring(err))
-            end
-        end
+    if A.Modules.Options ~= nil then
+        pcall(A.Modules.Options.Destroy, A.Modules.Options)
     end
+    A.ModuleManager.StopAll()
     pcall(A.Commands.Unregister)
     pcall(A.Settings.Save)
     pcall(Log.SaveToFile) -- so errors from this session can still be read after unload

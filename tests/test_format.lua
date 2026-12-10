@@ -63,4 +63,15 @@ function tests.probe_lists_inherited_methods(T, A)
     T.eq(A.Probe.Values(obj), "GetFervor=4, GetStance=2")
 end
 
+function tests.decimal(T, A)
+    local D = A.Format.Decimal
+    T.eq(D(1.25, 2), "1.25")
+    T.eq(D(1.005, 1), "1.0")
+    T.eq(D(0.5, 0), "1")
+    T.eq(D(-2.5, 1), "-2.5")
+    T.eq(D(100, 0), "100")
+    A.Locale.current = "fr"
+    T.eq(D(1.25, 2), "1,25")
+end
+
 return tests

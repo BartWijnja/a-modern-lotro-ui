@@ -10,7 +10,7 @@ local Theme = {
     SHADOW = 6, -- soft shadow around frames (idem)
     TEXTURE_PATH = "BartWijnja/AModernLotroUI/Resources/",
     -- Inner heights for which a gloss_<h>.tga exists.
-    GLOSS_HEIGHTS = { [10] = true, [12] = true, [16] = true },
+    GLOSS_HEIGHTS = { [10] = true, [12] = true, [14] = true, [16] = true, [20] = true },
 
     defaults = {
         colors = {
@@ -32,6 +32,7 @@ local Theme = {
             fervour = { 0.86, 0.42, 0.12, 1 },          -- Champion
             guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry
             responseGlow = { 0.95, 0.80, 0.30, 0.35 },
+            fervourGlow = { 0.95, 0.55, 0.15, 0.35 },
             conGrey = { 0.60, 0.60, 0.60, 1 },
             conGreen = { 0.40, 0.80, 0.35, 1 },
             conBlue = { 0.45, 0.65, 1.00, 1 },
@@ -43,13 +44,15 @@ local Theme = {
         },
         -- Names of Turbine.UI.Lotro.Font members. Looked up defensively, so a
         -- font missing from the client falls back instead of erroring.
+        -- HUD text is 14 px or larger (readable at a glance); the critical
+        -- numbers (morale) are 16 px. Only the debug log uses 12 px.
         fonts = {
             title = "TrajanPro16",
-            name = "TrajanPro14",
+            name = "TrajanPro16",
             body = "Verdana14",
-            small = "Verdana12",
-            number = "Verdana14",
-            numberSmall = "Verdana12",
+            small = "Verdana14",
+            number = "Verdana16",
+            numberSmall = "Verdana14",
             mono = "Verdana12",
         },
     },

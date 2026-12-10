@@ -228,6 +228,11 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Do the approximate con-color thresholds in `Core/Format.lua` match the default target window?
   - Textures: does `Control:SetBackground(path)` show the generated `.tga` files, and does `SetBlendMode(Turbine.UI.BlendMode.Overlay)` alpha-blend them over the parent's colour? Are they right side up (written bottom-left origin)? Are backgrounds larger than the control clipped or stretched? (The textures are built to look right either way.)
   - Brawler and Mariner aren't in the reference's `Turbine.Gameplay.Class` list; what does `/amlu probe` report for them?
+- Phase 2 (check with `tests/manual/phase-2.md`). All of these are called defensively; the names come from the same third-party reference:
+  - Do `Turbine.UI.Lotro.CheckBox` (`SetChecked`/`IsChecked`/`CheckedChanged`), a horizontal `Lotro.ScrollBar` used as a slider (`ValueChanged`), `Turbine.UI.ListBox` + `SetVerticalScrollBar`, and `Lotro.TextBox` work as the options window uses them?
+  - Does our own dropdown (`Widgets/Dropdown.lua`) open below the button? `Control:PointToScreen` is unverified; when it's missing, the popup opens at the mouse instead. Does it close when you click elsewhere (`Window.Deactivated`)?
+  - Do `Window:SetScale` + `SetScalingOriginPoint(0, 0)` scale our frames from their top-left, and does `SetOpacity` fade them?
+  - Does `Turbine.UI.Lotro.Font.Arial14` exist (number font option)?
 - Which data is available for fellowship/raid members (morale, power, effects, range)?
 - Can a plugin detect whether a skill is currently usable or highlighted, beyond the Quickslot's own display?
 - Does `ItemControl` support right-click use and drag from a custom bag window?
@@ -256,4 +261,16 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Frames can attach below another frame (`settings.anchor = "PlayerFrame"`, default for ClassResources) with a 4 px gap; dragging an attached frame detaches it (`anchor = false`, not nil, so defaults don't refill it); `/amlu reset` re-attaches.
 - 2026-12-10 — Champion confirmed in-game (class 172, low level): ChampionAttributes has exactly `GetFervor`, `GetStance`, `FervorChanged`, `StanceChanged` (plus `Constructor`, `IsA`). The fervour pips fill and drain live. `GetStance()` is 0 without a stance. The author has no high-level characters yet, so stance names and Guardian block/parry responses stay open until one is available.
 - 2026-12-10 — Visual direction confirmed after seeing the textured frames in-game: keep the gold/brown Tolkien look (the author sees it as "ElvUI-like, but gold and brown"). No flat/ElvUI theme variant.
+- 2026-12-10 — Phase 2: options are declarative. `Core/Options.lua` holds tabs of rows, each with a scope, module, key and an `apply` mode. `Modules/Options/Schema.lua` and `ProfilesTab.lua` describe the tabs, and `Widgets/OptionRows*.lua` draw them. `Core/ModuleManager.lua` starts, stops, applies and rebuilds modules for both Main and the options window. Colour, font and language changes recreate all frames, because controls take their colours when they are created; while a slider is dragged this is batched to at most 4 rebuilds a second. Destructive buttons confirm with a second click within 5 s, inside the window.
+- 2026-12-10 — Phase 2 confirmed in-game by the author: sliders, checkboxes, colours, profiles, the dropdown, the idle fade and the combat marker all work. The author then decided to build phases 3–8 back to back and test everything at the end. This overrides "don't start the next phase until the current one is confirmed" in §4 for this run. Each phase still gets its own branch, stacked on the previous one, with a PR.
+- 2026-12-10 — In-game, `Turbine.UI.ContextMenu` opened, but clicking a `MenuItem` didn't select anything (the handler was assigned with `item.Click = fn`). Choice rows now use our own dropdown, `Widgets/Dropdown.lua`: a top-level Window with Label rows, MouseClick and hover. It closes on a pick, on Escape, or on `Deactivated` (ignored in the first 0.3 s after opening). Don't use ContextMenu.
+- 2026-12-10 — Look-and-feel pass, at the author's request, using the "game-ui-design" skill's reference files as guidance (github.com/omer-metin/skills-for-antigravity, `skills/game-ui-design/references/*.md`, read only, not installed). Applied the parts that fit a PC MMO HUD:
+  - HUD text ≥ 14 px, with morale numbers at 16 px (bars now 22/16 px).
+  - A 1 px drop-shadow copy under bar text, as well as the outline style.
+  - A combat marker shape next to the level, so combat isn't shown by colour alone.
+  - Idle fade (contextual visibility): instant return, then a 2 s hold and a 0.5 s fade to `idleOpacity` (0.4). Default on for the player frame and class resources; the player can switch it off per frame.
+  - A ≤ 0.25 s "ready" flash when a block/parry response lights or fervour reaches 5, plus a glow behind full fervour.
+  - Hover states on option tabs.
+
+  Skipped as not applicable: controller/console navigation, TV safe zones, touch targets and diegetic UI.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.
