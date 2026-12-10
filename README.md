@@ -38,11 +38,11 @@ plus a matching skin. Classic Tolkien look, modern usability.
 
    ```
    /plugins refresh
-   /plugins load A Modern LOTRO UI
+   /plugins load AModernLotroUI
    ```
 
    After changing files, run the deploy script again, then
-   `/plugins unload A Modern LOTRO UI` and load it again. `/plugins manager` works too.
+   `/plugins unload AModernLotroUI` and load it again. `/plugins manager` works too.
 
 3. You should see `[AMLU] A Modern LOTRO UI 0.0.1 loaded.` in chat. `/amlu debug` opens
    the debug log window.

@@ -58,6 +58,6 @@ if (Sync-Folder $skinSrc (Join-Path $LotroPath 'ui\skins\AModernLotroUI')) {
 
 Write-Host ""
 Write-Host "In game:"
-Write-Host "  /plugins unload A Modern LOTRO UI   (only if it was already loaded)"
+Write-Host "  /plugins unload AModernLotroUI   (only if it was already loaded)"
 Write-Host "  /plugins refresh"
-Write-Host "  /plugins load A Modern LOTRO UI"
+Write-Host "  /plugins load AModernLotroUI"

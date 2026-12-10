@@ -100,7 +100,7 @@ The `.plugin` descriptor (verify the element names against the docs):
 <?xml version="1.0"?>
 <Plugin>
   <Information>
-    <Name>A Modern LOTRO UI</Name>
+    <Name>AModernLotroUI</Name>
     <Author>BartWijnja</Author>
     <Version>0.1.0</Version>
     <Description>A refined, modern replacement UI.</Description>
@@ -190,7 +190,7 @@ The author tests **in-game on Windows** and reports back. Claude Code can't run 
 
 1. After each meaningful change, tell the author exactly what to do, briefly:
    - Run `tools\deploy.ps1` (or copy the folders by hand) into `%USERPROFILE%\Documents\The Lord of the Rings Online\`. Note: if Documents is redirected to OneDrive, the path is under OneDrive. `deploy.ps1` should detect this using the real Documents folder (`[Environment]::GetFolderPath('MyDocuments')`).
-   - In game: `/plugins unload A Modern LOTRO UI` (if it was loaded), then `/plugins refresh` and `/plugins load A Modern LOTRO UI`, or use `/plugins manager`. (Verify the exact load name: it's the `<Name>` from the `.plugin` file.)
+   - In game: `/plugins unload AModernLotroUI` (if it was loaded), then `/plugins refresh` and `/plugins load AModernLotroUI`, or use `/plugins manager`. (`load` takes the `<Name>` from the `.plugin` file, which must not contain spaces; `unload` takes the apartment name. Both are `AModernLotroUI`.)
    - What to look at, and what "working" looks like.
 2. Ask for: errors from the chat window or the debug window (paste as text), a screenshot when something looks wrong, and the class and level of the character tested.
 3. Keep a short **Test checklist** per phase in `tests/manual/phase-N.md` (load, unload, relog, zone, die, change target, join and leave a fellowship, swap stance, change UI scale, German/French client if available).
@@ -243,4 +243,5 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Save format: numbers (values and keys) are stored as tagged strings `"#n:<number>"` and formatted/parsed by our own code (never `tostring`/`tonumber` on decimals, which are locale-dependent); strings starting with `#` are escaped as `"#s:..."`. Decode also accepts a decimal comma.
 - 2026-12-10 — Profiles: account-scope key `AModernLotroUI_Profiles` holds `{ version, profiles }`; character-scope key `AModernLotroUI_Character` holds `{ profile = name }`. A new character gets a profile named after it, or `Name (2)` if that name is taken (e.g. same name on another server).
 - 2026-12-10 — Layout: positions are fractions of the *free* screen space (screen size minus frame size), so 0 and 1 are always the edges and frames can't end up off-screen.
+- 2026-12-10 — `<Name>` in the `.plugin` file is `AModernLotroUI` (no spaces): in-game, `/plugins load A Modern LOTRO UI` only printed the usage text. The friendly name "A Modern LOTRO UI" is still used in chat messages and window titles.
 - 2026-12-10 — Modules register themselves in `AModernLotroUI.Modules[name]`; `Main.lua` starts them in `MODULE_ORDER` and destroys them in reverse on unload.

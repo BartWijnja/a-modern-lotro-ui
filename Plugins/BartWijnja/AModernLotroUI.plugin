@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Plugin>
   <Information>
-    <Name>A Modern LOTRO UI</Name>
+    <Name>AModernLotroUI</Name>
     <Author>BartWijnja</Author>
     <Version>0.0.1</Version>
     <Description>A refined, modern replacement UI.</Description>
