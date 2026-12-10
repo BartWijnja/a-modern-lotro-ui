@@ -11,6 +11,7 @@ local COMMAND_NAMES = "amlu;modernui"
 local function PrintHelp()
     A.Print(L.Format("HelpHeader", A.VERSION))
     A.Print(L["HelpOptions"])
+    A.Print(L["HelpBags"])
     A.Print(L["HelpUnlock"])
     A.Print(L["HelpLock"])
     A.Print(L["HelpReset"])
@@ -52,6 +53,9 @@ local handlers = {
     help = PrintHelp,
     options = function()
         A.Modules.Options:Toggle()
+    end,
+    bags = function()
+        A.Modules.Bags:Toggle()
     end,
     unlock = function()
         A.Layout.SetUnlocked(true)

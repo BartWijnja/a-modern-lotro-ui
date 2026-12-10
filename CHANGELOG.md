@@ -4,6 +4,11 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added (0.6.0, in testing)
+- Bag window (`/amlu bags`): all backpack slots with real items (tooltips, use, drag), quality-coloured rims, search, a sorted view (game order, quality or name) and a free-slot counter.
+- Wallet section with the currencies you pick.
+- An option to replace the game's bags: hides them, and your bag key opens this window.
+
 ### Added (0.5.0, in testing)
 - Action bars: up to six movable bars of native quickslots (two shown by default). Drag skills and items onto them; they're saved per profile.
 - Per bar: slots, columns, slot size, spacing, scale, opacity, and visibility (always, only in combat, only on mouse-over). Each bar can be cleared.

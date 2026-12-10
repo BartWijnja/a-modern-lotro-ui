@@ -117,3 +117,16 @@ AModernLotroUI.Locale.Register("en", {
     VisAlways = "Always", VisCombat = "Only in combat", VisHover = "Only on mouse-over",
     OptClearBar = "Clear all slots of this bar",
 })
+
+-- Bags and wallet (Phase 6)
+AModernLotroUI.Locale.Register("en", {
+    BagsName = "Bags", TabBags = "Bags", HelpBags = "/amlu bags: open or close the bag window",
+    BagSearch = "Search...", BagFree = "%d / %d free",
+    Sort_none = "Game order", Sort_quality = "By quality", Sort_name = "By name",
+    WalletTitle = "Wallet", WalletHint = "Pick currencies in Options > Bags.",
+    OptBags = "Bag window", OptOpenBags = "Open the bag window", OptReplaceBags = "Replace the game's bags",
+    OptReplaceBagsHelp = "Hides the game's bag windows; your bag key then opens this window. "
+        .. "Switch off to get the game's bags back.",
+    OptSort = "Sort (view only)", OptWalletHelp = "Tick the currencies to show under your bags.",
+    OptNoWallet = "Your wallet is empty.",
+})

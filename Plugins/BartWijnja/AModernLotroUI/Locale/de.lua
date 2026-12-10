@@ -122,3 +122,16 @@ AModernLotroUI.Locale.Register("de", {
     VisAlways = "Immer", VisCombat = "Nur im Kampf", VisHover = "Nur bei Mauszeiger darüber",
     OptClearBar = "Alle Plätze dieser Leiste leeren",
 })
+
+-- Taschen und Geldbörse (Phase 6)
+AModernLotroUI.Locale.Register("de", {
+    BagsName = "Taschen", TabBags = "Taschen", HelpBags = "/amlu bags: Taschenfenster öffnen oder schließen",
+    BagSearch = "Suchen...", BagFree = "%d / %d frei",
+    Sort_none = "Spielreihenfolge", Sort_quality = "Nach Qualität", Sort_name = "Nach Name",
+    WalletTitle = "Geldbörse", WalletHint = "Währungen unter Optionen > Taschen auswählen.",
+    OptBags = "Taschenfenster", OptOpenBags = "Taschenfenster öffnen", OptReplaceBags = "Taschen des Spiels ersetzen",
+    OptReplaceBagsHelp = "Blendet die Taschenfenster des Spiels aus; deine Taschen-Taste öffnet dann dieses Fenster. "
+        .. "Ausschalten bringt die Taschen des Spiels zurück.",
+    OptSort = "Sortierung (nur Ansicht)", OptWalletHelp = "Hake die Währungen an, die unter den Taschen stehen sollen.",
+    OptNoWallet = "Deine Geldbörse ist leer.",
+})

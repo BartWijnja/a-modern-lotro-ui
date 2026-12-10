@@ -33,6 +33,12 @@ local Theme = {
             guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry
             responseGlow = { 0.95, 0.80, 0.30, 0.35 },
             fervourGlow = { 0.95, 0.55, 0.15, 0.35 },
+            -- Item quality rims, close to the game's own quality colours.
+            qualityCommon = { 0.70, 0.70, 0.70, 1 },
+            qualityUncommon = { 0.95, 0.85, 0.30, 1 },
+            qualityRare = { 0.75, 0.40, 0.95, 1 },
+            qualityIncomparable = { 0.30, 0.85, 0.85, 1 },
+            qualityLegendary = { 1.00, 0.55, 0.15, 1 },
             conGrey = { 0.60, 0.60, 0.60, 1 },
             conGreen = { 0.40, 0.80, 0.35, 1 },
             conBlue = { 0.45, 0.65, 1.00, 1 },

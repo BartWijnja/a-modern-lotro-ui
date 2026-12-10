@@ -15,6 +15,7 @@ local TEST_FILES = {
     "tests/test_group.lua",
     "tests/test_auras.lua",
     "tests/test_actionbars.lua",
+    "tests/test_bags.lua",
 }
 
 local CORE = {

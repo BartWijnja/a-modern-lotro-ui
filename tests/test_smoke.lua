@@ -24,7 +24,7 @@ function tests.loads_and_shows_player_frame(T)
     local state = Fake.Install({ attrs = ChampionAttrs() })
     local A = Fake.LoadPlugin()
     NoErrors(T, A)
-    T.ok(state.chat[1]:find("0.5.0 loaded", 1, true) ~= nil, state.chat[1])
+    T.ok(state.chat[1]:find("0.6.0 loaded", 1, true) ~= nil, state.chat[1])
     local view = A.Modules.PlayerFrame.view
     T.eq(view.nameLabel:GetText(), "Skjalmundrir")
     T.eq(view.levelLabel:GetText(), "150")
