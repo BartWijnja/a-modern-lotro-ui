@@ -121,3 +121,17 @@ AModernLotroUI.Locale.Register("fr", {
     VisAlways = "Toujours", VisCombat = "En combat seulement", VisHover = "Au survol seulement",
     OptClearBar = "Vider tous les emplacements de cette barre",
 })
+
+-- Sacs et portefeuille (Phase 6)
+AModernLotroUI.Locale.Register("fr", {
+    BagsName = "Sacs", TabBags = "Sacs", HelpBags = "/amlu bags : ouvrir ou fermer la fenêtre des sacs",
+    BagSearch = "Rechercher...", BagFree = "%d / %d libres",
+    Sort_none = "Ordre du jeu", Sort_quality = "Par qualité", Sort_name = "Par nom",
+    WalletTitle = "Portefeuille", WalletHint = "Choisissez les monnaies dans Options > Sacs.",
+    OptBags = "Fenêtre des sacs", OptOpenBags = "Ouvrir la fenêtre des sacs",
+    OptReplaceBags = "Remplacer les sacs du jeu",
+    OptReplaceBagsHelp = "Masque les sacs du jeu ; votre touche des sacs ouvre alors cette fenêtre. "
+        .. "Décochez pour retrouver les sacs du jeu.",
+    OptSort = "Tri (affichage seulement)", OptWalletHelp = "Cochez les monnaies à afficher sous vos sacs.",
+    OptNoWallet = "Votre portefeuille est vide.",
+})

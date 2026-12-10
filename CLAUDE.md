@@ -238,6 +238,13 @@ Add to this list as you go; remove items once confirmed and move the answer into
   - Do party members fire `MoraleChanged`/`PowerChanged` like the target does, and is `IsLinkDead()` available on them? (Offline is re-checked every 2 s.)
   - Does `Turbine.UI.Lotro.EntityControl():SetEntity(member)` make a click target that member? (Without it the cells are display-only.)
   - Range and effects for other members are not used (the reference lists no API for them).
+- Phase 6 (bags/wallet, `tests/manual/phase-6.md`):
+  - Does `Lotro.ItemControl:SetItem(backpack:GetItem(i))` give the icon, tooltip, right-click use and dragging? Does `Backpack:PerformShortcutDrop(index, shortcut)` move an item dropped on an empty slot?
+  - Do `Backpack.ItemAdded`/`ItemRemoved`/`ItemMoved`/`SizeChanged` fire?
+  - Does `LotroUI.SetEnabled(LotroUIElement.BackpackN, false)` hide the game's bags, and does a window with `SetWantsKeyEvents(true)` receive `Action.ToggleBags` (268435604) while those are hidden?
+  - Do `WalletItem:GetSmallImage()` icons work with `SetBackground`? There are no wallet change events, so the section refreshes every 2 s while the window is open. Money (gold/silver/copper) isn't in the reference, so it isn't shown.
+  - Sorting is a *view* only. `Backpack:PerformItemDrop` could sort for real, but moving many items from a plugin is risky; decide later.
+  - Item categories: `ItemInfo:GetCategory()` exists, but the `ItemCategory` enum isn't listed, so there's no category filter yet.
 - Phase 5 (action bars, `tests/manual/phase-5.md`):
   - Does `Lotro.Quickslot` accept drops with `SetAllowDrop(true)`, and does `DragDrop` carry `args.DragDropInfo:GetShortcut()`? Does `ShortcutChanged` fire when the game changes the slot (e.g. a skill dragged off)?
   - Does `Lotro.Shortcut(type, data)` restore a saved skill/item shortcut, and does an empty `Lotro.Shortcut()` clear a slot?

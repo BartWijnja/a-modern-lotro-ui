@@ -35,6 +35,8 @@ local STATEFUL = {
     GetBackColor = function(self) return self._back end,
     SetForeColor = function(self, c) self._fore = c end,
     SetWantsUpdates = function(self, on) self._updates = on end,
+    SetOpacity = function(self, v) self._opacity = v end,
+    GetOpacity = function(self) return self._opacity or 1 end,
 }
 
 local controlMeta = {
@@ -136,7 +138,7 @@ function Fake.Install(opts)
             },
         },
     }
-    plugin = { GetVersion = function() return "0.5.0" end }
+    plugin = { GetVersion = function() return "0.6.0" end }
     import = function(path)
         if path:match("^Turbine") then return end
         assert(loadfile("Plugins/" .. path:gsub("%.", "/") .. ".lua"))()

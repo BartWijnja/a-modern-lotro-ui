@@ -82,6 +82,14 @@ Settings.defaults = {
             scale = 1, opacity = 1, iconSize = 40, columns = 8,
             onlyCooling = true, skills = {},
         },
+        Bags = {
+            enabled = true, x = 0.75, y = 0.45, width = 400, height = 300,
+            scale = 1, opacity = 1,
+            columns = 10, slotSize = 36,
+            sort = "none",          -- view only: "none", "quality" or "name"
+            replaceDefault = false, -- hide the game's bags; the bag key opens this window
+            wallet = {},            -- currency name -> true
+        },
         Options = {
             x = 0.5, y = 0.3, width = 560, height = 600,
         },
