@@ -25,6 +25,11 @@
   <Mapping ArtAssetID="Box_Wallet_TopMenu_Middle" FileName="Box_Wallet_TopMenu_Middle.tga"></Mapping>
   <Mapping ArtAssetID="Box_Wallet_TopMenu_Top" FileName="Box_Wallet_TopMenu_Top.tga"></Mapping>
   <Mapping ArtAssetID="ButtonBar" FileName="ButtonBar.tga"></Mapping>
+  <Mapping ArtAssetID="Button_rename" FileName="Button_rename.tga"></Mapping>
+  <Mapping ArtAssetID="Button_rename_ghost" FileName="Button_rename_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="Button_rename_ghostHighlight" FileName="Button_rename_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="Button_rename_press" FileName="Button_rename_press.tga"></Mapping>
+  <Mapping ArtAssetID="Button_rename_roll" FileName="Button_rename_roll.tga"></Mapping>
   <Mapping ArtAssetID="ColorSwatch_Base_BG_2" FileName="ColorSwatch_Base_BG_2.tga"></Mapping>
   <Mapping ArtAssetID="ColorSwatch_Base_BG_GOLD" FileName="ColorSwatch_Base_BG_GOLD.tga"></Mapping>
   <Mapping ArtAssetID="ConfigBoxBG" FileName="ConfigBoxBG.tga"></Mapping>
@@ -60,6 +65,7 @@
   <Mapping ArtAssetID="LI_Imbue_Background" FileName="LI_Imbue_Background.tga"></Mapping>
   <Mapping ArtAssetID="MountHUD_BaseBarMeter" FileName="MountHUD_BaseBarMeter.tga"></Mapping>
   <Mapping ArtAssetID="Mount_Appear_Background" FileName="Mount_Appear_Background.tga"></Mapping>
+  <Mapping ArtAssetID="Mount_BarCatagory" FileName="Mount_BarCatagory.tga"></Mapping>
   <Mapping ArtAssetID="MountedCombatStats_Background" FileName="MountedCombatStats_Background.tga"></Mapping>
   <Mapping ArtAssetID="MountedCombatStats_TitleBase_Heavy" FileName="MountedCombatStats_TitleBase_Heavy.tga"></Mapping>
   <Mapping ArtAssetID="MountedCombatStats_TitleBase_Light" FileName="MountedCombatStats_TitleBase_Light.tga"></Mapping>
@@ -251,10 +257,18 @@
   <Mapping ArtAssetID="base_box_titlebar_right_gold" FileName="base_box_titlebar_right_gold.tga"></Mapping>
   <Mapping ArtAssetID="base_box_titlebar_top" FileName="base_box_titlebar_top.tga"></Mapping>
   <Mapping ArtAssetID="base_box_titlebar_top_gold" FileName="base_box_titlebar_top_gold.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomleft" FileName="basepanel_bottomleft.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomleft_blue" FileName="basepanel_bottomleft_blue.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomleft_brown" FileName="basepanel_bottomleft_brown.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomleft_new" FileName="basepanel_bottomleft_new.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_bottommid" FileName="basepanel_bottommid.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_bottommid_blue" FileName="basepanel_bottommid_blue.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_bottommid_brown" FileName="basepanel_bottommid_brown.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_bottommid_new" FileName="basepanel_bottommid_new.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomright" FileName="basepanel_bottomright.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomright_blue" FileName="basepanel_bottomright_blue.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomright_brown" FileName="basepanel_bottomright_brown.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_bottomright_new" FileName="basepanel_bottomright_new.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_midleft" FileName="basepanel_midleft.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_midleft_blue" FileName="basepanel_midleft_blue.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_midleft_brown" FileName="basepanel_midleft_brown.tga"></Mapping>
@@ -264,12 +278,24 @@
   <Mapping ArtAssetID="basepanel_midright_brown" FileName="basepanel_midright_brown.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_midright_new" FileName="basepanel_midright_new.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_silver_background" FileName="basepanel_silver_background.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_silver_bottomleft" FileName="basepanel_silver_bottomleft.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_silver_bottommid" FileName="basepanel_silver_bottommid.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_silver_bottomright" FileName="basepanel_silver_bottomright.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_silver_topleft" FileName="basepanel_silver_topleft.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_silver_topmid" FileName="basepanel_silver_topmid.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_silver_topright" FileName="basepanel_silver_topright.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topleft" FileName="basepanel_topleft.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topleft_blue" FileName="basepanel_topleft_blue.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topleft_brown" FileName="basepanel_topleft_brown.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topleft_new" FileName="basepanel_topleft_new.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_topmid" FileName="basepanel_topmid.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_topmid_blue" FileName="basepanel_topmid_blue.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_topmid_brown" FileName="basepanel_topmid_brown.tga"></Mapping>
   <Mapping ArtAssetID="basepanel_topmid_new" FileName="basepanel_topmid_new.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topright" FileName="basepanel_topright.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topright_blue" FileName="basepanel_topright_blue.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topright_brown" FileName="basepanel_topright_brown.tga"></Mapping>
+  <Mapping ArtAssetID="basepanel_topright_new" FileName="basepanel_topright_new.tga"></Mapping>
   <Mapping ArtAssetID="battle_entry_closed" FileName="battle_entry_closed.tga"></Mapping>
   <Mapping ArtAssetID="battle_entry_closed_rollover" FileName="battle_entry_closed_rollover.tga"></Mapping>
   <Mapping ArtAssetID="battle_entry_open" FileName="battle_entry_open.tga"></Mapping>
@@ -278,6 +304,7 @@
   <Mapping ArtAssetID="battle_results_objective_bg" FileName="battle_results_objective_bg.tga"></Mapping>
   <Mapping ArtAssetID="black_bg" FileName="black_bg.tga"></Mapping>
   <Mapping ArtAssetID="black_bg_50" FileName="black_bg_50.tga"></Mapping>
+  <Mapping ArtAssetID="black_translucent" FileName="black_translucent.tga"></Mapping>
   <Mapping ArtAssetID="blue_50" FileName="blue_50.tga"></Mapping>
   <Mapping ArtAssetID="blue_box_bg_gradient_01_ghosted" FileName="blue_box_bg_gradient_01_ghosted.tga"></Mapping>
   <Mapping ArtAssetID="blue_horizontal_bar" FileName="blue_horizontal_bar.tga"></Mapping>
@@ -506,6 +533,49 @@
   <Mapping ArtAssetID="breeland_tab_pressed" FileName="breeland_tab_pressed.tga"></Mapping>
   <Mapping ArtAssetID="breeland_tab_rollover" FileName="breeland_tab_rollover.tga"></Mapping>
   <Mapping ArtAssetID="breeland_tab_rollover_highlight" FileName="breeland_tab_rollover_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsMTX" FileName="buttonMount_PointsMTX.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsMTX_Ghost" FileName="buttonMount_PointsMTX_Ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsMTX_Press" FileName="buttonMount_PointsMTX_Press.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsMTX_Roll" FileName="buttonMount_PointsMTX_Roll.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsRefund" FileName="buttonMount_PointsRefund.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsRefund_Ghost" FileName="buttonMount_PointsRefund_Ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsRefund_Press" FileName="buttonMount_PointsRefund_Press.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_PointsRefund_Roll" FileName="buttonMount_PointsRefund_Roll.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot1" FileName="buttonMount_slot1.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot1_ghost" FileName="buttonMount_slot1_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot1_highlight" FileName="buttonMount_slot1_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot1_highlight_ghostHighlight" FileName="buttonMount_slot1_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot1_pressed" FileName="buttonMount_slot1_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot2" FileName="buttonMount_slot2.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot2_ghost" FileName="buttonMount_slot2_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot2_highlight" FileName="buttonMount_slot2_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot2_highlight_ghostHighlight" FileName="buttonMount_slot2_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot2_pressed" FileName="buttonMount_slot2_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot3" FileName="buttonMount_slot3.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot3_ghost" FileName="buttonMount_slot3_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot3_highlight" FileName="buttonMount_slot3_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot3_highlight_ghostHighlight" FileName="buttonMount_slot3_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot3_pressed" FileName="buttonMount_slot3_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot4" FileName="buttonMount_slot4.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot4_ghost" FileName="buttonMount_slot4_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot4_highlight" FileName="buttonMount_slot4_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot4_highlight_ghostHighlight" FileName="buttonMount_slot4_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot4_pressed" FileName="buttonMount_slot4_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot5" FileName="buttonMount_slot5.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot5_ghost" FileName="buttonMount_slot5_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot5_highlight" FileName="buttonMount_slot5_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot5_highlight_ghostHighlight" FileName="buttonMount_slot5_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot5_pressed" FileName="buttonMount_slot5_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot6" FileName="buttonMount_slot6.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot6_ghost" FileName="buttonMount_slot6_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot6_highlight" FileName="buttonMount_slot6_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot6_highlight_ghostHighlight" FileName="buttonMount_slot6_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot6_pressed" FileName="buttonMount_slot6_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot7" FileName="buttonMount_slot7.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot7_ghost" FileName="buttonMount_slot7_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot7_highlight" FileName="buttonMount_slot7_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot7_highlight_ghostHighlight" FileName="buttonMount_slot7_highlight_ghostHighlight.tga"></Mapping>
+  <Mapping ArtAssetID="buttonMount_slot7_pressed" FileName="buttonMount_slot7_pressed.tga"></Mapping>
   <Mapping ArtAssetID="button_bottom_left_ghosted" FileName="button_bottom_left_ghosted.tga"></Mapping>
   <Mapping ArtAssetID="button_bottom_left_highlighted_mouseover" FileName="button_bottom_left_highlighted_mouseover.tga"></Mapping>
   <Mapping ArtAssetID="button_bottom_left_highlighted_normal" FileName="button_bottom_left_highlighted_normal.tga"></Mapping>
@@ -612,6 +682,22 @@
   <Mapping ArtAssetID="button_mid_mouseover" FileName="button_mid_mouseover.tga"></Mapping>
   <Mapping ArtAssetID="button_mid_normal" FileName="button_mid_normal.tga"></Mapping>
   <Mapping ArtAssetID="button_mid_pressed" FileName="button_mid_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_left_ghosted" FileName="button_mount_dismount_left_ghosted.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_left_highlight" FileName="button_mount_dismount_left_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_left_normal" FileName="button_mount_dismount_left_normal.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_left_pressed" FileName="button_mount_dismount_left_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_middle_ghosted" FileName="button_mount_dismount_middle_ghosted.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_middle_highlight" FileName="button_mount_dismount_middle_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_middle_normal" FileName="button_mount_dismount_middle_normal.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_middle_press" FileName="button_mount_dismount_middle_press.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_right_ghosted" FileName="button_mount_dismount_right_ghosted.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_right_highlight" FileName="button_mount_dismount_right_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_right_normal" FileName="button_mount_dismount_right_normal.tga"></Mapping>
+  <Mapping ArtAssetID="button_mount_dismount_right_press" FileName="button_mount_dismount_right_press.tga"></Mapping>
+  <Mapping ArtAssetID="button_rename_ghosted" FileName="button_rename_ghosted.tga"></Mapping>
+  <Mapping ArtAssetID="button_rename_highlight" FileName="button_rename_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="button_rename_normal" FileName="button_rename_normal.tga"></Mapping>
+  <Mapping ArtAssetID="button_rename_pressed" FileName="button_rename_pressed.tga"></Mapping>
   <Mapping ArtAssetID="button_right_ghosted" FileName="button_right_ghosted.tga"></Mapping>
   <Mapping ArtAssetID="button_right_highlighted_mouseover" FileName="button_right_highlighted_mouseover.tga"></Mapping>
   <Mapping ArtAssetID="button_right_highlighted_normal" FileName="button_right_highlighted_normal.tga"></Mapping>
@@ -655,9 +741,25 @@
   <Mapping ArtAssetID="button_vert_tab_equipped_rollOver" FileName="button_vert_tab_equipped_rollOver.tga"></Mapping>
   <Mapping ArtAssetID="button_vert_tab_inactive" FileName="button_vert_tab_inactive.tga"></Mapping>
   <Mapping ArtAssetID="buttonmount_base_large" FileName="buttonmount_base_large.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight" FileName="buynow_button_highight.tga"></Mapping>
   <Mapping ArtAssetID="buynow_button_highight_ghost" FileName="buynow_button_highight_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight_l" FileName="buynow_button_highight_l.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight_l_medium" FileName="buynow_button_highight_l_medium.tga"></Mapping>
   <Mapping ArtAssetID="buynow_button_highight_l_small" FileName="buynow_button_highight_l_small.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight_medium" FileName="buynow_button_highight_medium.tga"></Mapping>
   <Mapping ArtAssetID="buynow_button_highight_small" FileName="buynow_button_highight_small.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_left" FileName="buynow_button_skinny_left.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_left_highlight" FileName="buynow_button_skinny_left_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_left_press" FileName="buynow_button_skinny_left_press.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_mid" FileName="buynow_button_skinny_mid.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_mid_highlight" FileName="buynow_button_skinny_mid_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_nocoin_left" FileName="buynow_button_skinny_nocoin_left.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_nocoin_left_highlight" FileName="buynow_button_skinny_nocoin_left_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_nocoin_left_press" FileName="buynow_button_skinny_nocoin_left_press.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_press" FileName="buynow_button_skinny_press.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_right" FileName="buynow_button_skinny_right.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_right_highlight" FileName="buynow_button_skinny_right_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_skinny_right_press" FileName="buynow_button_skinny_right_press.tga"></Mapping>
   <Mapping ArtAssetID="cardoswan_adorn" FileName="cardoswan_adorn.tga"></Mapping>
   <Mapping ArtAssetID="cardoswan_tab_highlight" FileName="cardoswan_tab_highlight.tga"></Mapping>
   <Mapping ArtAssetID="cardoswan_tab_highlight_pressed" FileName="cardoswan_tab_highlight_pressed.tga"></Mapping>
@@ -686,6 +788,18 @@
   <Mapping ArtAssetID="character_panel_equipment_border" FileName="character_panel_equipment_border.tga"></Mapping>
   <Mapping ArtAssetID="character_panel_equipment_border_MP" FileName="character_panel_equipment_border_MP.tga"></Mapping>
   <Mapping ArtAssetID="character_panel_level_shield" FileName="character_panel_level_shield.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_button_highlight" FileName="character_panel_mtx_menu_button_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_button_highlight_mp" FileName="character_panel_mtx_menu_button_highlight_mp.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_button_normal" FileName="character_panel_mtx_menu_button_normal.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_button_normal_mp" FileName="character_panel_mtx_menu_button_normal_mp.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_button_pressed" FileName="character_panel_mtx_menu_button_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_button_pressed_mp" FileName="character_panel_mtx_menu_button_pressed_mp.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_flyout_button_base_normal" FileName="character_panel_mtx_menu_flyout_button_base_normal.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_flyout_button_base_normal_mp" FileName="character_panel_mtx_menu_flyout_button_base_normal_mp.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_flyout_button_base_pressed" FileName="character_panel_mtx_menu_flyout_button_base_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_flyout_button_base_pressed_mp" FileName="character_panel_mtx_menu_flyout_button_base_pressed_mp.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_flyout_button_base_rollover" FileName="character_panel_mtx_menu_flyout_button_base_rollover.tga"></Mapping>
+  <Mapping ArtAssetID="character_panel_mtx_menu_flyout_button_base_rollover_mp" FileName="character_panel_mtx_menu_flyout_button_base_rollover_mp.tga"></Mapping>
   <Mapping ArtAssetID="character_panel_sessionplayer_equipment_border" FileName="character_panel_sessionplayer_equipment_border.tga"></Mapping>
   <Mapping ArtAssetID="character_panel_tab_border_active" FileName="character_panel_tab_border_active.tga"></Mapping>
   <Mapping ArtAssetID="character_panel_tab_border_inactive" FileName="character_panel_tab_border_inactive.tga"></Mapping>
@@ -731,6 +845,9 @@
   <Mapping ArtAssetID="confirmbar_unconfirmed" FileName="confirmbar_unconfirmed.tga"></Mapping>
   <Mapping ArtAssetID="conjuction_background_single" FileName="conjuction_background_single.tga"></Mapping>
   <Mapping ArtAssetID="conjuction_background_single_contribute" FileName="conjuction_background_single_contribute.tga"></Mapping>
+  <Mapping ArtAssetID="contextualquickslot_left" FileName="contextualquickslot_left.tga"></Mapping>
+  <Mapping ArtAssetID="contextualquickslot_mid" FileName="contextualquickslot_mid.tga"></Mapping>
+  <Mapping ArtAssetID="contextualquickslot_right" FileName="contextualquickslot_right.tga"></Mapping>
   <Mapping ArtAssetID="corner_bl" FileName="corner_bl.tga"></Mapping>
   <Mapping ArtAssetID="corner_br" FileName="corner_br.tga"></Mapping>
   <Mapping ArtAssetID="craft_meter_bg_mastery" FileName="craft_meter_bg_mastery.tga"></Mapping>
@@ -955,6 +1072,10 @@
   <Mapping ArtAssetID="housing_searchneighborhood_bg_left" FileName="housing_searchneighborhood_bg_left.tga"></Mapping>
   <Mapping ArtAssetID="housing_searchneighborhood_bg_right" FileName="housing_searchneighborhood_bg_right.tga"></Mapping>
   <Mapping ArtAssetID="ia_itemdisplaymeter_bg" FileName="ia_itemdisplaymeter_bg.tga"></Mapping>
+  <Mapping ArtAssetID="im_button_close_highlight_active" FileName="im_button_close_highlight_active.tga"></Mapping>
+  <Mapping ArtAssetID="im_button_close_normal" FileName="im_button_close_normal.tga"></Mapping>
+  <Mapping ArtAssetID="im_button_close_pressed" FileName="im_button_close_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="im_button_close_rollover" FileName="im_button_close_rollover.tga"></Mapping>
   <Mapping ArtAssetID="im_button_ghosted" FileName="im_button_ghosted.tga"></Mapping>
   <Mapping ArtAssetID="im_button_normal" FileName="im_button_normal.tga"></Mapping>
   <Mapping ArtAssetID="im_button_pressed" FileName="im_button_pressed.tga"></Mapping>
@@ -966,9 +1087,13 @@
   <Mapping ArtAssetID="imhular_tab_rollover" FileName="imhular_tab_rollover.tga"></Mapping>
   <Mapping ArtAssetID="imhular_tab_rollover_highlight" FileName="imhular_tab_rollover_highlight.tga"></Mapping>
   <Mapping ArtAssetID="innershadow_bottom" FileName="innershadow_bottom.tga"></Mapping>
+  <Mapping ArtAssetID="innershadow_bottomleft" FileName="innershadow_bottomleft.tga"></Mapping>
+  <Mapping ArtAssetID="innershadow_bottomright" FileName="innershadow_bottomright.tga"></Mapping>
   <Mapping ArtAssetID="innershadow_left" FileName="innershadow_left.tga"></Mapping>
   <Mapping ArtAssetID="innershadow_right" FileName="innershadow_right.tga"></Mapping>
   <Mapping ArtAssetID="innershadow_top" FileName="innershadow_top.tga"></Mapping>
+  <Mapping ArtAssetID="innershadow_topleft" FileName="innershadow_topleft.tga"></Mapping>
+  <Mapping ArtAssetID="innershadow_topright" FileName="innershadow_topright.tga"></Mapping>
   <Mapping ArtAssetID="instance_war_of_three_peaks_adorn" FileName="instance_war_of_three_peaks_adorn.tga"></Mapping>
   <Mapping ArtAssetID="instance_war_of_three_peaks_tab_highlight" FileName="instance_war_of_three_peaks_tab_highlight.tga"></Mapping>
   <Mapping ArtAssetID="instance_war_of_three_peaks_tab_highlight_pressed" FileName="instance_war_of_three_peaks_tab_highlight_pressed.tga"></Mapping>
@@ -976,6 +1101,7 @@
   <Mapping ArtAssetID="instance_war_of_three_peaks_tab_pressed" FileName="instance_war_of_three_peaks_tab_pressed.tga"></Mapping>
   <Mapping ArtAssetID="instance_war_of_three_peaks_tab_rollover" FileName="instance_war_of_three_peaks_tab_rollover.tga"></Mapping>
   <Mapping ArtAssetID="instance_war_of_three_peaks_tab_rollover_highlight" FileName="instance_war_of_three_peaks_tab_rollover_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="inv_backpack_slots" FileName="inv_backpack_slots.tga"></Mapping>
   <Mapping ArtAssetID="isengard_adorn" FileName="isengard_adorn.tga"></Mapping>
   <Mapping ArtAssetID="isengard_tab_highlight" FileName="isengard_tab_highlight.tga"></Mapping>
   <Mapping ArtAssetID="isengard_tab_highlight_pressed" FileName="isengard_tab_highlight_pressed.tga"></Mapping>
@@ -1002,6 +1128,12 @@
   <Mapping ArtAssetID="itemAdvancement_relicforge_combine_bg_right" FileName="itemAdvancement_relicforge_combine_bg_right.tga"></Mapping>
   <Mapping ArtAssetID="itemAdvancement_relicforge_deconstruct_bg_left" FileName="itemAdvancement_relicforge_deconstruct_bg_left.tga"></Mapping>
   <Mapping ArtAssetID="itemAdvancement_relicforge_deconstruct_bg_right" FileName="itemAdvancement_relicforge_deconstruct_bg_right.tga"></Mapping>
+  <Mapping ArtAssetID="itemAdvancement_relicforge_mtx_menu_button_highlight" FileName="itemAdvancement_relicforge_mtx_menu_button_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="itemAdvancement_relicforge_mtx_menu_button_normal" FileName="itemAdvancement_relicforge_mtx_menu_button_normal.tga"></Mapping>
+  <Mapping ArtAssetID="itemAdvancement_relicforge_mtx_menu_button_pressed" FileName="itemAdvancement_relicforge_mtx_menu_button_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="itemAdvancement_relicforge_mtx_menu_flyout_button_base_normal" FileName="itemAdvancement_relicforge_mtx_menu_flyout_button_base_normal.tga"></Mapping>
+  <Mapping ArtAssetID="itemAdvancement_relicforge_mtx_menu_flyout_button_base_pressed" FileName="itemAdvancement_relicforge_mtx_menu_flyout_button_base_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="itemAdvancement_relicforge_mtx_menu_flyout_button_base_rollover" FileName="itemAdvancement_relicforge_mtx_menu_flyout_button_base_rollover.tga"></Mapping>
   <Mapping ArtAssetID="itemAdvancement_relicforge_refine_bg_left" FileName="itemAdvancement_relicforge_refine_bg_left.tga"></Mapping>
   <Mapping ArtAssetID="itemAdvancement_relicforge_refine_bg_right" FileName="itemAdvancement_relicforge_refine_bg_right.tga"></Mapping>
   <Mapping ArtAssetID="itemAdvancement_relicforge_transmute_bg_left" FileName="itemAdvancement_relicforge_transmute_bg_left.tga"></Mapping>
@@ -1128,11 +1260,6 @@
   <Mapping ArtAssetID="larger_overlay_silver_theater" FileName="larger_overlay_silver_theater.tga"></Mapping>
   <Mapping ArtAssetID="legendary_backdrop_traits" FileName="legendary_backdrop_traits.tga"></Mapping>
   <Mapping ArtAssetID="letterbox_bottom" FileName="letterbox_bottom.tga"></Mapping>
-  <Mapping ArtAssetID="letterbox_bottom_SwitchCenter_Flag" FileName="letterbox_bottom_SwitchCenter_Flag.tga"></Mapping>
-  <Mapping ArtAssetID="letterbox_bottom_SwitchCenter_MC" FileName="letterbox_bottom_SwitchCenter_MC.tga"></Mapping>
-  <Mapping ArtAssetID="letterbox_bottom_SwitchCenter_book" FileName="letterbox_bottom_SwitchCenter_book.tga"></Mapping>
-  <Mapping ArtAssetID="letterbox_bottom_SwitchCenter_shield" FileName="letterbox_bottom_SwitchCenter_shield.tga"></Mapping>
-  <Mapping ArtAssetID="letterbox_bottom_SwitchCenter_sword" FileName="letterbox_bottom_SwitchCenter_sword.tga"></Mapping>
   <Mapping ArtAssetID="letterbox_bottom_glass_overlay" FileName="letterbox_bottom_glass_overlay.tga"></Mapping>
   <Mapping ArtAssetID="letterbox_bottom_left_cap" FileName="letterbox_bottom_left_cap.tga"></Mapping>
   <Mapping ArtAssetID="letterbox_bottom_left_mid_cap" FileName="letterbox_bottom_left_mid_cap.tga"></Mapping>
@@ -1403,12 +1530,16 @@
   <Mapping ArtAssetID="questTrackerWindow_colorpicker_l" FileName="questTrackerWindow_colorpicker_l.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_colorpicker_r" FileName="questTrackerWindow_colorpicker_r.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_l" FileName="questTrackerWindow_l.tga"></Mapping>
+  <Mapping ArtAssetID="questTrackerWindow_questEntry_highlight_normal_c" FileName="questTrackerWindow_questEntry_highlight_normal_c.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_highlight_normal_l" FileName="questTrackerWindow_questEntry_highlight_normal_l.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_highlight_normal_r" FileName="questTrackerWindow_questEntry_highlight_normal_r.tga"></Mapping>
+  <Mapping ArtAssetID="questTrackerWindow_questEntry_highlight_rollover_c" FileName="questTrackerWindow_questEntry_highlight_rollover_c.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_highlight_rollover_l" FileName="questTrackerWindow_questEntry_highlight_rollover_l.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_highlight_rollover_r" FileName="questTrackerWindow_questEntry_highlight_rollover_r.tga"></Mapping>
+  <Mapping ArtAssetID="questTrackerWindow_questEntry_normal_normal_c" FileName="questTrackerWindow_questEntry_normal_normal_c.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_normal_normal_l" FileName="questTrackerWindow_questEntry_normal_normal_l.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_normal_normal_r" FileName="questTrackerWindow_questEntry_normal_normal_r.tga"></Mapping>
+  <Mapping ArtAssetID="questTrackerWindow_questEntry_normal_rollover_c" FileName="questTrackerWindow_questEntry_normal_rollover_c.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_normal_rollover_l" FileName="questTrackerWindow_questEntry_normal_rollover_l.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_questEntry_normal_rollover_r" FileName="questTrackerWindow_questEntry_normal_rollover_r.tga"></Mapping>
   <Mapping ArtAssetID="questTrackerWindow_r" FileName="questTrackerWindow_r.tga"></Mapping>
@@ -1635,6 +1766,9 @@
   <Mapping ArtAssetID="southern_mirkwood_tab_pressed" FileName="southern_mirkwood_tab_pressed.tga"></Mapping>
   <Mapping ArtAssetID="southern_mirkwood_tab_rollover" FileName="southern_mirkwood_tab_rollover.tga"></Mapping>
   <Mapping ArtAssetID="southern_mirkwood_tab_rollover_highlight" FileName="southern_mirkwood_tab_rollover_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="start_menu_normal" FileName="start_menu_normal.tga"></Mapping>
+  <Mapping ArtAssetID="start_menu_pressed" FileName="start_menu_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="start_menu_rollover" FileName="start_menu_rollover.tga"></Mapping>
   <Mapping ArtAssetID="startmenu_background_bottom_left" FileName="startmenu_background_bottom_left.tga"></Mapping>
   <Mapping ArtAssetID="startmenu_background_bottom_mid" FileName="startmenu_background_bottom_mid.tga"></Mapping>
   <Mapping ArtAssetID="startmenu_background_bottom_right" FileName="startmenu_background_bottom_right.tga"></Mapping>
@@ -1748,6 +1882,12 @@
   <Mapping ArtAssetID="title_normal" FileName="title_normal.tga"></Mapping>
   <Mapping ArtAssetID="title_pressed" FileName="title_pressed.tga"></Mapping>
   <Mapping ArtAssetID="title_rollover" FileName="title_rollover.tga"></Mapping>
+  <Mapping ArtAssetID="titlebar_X_2" FileName="titlebar_X_2.tga"></Mapping>
+  <Mapping ArtAssetID="titlebar_X_2_mouseover" FileName="titlebar_X_2_mouseover.tga"></Mapping>
+  <Mapping ArtAssetID="titlebar_X_2_mouseover_mp" FileName="titlebar_X_2_mouseover_mp.tga"></Mapping>
+  <Mapping ArtAssetID="titlebar_X_2_mp" FileName="titlebar_X_2_mp.tga"></Mapping>
+  <Mapping ArtAssetID="titlebar_X_2_pressed" FileName="titlebar_X_2_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="titlebar_X_2_pressed_mp" FileName="titlebar_X_2_pressed_mp.tga"></Mapping>
   <Mapping ArtAssetID="titlebar_collapse" FileName="titlebar_collapse.tga"></Mapping>
   <Mapping ArtAssetID="titlebar_collapse_mouseover" FileName="titlebar_collapse_mouseover.tga"></Mapping>
   <Mapping ArtAssetID="titlebar_collapse_pressed" FileName="titlebar_collapse_pressed.tga"></Mapping>
@@ -1917,6 +2057,12 @@
   <Mapping ArtAssetID="wallet_flyout_button_normal" FileName="wallet_flyout_button_normal.tga"></Mapping>
   <Mapping ArtAssetID="wallet_flyout_button_pressed" FileName="wallet_flyout_button_pressed.tga"></Mapping>
   <Mapping ArtAssetID="wallet_flyout_button_rollover" FileName="wallet_flyout_button_rollover.tga"></Mapping>
+  <Mapping ArtAssetID="wallet_perks_button_normal" FileName="wallet_perks_button_normal.tga"></Mapping>
+  <Mapping ArtAssetID="wallet_perks_button_pressed" FileName="wallet_perks_button_pressed.tga"></Mapping>
+  <Mapping ArtAssetID="wallet_perks_button_rollover" FileName="wallet_perks_button_rollover.tga"></Mapping>
+  <Mapping ArtAssetID="wallet_upsell_button_highlight" FileName="wallet_upsell_button_highlight.tga"></Mapping>
+  <Mapping ArtAssetID="wallet_upsell_button_normal" FileName="wallet_upsell_button_normal.tga"></Mapping>
+  <Mapping ArtAssetID="wallet_upsell_button_pressed" FileName="wallet_upsell_button_pressed.tga"></Mapping>
   <Mapping ArtAssetID="war_panel_rankbox" FileName="war_panel_rankbox.tga"></Mapping>
   <Mapping ArtAssetID="war_panel_statbox" FileName="war_panel_statbox.tga"></Mapping>
   <Mapping ArtAssetID="wells_of_langflood_adorn" FileName="wells_of_langflood_adorn.tga"></Mapping>

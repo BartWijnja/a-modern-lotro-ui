@@ -24,18 +24,11 @@ import re
 import sys
 
 import generate_textures as gt
+import skin_art as art
 
 ROOT = gt.ROOT
 SKIN = os.path.join(ROOT, "ui", "skins", "AModernLotroUI")
 ASSETS = os.path.join(ROOT, "art-src", "skin_assets.tsv")
-
-BROWN = (0.10, 0.075, 0.05)
-BROWN_LIGHT = (0.20, 0.15, 0.10)
-GOLD = (0.66, 0.53, 0.30)
-GOLD_LIGHT = (0.86, 0.72, 0.42)
-GOLD_DARK = (0.36, 0.27, 0.14)
-GREY = (0.35, 0.33, 0.30)
-TRIM = 2
 
 # Words that mark art to leave alone (meaningful pictures, not window chrome).
 SKIP = {
@@ -64,10 +57,13 @@ def tokens(name):
 
 def side_of(t):
     """Which side(s) of a frame a piece sits on: 'tl','t','tr','l','r','bl','b','br' or None."""
-    top = bool(t & {"top", "upper", "tc", "topmid", "tl", "tr"})
-    bottom = bool(t & {"bottom", "lower", "bc", "bottommid", "bl", "br"})
-    left = bool(t & {"left", "l", "ml", "tl", "bl", "midleft"})
-    right = bool(t & {"right", "r", "mr", "tr", "br", "midright"})
+    top = bool(t & {"top", "upper", "tc", "topmid", "tl", "tr", "topleft", "topright", "upperleft", "upperright"})
+    bottom = bool(t & {"bottom", "lower", "bc", "bottommid", "bl", "br", "bottomleft", "bottomright",
+                       "lowerleft", "lowerright"})
+    left = bool(t & {"left", "l", "ml", "tl", "bl", "midleft", "topleft", "bottomleft", "upperleft",
+                     "lowerleft"})
+    right = bool(t & {"right", "r", "mr", "tr", "br", "midright", "topright", "bottomright", "upperright",
+                      "lowerright"})
     v = "t" if top and not bottom else ("b" if bottom and not top else "")
     h = "l" if left and not right else ("r" if right and not left else "")
     return (v + h) or None
@@ -83,6 +79,86 @@ def state_of(t):
     if t & ACTIVE_STATES:
         return "active"
     return "normal"
+
+
+HOVER = {"rollover", "mouseover", "hover", "over", "roll", "mouseoverl"}
+
+
+def button_state(t):
+    """(state, primary). On LOTRO buttons "highlighted" marks the primary/default
+    button, not the hover state."""
+    primary = bool(t & {"highlighted", "highlight", "highight"})
+    if t & GHOST_STATES:
+        return "ghost", primary
+    if t & DOWN_STATES or "press" in t:
+        return "down", primary
+    if t & HOVER:
+        return "light", primary
+    return "normal", primary
+
+
+def tab_state(t):
+    """On LOTRO tabs "highlight" marks the selected tab."""
+    if t & GHOST_STATES:
+        return "ghost"
+    if t & {"highlight", "highlighted", "active", "front", "selected", "pressed", "on"}:
+        return "active"
+    if t & HOVER:
+        return "light"
+    return "normal"
+
+
+def button_kind(t, side):
+    state, primary = button_state(t)
+    return ("button", state, side, primary)
+
+
+# Pieces recognised by their exact family, checked before the word rules.
+# Roles come from the community U50.2 pack's SkinData.json (which UI element
+# uses which ArtAssetID): window frames are the Base_Box_Silver pieces, inner
+# boxes use InnerShadow/Box_01, the toolbar is ToolbarFieldMain.
+SPECIAL = [
+    (re.compile(r"^letterbox_bottom_(switchcenter|switch_arrow)", re.I), lambda t: None),
+    (re.compile(r"^letterbox_bottom_glass_overlay$", re.I), lambda t: ("clear",)),
+    (re.compile(r"^letterbox_bottom(_mc)?$|^letterbox_bottom_.*cap$", re.I), lambda t: ("toolbar",)),
+    (re.compile(r"^box_(silver|gold)_", re.I), lambda t: ("window_edge", side_of(t))),
+    (re.compile(r"^innershadow_", re.I), lambda t: ("shadow_edge", side_of(t))),
+    (re.compile(r"^panel_border$", re.I), lambda t: ("line",)),
+    (re.compile(r"^black_translucent$", re.I), lambda t: ("inset_fill",)),
+    (re.compile(r"^base_box_titlebar_(left|right|top)", re.I),
+     lambda t: ("plaque", "l" if "left" in t else ("r" if "right" in t else "m"))),
+    (re.compile(r"social_panel_list_elements_|questtrackerwindow_questentry_", re.I),
+     lambda t: ("row", "active" if t & {"highlight", "selected"} else button_state(t)[0], side_of(t))),
+    (re.compile(r"^quickslot_single_background$", re.I), lambda t: ("slot", None)),
+    (re.compile(r"^quickslot_background_pet$", re.I), lambda t: ("slot", 35)),
+    (re.compile(r"^contextualquickslot_", re.I), lambda t: ("bar",)),
+    # Chrome buttons that were blue pictures get our own symbols.
+    (re.compile(r"^start_menu_(normal|pressed|rollover)$", re.I),
+     lambda t: ("glyph", "menu", button_state(t)[0])),
+    (re.compile(r"^titlebar_x_2(_mouseover|_pressed)?(_mp)?$|^im_button_close_(normal|pressed|rollover)$", re.I),
+     lambda t: ("glyph", "close", button_state(t)[0])),
+    # Store (mtx) and other blue text buttons: our button, the store ones with
+    # the gold "primary" edge so they stay recognisable (author's request:
+    # no LOTRO blue left, 2026-12-11).
+    (re.compile(r"^buynow_button_highight(_l)?(_medium)?$", re.I), lambda t: ("clear",)),
+    (re.compile(r"^buynow_button_skinny_|^character_panel_mtx_menu_(button|flyout_button_base)_(normal|pressed"
+                r"|highlight|rollover)|^itemadvancement_relicforge_mtx_menu_(button|flyout_button_base)_(normal"
+                r"|pressed|highlight|rollover)$|^wallet_(upsell|perks)_button_|^buttonmount_points(mtx|refund)",
+                re.I),
+     lambda t: ("button", button_state(t)[0], side_of(t) if t & {"left", "right"} else
+                ("" if "mid" in t else None), True)),
+    (re.compile(r"^button_rename(_|$)|^buttonmount_slot\d|^im_button_close_highlight_active$", re.I),
+     lambda t: button_kind(t, None)),
+    (re.compile(r"^button_mount_dismount_(left|middle|right)_", re.I),
+     lambda t: button_kind(t, "l" if "left" in t else ("r" if "right" in t else ""))),
+    (re.compile(r"^mount_barcatagory$", re.I), lambda t: ("bar",)),
+    # Bag slots: 5 x 4 cells of 32 px on a 35 px pitch starting at 3 px (measured from the
+    # official grid's shape).
+    (re.compile(r"^inv_backpack_slots$", re.I), lambda t: ("grid", 35, 32, 3, 5, 4)),
+    # "Base_Box_Silver_BlueGradient_CenterOverlay": a translucent layer over window
+    # backgrounds; ours is a warm top light.
+    (re.compile(r"^base_box_center_silver_gradient$", re.I), lambda t: ("top_light",)),
+]
 
 
 # DESIGN.md "one designed object": every piece of the game's chrome is either
@@ -140,6 +216,9 @@ def classify_by_name(name, w, h):
     low = name.lower()
     if w <= 0 or h <= 0:
         return None
+    for pattern, make in SPECIAL:
+        if pattern.search(name):
+            return make(t)
     for pattern, kind in EXTRA:
         if pattern.search(name):
             if kind == "edge":
@@ -147,31 +226,33 @@ def classify_by_name(name, w, h):
                 return ("edge", {"t": "t", "b": "b", "l": "l", "r": "r",
                                  "tl": "tl", "tr": "tr", "bl": "bl", "br": "br"}[side])
             if kind == "button":
-                return ("button", state_of(t), None)
+                return button_kind(t, None)
             return (kind,)
     # Arrows (e.g. "uparrow"), character creation ("CharGen") and the game's
     # vitals (the plugin replaces those windows) keep their own art.
     if "arrow" in low or "chargen" in low or "vitals" in low:
         return None
     if "letterbox" in t:
-        return ("clear",) if "overlay" in t or "glass" in t else ("toolbar",)
+        return None
     if t & SKIP and not (t & {"background", "backgrounds", "bg", "money"}):
         return None
     if t & {"selection", "select", "selectable"}:
         return ("selection", state_of(t))
     if t & {"scrollbar", "scroll"}:
-        return ("thumb",) if t & {"thumb", "slider", "knob"} else ("track",)
+        if t & {"thumb", "slider", "knob"}:
+            return ("thumb", button_state(t)[0] == "light", side_of(t) or "")
+        return ("track",)
     if t & {"divider", "separator"}:
         return ("divider",)
     if t & {"title", "titlebar", "header"}:
         return ("titlebar",)
     if "tab" in t:
-        return ("tab", state_of(t), side_of(t))
+        return ("tab", tab_state(t), side_of(t))
     if "textbutton" in t or "im" in t and "button" in t or ("button" in t and t & {"left", "mid", "right"}):
-        return ("button", state_of(t), side_of(t) or ("" if "mid" in t else None))
+        return button_kind(t, side_of(t) or ("" if "mid" in t else None))
     if t & {"button", "buttons"} and t & {"blue", "gold", "silver", "text", "generic", "base"}:
-        # Plain coloured buttons (e.g. the blue "Enhance Character") get ours.
-        return ("button", state_of(t), None)
+        # Plain coloured buttons get ours.
+        return button_kind(t, None)
     if t & {"button", "buttons"}:
         return None  # buttons with their own picture
     side = side_of(t)
@@ -182,142 +263,7 @@ def classify_by_name(name, w, h):
     return None
 
 
-# --- drawing ---------------------------------------------------------------
-
-class Grain:
-    """One big tileable grain texture; panels are cut from it (fast)."""
-    SIZE = 512
-
-    def __init__(self):
-        rng = random.Random(42)
-        n = self.SIZE
-        big, mid = gt.value_noise(n, n, 64, rng), gt.value_noise(n, n, 16, rng)
-        self.v = [[0.65 * big[y][x] + 0.35 * mid[y][x] + (rng.random() - 0.5) * 0.06
-                   for x in range(n)] for y in range(n)]
-
-    def at(self, x, y):
-        return self.v[y % self.SIZE][x % self.SIZE]
-
-
-def mix(a, b, t):
-    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
-
-
-def panel(grain, w, h, alpha=0.94, ox=0, oy=0, base=BROWN, light=BROWN_LIGHT):
-    img = gt.Image(w, h)
-    px = img.px
-    for y in range(h):
-        row = y * w
-        for x in range(w):
-            n = grain.at(x + ox, y + oy)
-            c = mix(base, light, max(0.0, min(1.0, n * 0.6)))
-            px[row + x] = (c[0], c[1], c[2], alpha)
-    return img
-
-
-def trim(img, sides, depth=TRIM):
-    """Bevelled gold line along the given sides (a string of t/b/l/r)."""
-    w, h = img.w, img.h
-    for d in range(min(depth + 1, w, h)):
-        color = GOLD_LIGHT if d == 0 else (GOLD if d == 1 else GOLD_DARK)
-        if "t" in sides:
-            for x in range(w): img.set(x, d, color, 1.0)
-        if "b" in sides:
-            for x in range(w): img.set(x, h - 1 - d, color, 1.0)
-        if "l" in sides:
-            for y in range(h): img.set(d, y, color, 1.0)
-        if "r" in sides:
-            for y in range(h): img.set(w - 1 - d, y, color, 1.0)
-    return img
-
-
-def gradient(w, h, top, bottom, alpha=0.96):
-    img = gt.Image(w, h)
-    for y in range(h):
-        c = mix(top, bottom, y / max(1, h - 1))
-        for x in range(w):
-            img.px[y * w + x] = (c[0], c[1], c[2], alpha)
-    return img
-
-
-STATE_COLORS = {
-    "normal": ((0.24, 0.18, 0.11), (0.13, 0.10, 0.06)),
-    "light": ((0.36, 0.28, 0.16), (0.20, 0.15, 0.09)),
-    "down": ((0.10, 0.075, 0.05), (0.20, 0.15, 0.09)),
-    "active": ((0.42, 0.33, 0.18), (0.24, 0.18, 0.10)),
-    "ghost": ((0.22, 0.21, 0.20), (0.14, 0.13, 0.12)),
-}
-
-
-def draw(kind, w, h, grain):
-    k = kind[0]
-    if k == "clear":
-        return gt.Image(w, h)  # fully transparent
-    if k == "toolbar":
-        # Subtle: a dark wash that fades out towards the top, no slab or line,
-        # so the toolbar icons sit on the world like a modern HUD.
-        if w < 64:
-            return gt.Image(w, h)
-        img = gt.Image(w, h)
-        for y in range(h):
-            a = 0.70 * (y / max(1, h - 1)) ** 1.5
-            for x in range(w):
-                img.px[y * w + x] = (BROWN[0], BROWN[1], BROWN[2], a)
-        return img
-    if k == "panel":
-        return panel(grain, w, h, ox=w * 7, oy=h * 3)
-    if k == "edge":
-        side = kind[1]
-        return trim(panel(grain, w, h, ox=w, oy=h), side.replace("t", "t").replace("b", "b"))
-    if k == "titlebar":
-        img = gradient(w, h, (0.24, 0.18, 0.11), BROWN)
-        for d in range(min(2, h)):
-            for x in range(w):
-                img.set(x, h - 1 - d, GOLD if d == 0 else GOLD_DARK, 1.0)
-        return img
-    if k in ("tab", "button"):
-        state, side = kind[1], kind[2]
-        top, bottom = STATE_COLORS[state]
-        img = gradient(w, h, top, bottom)
-        edges = "tb" if k == "button" else "t"
-        if side in ("l", "tl", "bl") or side is None:
-            edges += "l"
-        if side in ("r", "tr", "br") or side is None:
-            edges += "r"
-        img = trim(img, edges, depth=1)
-        if state == "ghost":
-            for i, p in enumerate(img.px):
-                g = (p[0] + p[1] + p[2]) / 3
-                img.px[i] = (g, g, g, p[3] * 0.8)
-        return img
-    if k == "bar":
-        # Strips and button bars: the title-bar gradient, calm, with a bronze line.
-        img = gradient(w, h, (0.20, 0.155, 0.10), (0.13, 0.10, 0.07))
-        for x in range(w):
-            img.set(x, h - 1, GOLD_DARK, 1.0)
-        return img
-    if k == "selection":
-        # Calm in lists (DESIGN.md §6: no strong surfaces behind text); clearer when hovered or picked.
-        a = 0.32 if kind[1] in ("light", "active", "down") else 0.10
-        img = gt.Image(w, h)
-        for y in range(h):
-            for x in range(w):
-                img.px[y * w + x] = (GOLD_LIGHT[0], GOLD_LIGHT[1], GOLD_LIGHT[2], a)
-        return trim(img, "tb", depth=0)
-    if k == "track":
-        return trim(panel(grain, w, h, alpha=0.9, base=(0.05, 0.035, 0.025), light=BROWN), "lr", depth=0)
-    if k == "thumb":
-        return trim(gradient(w, h, GOLD, GOLD_DARK, alpha=1.0), "tblr", depth=0)
-    if k == "divider":
-        img = gt.Image(w, h)
-        y = h // 2
-        for x in range(w):
-            fade = min(1.0, min(x, w - 1 - x) / max(1, w * 0.15))
-            img.set(x, y, GOLD, fade)
-            if y + 1 < h:
-                img.set(x, y + 1, GOLD_DARK, fade * 0.8)
-        return img
-    raise ValueError(k)
+# Drawing lives in skin_art.py.
 
 
 def load_assets():
@@ -370,9 +316,9 @@ def main():
     for old in os.listdir(SKIN):
         if old.lower().endswith(".tga"):
             os.remove(os.path.join(SKIN, old))
-    grain = Grain()
+    grain = art.Grain()
     for i, (name, w, h, kind) in enumerate(items):
-        gt.write_tga(draw(kind, w, h, grain), name, folder=SKIN)
+        gt.write_tga(art.draw(kind, w, h, grain), name, folder=SKIN)
         if (i + 1) % 200 == 0:
             print("  %d / %d" % (i + 1, len(items)))
     write_definition([name for name, _, _, _ in items])
