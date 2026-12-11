@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Modern LOTRO UI — combat zone v3: two Middle-earth directions</title>
+<style>
+:root {
+  --ink: #15100B; --walnut-dark: #241C14; --walnut: #33281D; --walnut-light: #3F3224;
+  --bronze: #7A5C34; --bronze-dark: #4A3824; --gold: #B8913A; --gold-bright: #E2C06C;
+  --text: #EDE3CC; --text-dim: #B3A486; --text-muted: #7A6E5B;
+  --morale: #A8322D; --morale-low: #D8442F; --power: #3B6EA8; --fervour: #D4772B;
+  --block: #A9BCCB; --parry: #E2C06C; --evade: #8FB7A0;
+  --hostile: #e06a5c; --neutral: #C9A93E;
+  --display: "Trajan Pro", "Book Antiqua", "Palatino Linotype", Georgia, serif;
+  --body: Verdana, "DejaVu Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1b1b; color: var(--text); font-family: var(--body); }
+header { padding: 24px 32px 4px; }
+h1 { font-family: var(--display); font-weight: normal; color: var(--gold-bright); font-size: 22px; margin: 0 0 6px; letter-spacing: .04em; }
+h2 { font-family: var(--display); font-weight: normal; color: var(--gold); font-size: 19px; margin: 30px 32px 2px; letter-spacing: .03em; }
+h3 { font-family: var(--display); font-weight: normal; color: var(--text-dim); font-size: 14px; margin: 14px 32px 4px; letter-spacing: .03em; }
+p.note { margin: 0 32px; color: var(--text-dim); font-size: 13px; max-width: 1000px; line-height: 1.5; }
+.stage { margin: 6px 32px; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 22px 36px; align-items: flex-start; }
+.snow { background: radial-gradient(ellipse at 30% 40%, #e9e6e0, #b9b4aa 60%, #8f8a80); }
+.dark { background: radial-gradient(ellipse at 60% 30%, #34302a, #16130f 70%); }
+.cap { font-size: 11px; color: #222; margin-bottom: 4px; }
+.dark .cap { color: #cfc6b2; }
+
+/* A plate = an SVG frame behind absolutely placed HTML content */
+.unit { position: relative; width: 292px; height: 78px; }
+.unit svg.frame { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+.unit .name { position: absolute; top: 15px; font-family: var(--display); font-size: 15px; letter-spacing: .03em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #000; }
+.unit .lvl { position: absolute; display: grid; place-items: center; font: bold 13px var(--body); color: var(--text); text-shadow: 0 1px 0 #000; }
+.unit .bar { position: absolute; background: #0c0906; box-shadow: inset 0 2px 3px rgba(0,0,0,.9); }
+.unit .fill { position: absolute; top: 0; bottom: 0; }
+.unit .num { position: absolute; inset: 0; display: grid; place-items: center; font: 14px var(--body); color: var(--text);
+  text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.fm { background: linear-gradient(180deg, #b83a34, var(--morale) 45%, #8e2d27); box-shadow: inset 0 1px 0 rgba(255,190,170,.35); }
+.flow { background: linear-gradient(180deg, #e55038, var(--morale-low) 45%, #b83a28); }
+.fp { background: linear-gradient(180deg, #4a7fbb, var(--power) 45%, #2f5a90); box-shadow: inset 0 1px 0 rgba(190,220,255,.3); }
+.fdead { background: linear-gradient(180deg, #5b5348, #403a32); }
+
+/* Elven bars: lancet (leaf-tip) ends */
+.elf .bar { clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%); }
+/* Dwarven bars: chamfered ends */
+.dwarf .bar { clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); }
+.dwarf .bar.p { clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 50%, calc(100% - 3px) 100%, 3px 100%, 0 50%); }
+
+/* class box */
+.res { position: relative; width: 292px; height: 34px; margin-top: 2px; }
+.res svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.res .row { position: absolute; left: 66px; top: 7px; right: 20px; display: flex; align-items: center; gap: 7px; }
+.res .stance { margin-left: auto; font-size: 12px; color: var(--text-dim); }
+.pip { width: 13px; height: 13px; transform: rotate(45deg); background: #0c0906; box-shadow: 0 0 0 1px var(--fervour), inset 0 1px 2px #000; }
+.pip.on { background: radial-gradient(circle at 40% 35%, #f6b070, var(--fervour) 60%, #a0521a); box-shadow: 0 0 0 1px #f0b070, 0 0 6px rgba(212,119,43,.8); }
+.elf .pip { border-radius: 0 60% 0 60%; transform: rotate(45deg); }  /* leaf-shaped */
+.slot { width: 22px; height: 22px; display: grid; place-items: center; font: bold 12px var(--body); color: var(--text-muted); background: #0c0906;
+  box-shadow: 0 0 0 1px var(--bronze-dark), inset 0 2px 3px #000; }
+.elf .slot { border-radius: 50%; }
+.dwarf .slot { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); box-shadow: inset 0 0 0 1px var(--bronze), inset 0 2px 3px #000; }
+.slot.b.on { color: #10161b; background: radial-gradient(circle at 40% 35%, #e4edf3, var(--block)); box-shadow: 0 0 0 1px #dfe8ee, 0 0 7px rgba(169,188,203,.8); }
+.slot.p.on { color: #1b1408; background: radial-gradient(circle at 40% 35%, #fbe7b0, var(--parry)); box-shadow: 0 0 0 1px #f5e2a8, 0 0 7px rgba(226,192,108,.8); }
+.slot.e { opacity: .4; }
+
+/* action bars */
+.ab { position: relative; height: 60px; }
+.ab svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.qs { position: absolute; top: 12px; width: 36px; height: 36px; background: #0c0906; box-shadow: inset 0 2px 4px #000; }
+.qs i { position: absolute; inset: 3px; }
+.qs b { position: absolute; right: 4px; top: 2px; font: 10px var(--body); color: var(--text); text-shadow: 1px 1px 0 #000, -1px 0 0 #000; z-index: 2; }
+.elf .qs { border-radius: 5px; box-shadow: 0 0 0 1px var(--gold), 0 0 0 2px var(--ink), inset 0 2px 4px #000; }
+.elf .qs i { border-radius: 3px; }
+.dwarf .qs { clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  background: linear-gradient(135deg, var(--bronze), var(--bronze-dark)); }
+.dwarf .qs i { clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); inset: 2px; }
+.qs.proc { box-shadow: 0 0 0 1px var(--gold-bright), 0 0 9px 2px rgba(226,192,108,.75), inset 0 2px 4px #000; }
+.dwarf .qs.proc { background: linear-gradient(135deg, #fbe7b0, var(--gold)); filter: drop-shadow(0 0 5px rgba(226,192,108,.9)); }
+.qs.cd i::after { content: ""; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.65) 0 70%, transparent 70%); border-radius: inherit; }
+.qs.cd em { position: absolute; inset: 0; display: grid; place-items: center; font: bold 14px var(--body); font-style: normal; color: var(--text); text-shadow: 1px 1px 0 #000; z-index: 2; }
+
+.i1 { background: linear-gradient(135deg, #8a2b20, #d06a3a); } .i2 { background: linear-gradient(135deg, #1f3a63, #6b8fc4); }
+.i3 { background: linear-gradient(135deg, #5d5f62, #c9c7c0); } .i4 { background: linear-gradient(135deg, #3d5a2a, #9cc27a); }
+.i5 { background: linear-gradient(135deg, #5a3b16, #d8a24a); } .i6 { background: linear-gradient(135deg, #3a2a4f, #9c7ac2); }
+
+/* the game's toolbar (skin), 1024 x 90 */
+.tb { position: relative; width: 1024px; height: 96px; }
+.tb svg { position: absolute; inset: 0; overflow: visible; }
+.tb .sock { position: absolute; top: 45px; width: 32px; height: 32px; background: #0c0906; box-shadow: inset 0 2px 4px #000; }
+.tb .sock i { position: absolute; inset: 1px; }
+.elf .tb .sock { border-radius: 4px; box-shadow: 0 0 0 1px var(--gold), 0 0 0 2px var(--ink), inset 0 2px 4px #000; }
+.dwarf .tb .sock { clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  background: linear-gradient(135deg, var(--bronze), var(--bronze-dark)); }
+.dwarf .tb .sock i { inset: 2px; clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); }
+.tb .round { position: absolute; top: 48px; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.tb .xp { position: absolute; left: 30px; width: 924px; top: 82px; height: 12px; display: grid; place-items: center;
+  font: 10px var(--body); color: var(--text-dim); }
+table { border-collapse: collapse; margin: 8px 32px 40px; font-size: 13px; color: var(--text-dim); max-width: 1000px; }
+td, th { border-bottom: 1px solid #333; padding: 6px 12px 6px 0; text-align: left; vertical-align: top; }
+th { color: var(--gold); font-weight: normal; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Combat zone v3: two Middle-earth directions</h1>
+  <p class="note" style="margin:0">After "it feels very square, I miss Middle-earth". Same layout, same states and colours as v2; only the shapes and
+  ornament change. Pick one direction (or mix: e.g. Dwarven skill bar with Elven plates). All shapes are drawn for this project; icons are placeholders.
+  Both are buildable: the plugin draws shaped frames as textures with transparency, and the skin draws the skill bar background.</p>
+</header>
+
+<!-- ======================= ELVEN ======================= -->
+<h2>A · Elven (Rivendell)</h2>
+<p class="note">Flowing lines, a round medallion for the level with a vine ring, leaf-tip ends on the plate and on the bars, a leaf sprig on the top
+rule, leaf-shaped fervour pips, round response sockets. Lighter and more graceful.</p>
+<div class="elf">
+  <div class="stage snow" id="elf-snow"></div>
+  <div class="stage dark" id="elf-dark"></div>
+  <h3>Action bar and the game's skill bar</h3>
+  <div class="stage snow" id="elf-bars" style="flex-direction:column"></div>
+</div>
+
+<!-- ======================= DWARVEN ======================= -->
+<h2>B · Dwarven (Ered Luin, Erebor)</h2>
+<p class="note">Carved and forged: chamfered corners, an octagonal stone shield for the level, a key-pattern band along the top, rivets, chamfered
+bar ends, diamond pips, octagonal sockets. Heavier and sturdier; fits a Guardian or Champion.</p>
+<div class="dwarf">
+  <div class="stage snow" id="dw-snow"></div>
+  <div class="stage dark" id="dw-dark"></div>
+  <h3>Action bar and the game's skill bar</h3>
+  <div class="stage snow" id="dw-bars" style="flex-direction:column"></div>
+</div>
+
+<h2>What stays the same</h2>
+<table>
+  <tr><th>Rule</th><th>How</th></tr>
+  <tr><td>Readability first</td><td>Ornament sits on the frame's edge and the medallion, never on the bars or behind numbers. Bars keep their size (morale 20 px, power 8 px)</td></tr>
+  <tr><td>States</td><td>Combat: the frame's line turns bright gold with a soft glow. Low morale: colour + marker. Dead: grey + "Dead"</td></tr>
+  <tr><td>Colours</td><td>Same palette; target name in its reaction colour</td></tr>
+  <tr><td>Windows</td><td>The skinned windows keep their current clean look; the chosen direction adds its corner motif to them later, lightly</td></tr>
+</table>
+
+<script>
+const GOLD = "#B8913A", GB = "#E2C06C", BR = "#7A5C34", INK = "#15100B";
+const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+let uid = 0;
+
+/* ---------- Elven plate ---------- */
+function elfFrame(mirror, combat) {
+  const id = "e" + (uid++), line = combat ? GB : GOLD;
+  const glow = combat ? `filter="url(#${id}g)"` : "";
+  // body: from x=50 to the leaf tip at x=290; medallion at (36,40) r=30
+  const body = "M52,12 L262,12 C276,12 284,28 290,41 C284,54 276,72 262,72 L52,72 Z";
+  const svg = `<svg class="frame" viewBox="0 0 292 78" width="292" height="78" style="${mirror ? "transform:scaleX(-1)" : ""}">
+    <defs>${grad(id + "b", "#2c2219", "#1b150f")}
+      <radialGradient id="${id}m" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#4a3a28"/><stop offset="1" stop-color="#140f0a"/></radialGradient>
+      <filter id="${id}g" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="${body}" fill="url(#${id}b)" stroke="${INK}" stroke-width="4"/>
+    <path d="${body}" fill="none" stroke="${line}" stroke-width="1.3" ${glow}/>
+    <path d="M60,16 L256,16" stroke="rgba(255,225,170,.10)" stroke-width="1"/>
+    <!-- vine rule under the name, with a leaf sprig in the middle -->
+    <path d="M78,34 C130,31 150,31 166,34 M184,34 C200,31 220,31 266,34" stroke="${GOLD}" stroke-width=".9" fill="none" opacity=".8"/>
+    <path d="M175,34 c-4,-4 -8,-4 -11,0 c3,4 7,4 11,0 c4,-4 8,-4 11,0 c-3,4 -7,4 -11,0 Z" fill="${GOLD}" opacity=".9"/>
+    <circle cx="175" cy="34" r="1.4" fill="${GB}"/>
+    <!-- medallion with vine ring and leaves top and bottom -->
+    <circle cx="36" cy="40" r="29" fill="${INK}"/>
+    <circle cx="36" cy="40" r="27" fill="url(#${id}m)" stroke="${line}" stroke-width="1.6" ${glow}/>
+    <circle cx="36" cy="40" r="22" fill="none" stroke="${BR}" stroke-width="1" stroke-dasharray="3 2.2"/>
+    <path d="M36,6 c-5,4 -5,8 0,12 c5,-4 5,-8 0,-12 Z M36,74 c-5,-4 -5,-8 0,-12 c5,4 5,8 0,12 Z" fill="${line}"/>
+    <path d="M7,40 c4,-4 8,-4 11,0 c-3,4 -7,4 -11,0 Z" fill="${GOLD}" opacity=".9"/>
+  </svg>`;
+  return svg;
+}
+function elfUnit(o) {
+  const m = o.mirror;
+  const side = (px) => m ? `right:${px}px` : `left:${px}px`;
+  const fillSide = m ? "right:0" : "left:0";
+  return `<div><div class="cap">${o.cap}</div><div class="unit">
+    ${elfFrame(m, o.combat)}
+    <div class="lvl" style="${side(14)};top:18px;width:44px;height:44px">${o.lvl}${o.elite ? '<span style="position:absolute;top:-2px;color:' + GB + ';font-size:12px">▲</span>' : ""}</div>
+    <div class="name" style="${side(76)};top:13px;width:190px;${m ? "text-align:right;" : ""}color:${o.color || "var(--text)"}">${o.name}</div>
+    <div class="bar" style="${side(70)};top:39px;width:208px;height:20px"><div class="fill ${o.fill || "fm"}" style="${fillSide};width:${o.m}%"></div><div class="num">${o.num ?? ""}</div></div>
+    <div class="bar" style="${side(74)};top:61px;width:196px;height:7px;display:${o.p === null ? "none" : "block"}"><div class="fill fp" style="${fillSide};width:${o.p}%"></div></div>
+    ${o.low ? `<div style="position:absolute;${side(56)};top:42px;width:4px;height:16px;background:var(--morale-low);transform:skewY(-20deg)"></div>` : ""}
+  </div>${o.res || ""}</div>`;
+}
+function elfRes(content, combat) {
+  const line = combat ? GB : GOLD;
+  return `<div class="res"><svg viewBox="0 0 292 34" width="292" height="34">
+    <path d="M58,4 L262,4 C274,4 280,12 284,17 C280,22 274,30 262,30 L58,30 C52,30 50,24 50,17 C50,10 52,4 58,4 Z" fill="#1d1711" stroke="${INK}" stroke-width="3"/>
+    <path d="M58,4 L262,4 C274,4 280,12 284,17 C280,22 274,30 262,30 L58,30 C52,30 50,24 50,17 C50,10 52,4 58,4 Z" fill="none" stroke="${line}" stroke-width="1"/>
+  </svg><div class="row">${content}</div></div>`;
+}
+
+/* ---------- Dwarven plate ---------- */
+function dwFrame(mirror, combat) {
+  const id = "d" + (uid++), line = combat ? GB : BR, line2 = combat ? GB : GOLD;
+  const glow = combat ? `filter="url(#${id}g)"` : "";
+  const body = "M58,14 L278,14 L288,24 L288,62 L278,72 L58,72 Z";
+  // key pattern (meander) along the top band
+  let key = "";
+  for (let x = 80; x < 270; x += 12) key += `M${x},26 v-5 h8 v3 h-4 v-1 `;
+  const oct = (cx, cy, r) => { const c = r * 0.41; return `M${cx - c},${cy - r} L${cx + c},${cy - r} L${cx + r},${cy - c} L${cx + r},${cy + c} L${cx + c},${cy + r} L${cx - c},${cy + r} L${cx - r},${cy + c} L${cx - r},${cy - c} Z`; };
+  return `<svg class="frame" viewBox="0 0 292 78" width="292" height="78" style="${mirror ? "transform:scaleX(-1)" : ""}">
+    <defs>${grad(id + "b", "#2e241a", "#18130d")}
+      <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4732"/><stop offset=".5" stop-color="#2e241a"/><stop offset="1" stop-color="#16110c"/></linearGradient>
+      <filter id="${id}g" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="${body}" fill="url(#${id}b)" stroke="${INK}" stroke-width="4"/>
+    <path d="${body}" fill="none" stroke="${line}" stroke-width="2" ${glow}/>
+    <path d="M60,17 L277,17 L285,25 L285,61 L277,69 L60,69" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="1"/>
+    <path d="${key}" fill="none" stroke="${line2}" stroke-width="1" opacity=".75"/>
+    <circle cx="280" cy="30" r="1.8" fill="${line2}"/><circle cx="280" cy="56" r="1.8" fill="${line2}"/>
+    <!-- octagonal stone shield -->
+    <path d="${oct(36, 43, 31)}" fill="${INK}"/>
+    <path d="${oct(36, 43, 29)}" fill="url(#${id}s)" stroke="${line2}" stroke-width="1.6" ${glow}/>
+    <path d="${oct(36, 43, 22)}" fill="none" stroke="${BR}" stroke-width="1"/>
+    <path d="M36,16 l4,6 h-8 Z M36,70 l4,-6 h-8 Z M9,43 l6,4 v-8 Z M63,43 l-6,4 v-8 Z" fill="${line2}"/>
+    <circle cx="17" cy="24" r="1.6" fill="${line2}"/><circle cx="55" cy="24" r="1.6" fill="${line2}"/>
+    <circle cx="17" cy="62" r="1.6" fill="${line2}"/><circle cx="55" cy="62" r="1.6" fill="${line2}"/>
+  </svg>`;
+}
+function dwUnit(o) {
+  const m = o.mirror;
+  const side = (px) => m ? `right:${px}px` : `left:${px}px`;
+  const fillSide = m ? "right:0" : "left:0";
+  return `<div><div class="cap">${o.cap}</div><div class="unit">
+    ${dwFrame(m, o.combat)}
+    <div class="lvl" style="${side(14)};top:21px;width:44px;height:44px">${o.lvl}${o.elite ? '<span style="position:absolute;top:-4px;color:' + GB + ';font-size:12px">▲</span>' : ""}</div>
+    <div class="name" style="${side(76)};top:27px;width:196px;${m ? "text-align:right;" : ""}color:${o.color || "var(--text)"}">${o.name}</div>
+    <div class="bar" style="${side(74)};top:46px;width:204px;height:18px"><div class="fill ${o.fill || "fm"}" style="${fillSide};width:${o.m}%"></div><div class="num">${o.num ?? ""}</div></div>
+    <div class="bar p" style="${side(74)};top:66px;width:204px;height:4px;display:${o.p === null ? "none" : "block"}"><div class="fill fp" style="${fillSide};width:${o.p}%"></div></div>
+    ${o.low ? `<div style="position:absolute;${side(66)};top:47px;width:4px;height:16px;background:var(--morale-low)"></div>` : ""}
+  </div>${o.res || ""}</div>`;
+}
+function dwRes(content, combat) {
+  const line = combat ? GB : BR;
+  return `<div class="res"><svg viewBox="0 0 292 34" width="292" height="34">
+    <path d="M58,3 L280,3 L288,11 L288,23 L280,31 L58,31 L50,23 L50,11 Z" fill="#1d1711" stroke="${INK}" stroke-width="3"/>
+    <path d="M58,3 L280,3 L288,11 L288,23 L280,31 L58,31 L50,23 L50,11 Z" fill="none" stroke="${line}" stroke-width="1.5"/>
+  </svg><div class="row">${content}</div></div>`;
+}
+
+const guardRes = '<div class="slot b on">B</div><div class="slot p">P</div><div class="slot e">E</div><div class="stance">Overpower</div>';
+const champRes = '<div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="stance">Fervour</div>';
+
+function units(kind, unit, res) {
+  const snow = [
+    unit({ cap: "Player, out of combat", lvl: 42, name: "Skjoldrin", m: 82, num: "5,120 / 6,240", p: 64, res: res(guardRes, false) }),
+    unit({ cap: "Player, in combat (gold line + glow)", lvl: 42, name: "Skjoldrin", m: 55, num: "3,430 / 6,240", p: 30, combat: true, res: res(champRes, true) }),
+    unit({ cap: "Player, low morale", lvl: 42, name: "Skjoldrin", m: 18, fill: "flow", num: "1,120 / 6,240", p: 12, combat: true, low: true }),
+    unit({ cap: "Player, dead", lvl: 42, name: "Skjoldrin", color: "var(--text-muted)", m: 100, fill: "fdead", num: "Dead", p: 0 }),
+  ];
+  const dark = [
+    unit({ cap: "Target, hostile, mirrored", mirror: true, lvl: 44, name: "Orc-chieftain", color: "var(--hostile)", m: 47, num: "47%", p: 80, combat: true }),
+    unit({ cap: "Target, elite", mirror: true, elite: true, lvl: 45, name: "Grodbog the Vile", color: "var(--hostile)", m: 91, num: "91%", p: 100 }),
+    unit({ cap: "Target, neutral NPC", mirror: true, lvl: 50, name: "Gandalf", color: "var(--neutral)", m: 100, num: "", p: 100 }),
+  ];
+  document.getElementById(kind + "-snow").innerHTML = snow.join("");
+  document.getElementById(kind + "-dark").innerHTML = dark.join("");
+}
+units("elf", elfUnit, elfRes);
+units("dw", dwUnit, dwRes);
+
+/* ---------- action bars ---------- */
+const ic = ["i1", "i2", "i5", "i3", "i4", "i6"];
+function slots(x0, pitch, cls) {
+  return ic.map((c, n) => `<div class="qs ${n === 1 ? "cd" : ""} ${n === 2 ? "proc" : ""}" style="left:${x0 + n * pitch}px"><i class="${c}"></i><b>${n + 1}</b>${n === 1 ? "<em>7</em>" : ""}</div>`).join("");
+}
+function elfBar() {
+  const w = 300;
+  return `<div><div class="cap">Plugin action bar</div><div class="ab" style="width:${w}px">
+    <svg viewBox="0 0 ${w} 60" width="${w}" height="60">
+      <path d="M20,8 L280,8 C292,8 298,22 300,30 C298,38 292,52 280,52 L20,52 C8,52 2,38 0,30 C2,22 8,8 20,8 Z" fill="#1d1711" stroke="${INK}" stroke-width="3"/>
+      <path d="M20,8 L280,8 C292,8 298,22 300,30 C298,38 292,52 280,52 L20,52 C8,52 2,38 0,30 C2,22 8,8 20,8 Z" fill="none" stroke="${GOLD}" stroke-width="1"/>
+      <path d="M150,2 c-5,4 -5,8 0,10 c5,-2 5,-6 0,-10 Z" fill="${GOLD}"/>
+    </svg>${slots(28, 42)}</div></div>`;
+}
+function dwBar() {
+  const w = 300;
+  let key = ""; for (let x = 30; x < 270; x += 12) key += `M${x},13 v-4 h8 v2 h-4 `;
+  return `<div><div class="cap">Plugin action bar</div><div class="ab" style="width:${w}px">
+    <svg viewBox="0 0 ${w} 60" width="${w}" height="60">
+      <path d="M12,4 L288,4 L298,14 L298,46 L288,56 L12,56 L2,46 L2,14 Z" fill="#1d1711" stroke="${INK}" stroke-width="3"/>
+      <path d="M12,4 L288,4 L298,14 L298,46 L288,56 L12,56 L2,46 L2,14 Z" fill="none" stroke="${BR}" stroke-width="2"/>
+      <circle cx="10" cy="30" r="2" fill="${GOLD}"/><circle cx="290" cy="30" r="2" fill="${GOLD}"/>
+    </svg>${slots(26, 42)}</div></div>`;
+}
+
+/* ---------- the game's toolbar (skin), real layout ---------- */
+const tbIcons = ["i1", "i2", "i3", "i4", "i5", "i6", "i3", "i2", "i1", "i4", "", ""];
+const colours = ["#3b5a8a", "#7a5a2a", "#8a3a2a", "#4a6a3a", "#6a4a7a", "#8a7a3a", "#5a5a5a"];
+function rounds() {
+  let s = "";
+  [44, 74, 104, 134, 164, 194, 224].forEach((x, i) => s += `<div class="round" style="left:${x}px;background:radial-gradient(circle at 40% 35%, #ddd, ${colours[i]} 55%, #111)"></div>`);
+  [790, 820, 850, 880, 910, 940].forEach((x, i) => s += `<div class="round" style="left:${x}px;background:radial-gradient(circle at 40% 35%, #ddd, ${colours[(i + 3) % 7]} 55%, #111)"></div>`);
+  return s;
+}
+function socks() { return tbIcons.map((c, n) => `<div class="sock" style="left:${323 + 35 * n}px">${c ? `<i class="${c}"></i>` : ""}</div>`).join(""); }
+function elfToolbar() {
+  return `<div><div class="cap">The game's skill bar (skin), 1024 × 90 at the measured layout</div><div class="tb">
+    <svg viewBox="0 0 1024 96" width="1024" height="96">
+      <defs>${grad("etb", "#2c2219", "#1a140e")}</defs>
+      <!-- band with a gentle arch over the skill slots, ending in leaf tips -->
+      <path d="M2,62 C6,48 14,41 30,41 L300,41 C330,41 340,34 360,32 L500,30 C507,22 517,22 524,30 L664,32 C684,34 694,41 724,41 L994,41 C1010,41 1018,48 1022,62 C1018,76 1010,82 994,82 L30,82 C14,82 6,76 2,62 Z"
+        fill="url(#etb)" stroke="${INK}" stroke-width="3"/>
+      <path d="M2,62 C6,48 14,41 30,41 L300,41 C330,41 340,34 360,32 L500,30 C507,22 517,22 524,30 L664,32 C684,34 694,41 724,41 L994,41 C1010,41 1018,48 1022,62 C1018,76 1010,82 994,82 L30,82 C14,82 6,76 2,62 Z"
+        fill="none" stroke="${GOLD}" stroke-width="1.2"/>
+      <!-- leaf crest over the centre -->
+      <path d="M512,6 c-9,7 -9,15 0,20 c9,-5 9,-13 0,-20 Z" fill="${GOLD}" stroke="${INK}" stroke-width="1"/>
+      <path d="M512,9 v15" stroke="${INK}" stroke-width=".8"/>
+      <path d="M498,22 c-8,-1 -12,2 -14,6 c6,1 11,-1 14,-6 Z M526,22 c8,-1 12,2 14,6 c-6,1 -11,-1 -14,-6 Z" fill="${GOLD}"/>
+      <!-- vine dividers between the sections -->
+      <path d="M282,46 c4,10 -4,20 0,32 M742,46 c-4,10 4,20 0,32" stroke="${GOLD}" stroke-width="1" fill="none" opacity=".8"/>
+      <path d="M40,82 L984,82" stroke="${BR}" stroke-width="1"/>
+    </svg>
+    ${rounds()}${socks()}<div class="xp">LEVEL 1 - 0/100</div></div></div>`;
+}
+function dwToolbar() {
+  let key = ""; for (let x = 330; x < 700; x += 14) key += `M${x},40 v-5 h9 v3 h-5 `;
+  return `<div><div class="cap">The game's skill bar (skin), 1024 × 90 at the measured layout</div><div class="tb">
+    <svg viewBox="0 0 1024 96" width="1024" height="96">
+      <defs>${grad("dtb", "#2e241a", "#18130d")}</defs>
+      <path d="M12,41 L300,41 L312,31 L712,31 L724,41 L1012,41 L1022,51 L1022,74 L1012,84 L12,84 L2,74 L2,51 Z" fill="url(#dtb)" stroke="${INK}" stroke-width="3"/>
+      <path d="M12,41 L300,41 L312,31 L712,31 L724,41 L1012,41 L1022,51 L1022,74 L1012,84 L12,84 L2,74 L2,51 Z" fill="none" stroke="${BR}" stroke-width="2"/>
+      <path d="${key}" stroke="${GOLD}" stroke-width="1" fill="none" opacity=".7"/>
+      <!-- keystone: an octagonal shield over the centre -->
+      <path d="M502,6 L522,6 L532,16 L532,26 L522,36 L502,36 L492,26 L492,16 Z" fill="#2e241a" stroke="${GOLD}" stroke-width="1.5"/>
+      <path d="M512,11 l6,10 h-12 Z" fill="${GOLD}"/><circle cx="512" cy="27" r="2" fill="${GOLD}"/>
+      <!-- forged dividers with rivets -->
+      <path d="M296,46 v32 M728,46 v32" stroke="${INK}" stroke-width="3"/><path d="M297,46 v32 M729,46 v32" stroke="${BR}" stroke-width="1"/>
+      <circle cx="297" cy="48" r="2" fill="${GOLD}"/><circle cx="297" cy="76" r="2" fill="${GOLD}"/>
+      <circle cx="729" cy="48" r="2" fill="${GOLD}"/><circle cx="729" cy="76" r="2" fill="${GOLD}"/>
+      <circle cx="12" cy="62" r="2.2" fill="${GOLD}"/><circle cx="1012" cy="62" r="2.2" fill="${GOLD}"/>
+    </svg>
+    ${rounds()}${socks()}<div class="xp">LEVEL 1 - 0/100</div></div></div>`;
+}
+document.getElementById("elf-bars").innerHTML = elfBar() + elfToolbar();
+document.getElementById("dw-bars").innerHTML = dwBar() + dwToolbar();
+</script>
+</body>
+</html>
