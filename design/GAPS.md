@@ -40,7 +40,7 @@ Status on 2026-12-10, after adopting DESIGN.md. ✅ done · 🔧 to build (after
 ## Skin (status after in-game check, 2026-12-10)
 - ✅ Character window reads as one object (banner, level shield, tabs, buttons in our style).
 - ✅ v3.1 checked after a restart: skills-list rows are calm now.
-- ⛔ Quest log text buttons ("Share", "Cancel", "Show History", "Increase Task Limit", "Add Slots") and the blue bands in the skills list stay blue. Every text-button and list piece in the Update 7.2 skinning pack is already redrawn, so these use newer ArtAssetIDs (added after 2012) that no published list has. Closest fix: an asset list from a recently updated community skin, or new IDs found by testing, if one becomes available.
+- 🔧 Quest log text buttons ("Share", "Cancel", "Show History", …) and the blue bands in the skills list stayed blue. Cause: the text-button pieces changed size after Update 7.2 (left 147→20 px, mid 120→1 px), so our old-size images didn't take. Skin v4 uses the current sizes from the Unofficial U50.2 Skinning Pack (4762 IDs, 1943 redrawn); needs a client restart to check.
 - ⛔ LOTRO Store buttons (e.g. "Enhance Character") are kept as the game draws them, deliberately.
 - ⛔ The skin choice is per character: each character must pick "A Modern LOTRO UI" once (Ctrl+O > UI Settings).
 - 🔧 §6 One level of ornament per window, square corners with small corner ornaments; check the generated skin against the squint test once the combat zone is approved.

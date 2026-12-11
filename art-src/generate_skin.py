@@ -2,8 +2,11 @@
 
 Run from the repository root:   python art-src/generate_skin.py
 
-Input: art-src/skin_assets.tsv, the ArtAssetIDs with their sizes from the
-official LOTRO skinning pack (Update 7.2). Only names and sizes are used:
+Input: art-src/skin_assets.tsv, the ArtAssetIDs with their current sizes from
+the community-maintained Unofficial Update 50.2 Skinning Pack. Sizes matter:
+several pieces changed size since the official 7.2 pack (text buttons went from
+147/120 px wide to 20/1 px), and old-size images left them blue in-game.
+Only names, sizes and shape statistics are used:
 every image is drawn from scratch in the plugin's gold/brown style, nothing
 from the pack's art is copied or modified (its license forbids distributing
 it).
@@ -120,10 +123,12 @@ EXTRA = [
     (re.compile(r"^bluebox_(tl|tr|bl|br|t|b|l|r)$", re.I), "edge"),
     (re.compile(r"^bluebox_c$|^blue_50$|statbox", re.I), "panel"),
     (re.compile(r"toggle_button|role_button|^configbutton|iatrackbutton|guild_button_changeview"
-                r"|micro_button|applybutton", re.I), "button"),
+                r"|micro_button|applybutton|^dataid_field_|^collection_emote_field_|^allegiance_join_"
+                r"|^wallet_flyout_button|^wizard_button", re.I), "button"),
     (re.compile(r"^buttonbar$|horizontal_bar|sortbar|basebar|side_bar|topmenu_list_items"
-                r"|permission_(left|right)barend", re.I), "bar"),
-    (re.compile(r"divider_(blue|teal)", re.I), "divider"),
+                r"|permission_(left|right)barend|^collections_header_|^trait_tree_top_bar$|^battle_entry_"
+                r"|^confirmbar_|^hidden_dragbar_", re.I), "bar"),
+    (re.compile(r"divider_(blue|teal)|^line_horizontal_blue$", re.I), "divider"),
 ]
 
 
