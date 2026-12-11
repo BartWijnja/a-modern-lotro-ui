@@ -102,7 +102,8 @@ function Bags:Refresh()
             end
             slot.item = item
             local q = item ~= nil and BagLogic.Quality(item) or nil
-            slot.border:SetBackColor(A.Theme.Color(q and q.color or "barBorder"))
+            -- Empty and plain slots get a bronze rim so the grid stays readable.
+            slot.border:SetBackColor(A.Theme.Color(q and q.color or "pipBorder"))
             -- Search: matching items stay bright, the rest dim.
             Widgets.Try(slot.border, "SetOpacity", BagLogic.Matches(item, self.query) and 1 or 0.25)
         end

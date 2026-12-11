@@ -4,6 +4,13 @@
 
 local A = AModernLotroUI
 
+-- "#RRGGBB" -> { r, g, b, a } (0..1), so the palette can be written exactly
+-- as DESIGN.md §5 lists it.
+local function Hex(s, a)
+    local r, g, b = s:match("^#(%x%x)(%x%x)(%x%x)$")
+    return { tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255, a or 1 }
+end
+
 local Theme = {
     GRID = 4,   -- base spacing unit in pixels; use Theme.Space(n) for n units
     TRIM = 2,   -- gold frame trim thickness (matches art-src/generate_textures.py)
@@ -14,25 +21,42 @@ local Theme = {
 
     defaults = {
         colors = {
-            background = { 0.10, 0.075, 0.05, 0.94 },   -- deep brown (grain texture on top)
-            panel = { 0.16, 0.12, 0.08, 0.94 },         -- dark parchment
-            border = { 0.66, 0.53, 0.30, 1 },           -- gold-bronze trim (bevel texture on top)
-            barBorder = { 0.03, 0.02, 0.015, 1 },       -- dark rim around bars
-            pipBorder = { 0.34, 0.27, 0.16, 1 },        -- quiet rim around empty pips
-            accent = { 0.82, 0.68, 0.36, 1 },           -- gold
-            text = { 0.93, 0.88, 0.76, 1 },
-            textDim = { 0.66, 0.60, 0.50, 1 },
-            morale = { 0.62, 0.09, 0.08, 1 },           -- deep red
-            power = { 0.16, 0.36, 0.76, 1 },            -- blue
-            track = { 0.05, 0.035, 0.025, 0.95 },       -- empty part of a bar
-            highlight = { 1, 1, 1, 0.10 },              -- soft sheen on bar fills
-            shadow = { 0, 0, 0, 1 },                    -- text outline
-            combat = { 0.78, 0.16, 0.12, 1 },           -- frame trim while in combat
-            pipEmpty = { 0.18, 0.14, 0.10, 1 },
-            fervour = { 0.86, 0.42, 0.12, 1 },          -- Champion
-            guardianResponse = { 0.95, 0.80, 0.30, 1 }, -- Guardian block/parry
-            responseGlow = { 0.95, 0.80, 0.30, 0.35 },
-            fervourGlow = { 0.95, 0.55, 0.15, 0.35 },
+            -- Base palette, DESIGN.md §5 (refined Tolkien).
+            background = Hex("#15100B", 0.94),   -- ink-brown: frame backs
+            panel = Hex("#241C14", 0.94),        -- dark walnut: panel surface
+            raised = Hex("#33281D", 0.94),       -- walnut: raised surface / hover
+            border = Hex("#7A5C34"),             -- bronze: borders, separators, frame trim
+            accent = Hex("#B8913A"),             -- old gold: trim, active highlights
+            brightGold = Hex("#E2C06C"),         -- selected, focused
+            parchment = Hex("#D9C8A0"),          -- light surface, used rarely
+            text = Hex("#EDE3CC"),               -- vellum: primary text
+            textDim = Hex("#B3A486"),            -- faded ink: secondary text
+            textMuted = Hex("#7A6E5B"),          -- ash: disabled / muted
+            barBorder = { 0.03, 0.02, 0.015, 1 },-- dark rim around bars
+            pipBorder = Hex("#4A3824"),          -- quiet rim around empty pips and slots
+            track = { 0.05, 0.035, 0.025, 0.95 },-- the "missing" part of a bar
+            highlight = { 1, 1, 1, 0.10 },
+            shadow = { 0, 0, 0, 1 },             -- text outline / drop shadow
+            pipEmpty = Hex("#1E1710"),
+            -- Gameplay colours, DESIGN.md §5. Each has a second cue in the UI.
+            morale = Hex("#A8322D"),
+            moraleLow = Hex("#D8442F"),
+            power = Hex("#3B6EA8"),
+            combat = Hex("#E2C06C"),             -- in combat: thin bright-gold trim (no red, no flashing)
+            fervour = Hex("#D4772B"),            -- Champion ember
+            fervourGlow = Hex("#D4772B", 0.35),
+            blockResponse = Hex("#A9BCCB"),      -- Guardian block (letter B)
+            parryResponse = Hex("#E2C06C"),      -- Guardian parry (letter P)
+            evadeResponse = Hex("#8FB7A0"),      -- Guardian evade (letter E; no API yet)
+            guardianResponse = Hex("#E2C06C"),
+            responseGlow = Hex("#E2C06C", 0.35),
+            friendly = Hex("#6E9C5A"),
+            hostile = Hex("#B23A2E"),
+            neutral = Hex("#C9A93E"),
+            debuffWound = Hex("#B03A2E"),
+            debuffFear = Hex("#8556B0"),
+            debuffPoison = Hex("#5E9A36"),
+            debuffDisease = Hex("#B8962A"),
             -- Item quality rims, close to the game's own quality colours.
             qualityCommon = { 0.70, 0.70, 0.70, 1 },
             qualityUncommon = { 0.95, 0.85, 0.30, 1 },
@@ -50,15 +74,15 @@ local Theme = {
         },
         -- Names of Turbine.UI.Lotro.Font members. Looked up defensively, so a
         -- font missing from the client falls back instead of erroring.
-        -- HUD text is 14 px or larger (readable at a glance); the critical
-        -- numbers (morale) are 16 px. Only the debug log uses 12 px.
+        -- DESIGN.md §4: bar numbers 13-14 px, unit names 14-16 px, titles
+        -- 16-18 px in the display font; nothing below 12 px.
         fonts = {
             title = "TrajanPro16",
-            name = "TrajanPro16",
+            name = "TrajanPro14",
             body = "Verdana14",
-            small = "Verdana14",
-            number = "Verdana16",
-            numberSmall = "Verdana14",
+            small = "Verdana13",
+            number = "Verdana14",
+            numberSmall = "Verdana13",
             mono = "Verdana12",
         },
     },

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Template for the Plugin Compendium manager. tools/package.ps1 -CompendiumId N fills in
+     {ID} (the LoTROInterface file id, assigned after the first upload) and {VERSION}. -->
+<PluginConfig xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Id>{ID}</Id>
+  <Name>AModernLotroUI</Name>
+  <Version>{VERSION}</Version>
+  <Author>BartWijnja</Author>
+  <InfoUrl>http://www.lotrointerface.com/downloads/info{ID}</InfoUrl>
+  <DownloadUrl>http://www.lotrointerface.com/downloads/download{ID}</DownloadUrl>
+  <Descriptors>
+    <descriptor>BartWijnja\AModernLotroUI.plugin</descriptor>
+  </Descriptors>
+  <Dependencies />
+</PluginConfig>

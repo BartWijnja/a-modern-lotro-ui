@@ -1,6 +1,7 @@
 -- English strings (the fallback for every other language).
 AModernLotroUI.Locale.Register("en", {
     LoadedMessage = "A Modern LOTRO UI %s loaded. Type /amlu for help.",
+    LoadFailed = "A Modern LOTRO UI failed to load: %s",
     HelpHeader = "A Modern LOTRO UI %s, commands:",
     HelpDebug = "/amlu debug: show or hide the debug log window",
     HelpVerbose = "/amlu verbose: toggle debug messages in chat",
@@ -111,7 +112,8 @@ AModernLotroUI.Locale.Register("en", {
 -- Action bars (Phase 5)
 AModernLotroUI.Locale.Register("en", {
     ActionBarName = "Action bar %d", TabActionBars = "Action bars", OptActionBars = "Action bars",
-    OptActionBarsHelp = "Drag skills or items onto a slot to place them; they are saved per profile. "
+    OptActionBarsHelp = "Type /amlu unlock to show empty slots, then drag skills or items onto them; "
+        .. "they are saved per profile. "
         .. "LOTRO doesn't let plugin bars have key bindings, so these are used by clicking.",
     OptSlots = "Slots", OptSlotSize = "Slot size", OptSpacing = "Spacing", OptVisibility = "Show",
     VisAlways = "Always", VisCombat = "Only in combat", VisHover = "Only on mouse-over",

@@ -56,13 +56,16 @@ function AuraBar:HideAura(name)
     self:Refresh()
 end
 
-function AuraBar:LayoutSlots(count)
+-- DESIGN.md §8: a cap on icons, with a "+N" indicator for the rest.
+local MORE_W = 28
+
+function AuraBar:LayoutSlots(count, overflow)
     local s = self.settings
     local size, cols = s.iconSize, math.max(1, s.columns)
     local shownCols = math.max(1, math.min(cols, count))
     local rows = math.max(1, math.ceil(count / cols))
-    local T = A.Theme.TRIM
-    s.width = shownCols * size + (shownCols - 1) * GAP + 2 * GAP + 2 * T
+    local T = self.frame.T
+    s.width = shownCols * size + (shownCols - 1) * GAP + 2 * GAP + 2 * T + (overflow > 0 and MORE_W or 0)
     s.height = rows * (size + TIMER_H) + (rows - 1) * GAP + 2 * GAP + 2 * T
     self.frame:ApplySettings(s)
     for i = 1, count do
@@ -82,17 +85,23 @@ function AuraBar:LayoutSlots(count)
         slot.timer:SetPosition(x - 4, y + size)
         slot.timer:SetSize(size + 8, TIMER_H)
     end
+    self.more:SetVisible(overflow > 0)
+    if overflow > 0 then
+        self.more:SetPosition(GAP + shownCols * (size + GAP), GAP)
+        self.more:SetSize(MORE_W, size)
+        self.more:SetText("+" .. string.format("%d", overflow))
+    end
 end
 
 function AuraBar:Refresh()
     if self.frame == nil then return end
     local now = Now()
     local items = AuraFilter.Collect(self.list, self.kind, self.settings, A.Settings.Get().auras, now)
-    local count = math.min(#items, MAX_ICONS)
+    local count = math.min(#items, self.settings.maxIcons or MAX_ICONS, MAX_ICONS)
     for i = #self.slots + 1, count do
         self.slots[i] = NewSlot(self, self.frame.content)
     end
-    self:LayoutSlots(count)
+    self:LayoutSlots(count, #items - count)
     self.timed = false
     for i, slot in ipairs(self.slots) do
         local item = items[i]
@@ -157,7 +166,10 @@ end
 
 function AuraBar:Enable()
     if self.frame ~= nil then return end
-    self.frame = Widgets.Frame(self.name, L[self.title], { interactive = true })
+    -- No container (DESIGN.md §6/§8): icons with outlined timers, like the mockup.
+    self.frame = Widgets.Frame(self.name, L[self.title], { interactive = true, style = "bare" })
+    self.more = Widgets.Label(self.frame.content, "numberSmall", "textDim", "MiddleLeft")
+    self.more:SetVisible(false)
     self.slots = {}
     Callbacks.Add(self.frame.window, "Update", function() self:UpdateTimers() end, self.name)
     local player = Turbine.Gameplay.LocalPlayer.GetInstance()

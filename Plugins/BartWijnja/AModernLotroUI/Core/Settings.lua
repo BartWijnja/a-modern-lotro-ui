@@ -10,7 +10,7 @@
 local A = AModernLotroUI
 
 local Settings = {
-    CURRENT_VERSION = 1,
+    CURRENT_VERSION = 3,
     ACCOUNT_KEY = "AModernLotroUI_Profiles",
     CHARACTER_KEY = "AModernLotroUI_Character",
     store = nil,       -- decoded account data
@@ -35,7 +35,8 @@ Settings.defaults = {
         -- x/y are fractions of the free screen space (see Layout.ToFraction).
         PlayerFrame = {
             enabled = true,
-            x = 0.30, y = 0.72, width = 240, height = 76,
+            -- Combat zone (DESIGN.md §2): left of centre, mirrored by the target.
+            x = 0.40, y = 0.68, width = 240, height = 62,
             scale = 1, opacity = 1,
             fadeIdle = true, idleOpacity = 0.4, -- fade when out of combat at full morale/power
             textFormat = "values",  -- "values", "percent", "both" or "current"
@@ -43,14 +44,14 @@ Settings.defaults = {
         },
         TargetFrame = {
             enabled = true,
-            x = 0.70, y = 0.72, width = 240, height = 76,
+            x = 0.60, y = 0.68, width = 240, height = 62,
             scale = 1, opacity = 1,
-            textFormat = "both",
+            textFormat = "percent", -- DESIGN.md §4: percent on the target
             powerFormat = "percent",
         },
         PartyFrames = {
             enabled = true,
-            x = 0.02, y = 0.30, width = 200, height = 60,
+            x = 0.01, y = 0.38, width = 200, height = 60, -- left side, vertically centred
             scale = 1, opacity = 1,
             showSelf = false,      -- include yourself in the list
             hideInRaid = true,     -- the raid frames take over above 6 members
@@ -58,27 +59,28 @@ Settings.defaults = {
         },
         RaidFrames = {
             enabled = true,
-            x = 0.02, y = 0.55, width = 300, height = 100,
+            x = 0.01, y = 0.38, width = 300, height = 100,
             scale = 1, opacity = 1,
             columns = 6, cellWidth = 96, cellHeight = 36,
             minMembers = 7,        -- show from this many members
         },
         PlayerBuffs = {
-            enabled = true, x = 0.72, y = 0.02, width = 300, height = 60,
-            scale = 1, opacity = 1, iconSize = 32, columns = 10,
+            enabled = true, x = 0.01, y = 0.02, width = 300, height = 60, -- periphery, top left
+            scale = 1, opacity = 1, iconSize = 28, columns = 12, maxIcons = 24, -- DESIGN.md §7: buffs 28 px
             maxMinutes = 0,        -- hide buffs longer than this (0 = show all)
         },
         PlayerDebuffs = {
             enabled = true, x = 0.72, y = 0.12, width = 300, height = 60,
-            scale = 1, opacity = 1, iconSize = 40, columns = 8,
+            scale = 1, opacity = 1, iconSize = 32, columns = 8, maxIcons = 8, -- debuffs on you 32 px
+            anchor = "ClassResources", -- under the player's class box, in the combat zone
         },
         TargetDebuffs = {
             enabled = true, x = 0.70, y = 0.82, width = 300, height = 60,
-            scale = 1, opacity = 1, iconSize = 32, columns = 8,
+            scale = 1, opacity = 1, iconSize = 24, columns = 8, maxIcons = 8, -- target debuffs 24 px
             anchor = "TargetFrame", -- below the target frame
         },
         Cooldowns = {
-            enabled = true, x = 0.45, y = 0.62, width = 200, height = 50,
+            enabled = true, x = 0.5, y = 0.6, width = 200, height = 50,
             scale = 1, opacity = 1, iconSize = 40, columns = 8,
             onlyCooling = true, skills = {},
         },
@@ -92,7 +94,8 @@ Settings.defaults = {
         },
         DefaultUI = {
             enabled = true,
-            hideVitals = false, hideTarget = false, hideParty = false,
+            -- On by default: this UI replaces these windows (they come back on unload).
+            hideVitals = true, hideTarget = true, hideParty = true,
         },
         Options = {
             x = 0.5, y = 0.3, width = 560, height = 600,
@@ -108,16 +111,22 @@ Settings.defaults = {
     },
 }
 
--- Action bars: six bar slots, the first two shown; stacked above the bottom
--- centre of the screen. shortcuts[i] = { type, data } per quickslot.
+-- Action bars: six bar slots, the first two shown; stacked above the game's
+-- own toolbar at the bottom centre. shortcuts[i] = { type, data } per quickslot.
+-- Bars 1 and 2 under the combat frames (DESIGN.md §2), extra bars above them.
+local BAR_Y = { 0.815, 0.865, 0.765, 0.715, 0.665, 0.615 }
+function Settings.ActionBarY(i)
+    return BAR_Y[i] or 0.6
+end
+
 do
     local bars = {}
     for i = 1, 6 do
         bars[i] = {
             enabled = i <= 2,
-            x = 0.5, y = 0.96 - (i - 1) * 0.06,
+            x = 0.5, y = Settings.ActionBarY(i),
             width = 470, height = 44,
-            slots = 12, columns = 12, size = 36, spacing = 2,
+            slots = 12, columns = 12, size = 36, spacing = 4, -- DESIGN.md §7
             visibility = "always", -- "always", "combat" or "hover"
             scale = 1, opacity = 1,
             shortcuts = {},
@@ -128,7 +137,58 @@ end
 
 -- migrations[n] upgrades one profile from version n-1 to version n.
 -- Never remove entries: a player may skip several releases.
-Settings.migrations = {}
+Settings.migrations = {
+    -- v2: hide the game's vitals/target/fellowship windows (this UI replaces
+    -- them), and lift action bars still at their old default spot off the
+    -- game's toolbar.
+    [2] = function(profile)
+        local d = profile.modules and profile.modules.DefaultUI
+        if d ~= nil then
+            d.hideVitals, d.hideTarget, d.hideParty = true, true, true
+        end
+        local ab = profile.modules and profile.modules.ActionBars
+        if ab ~= nil and type(ab.bars) == "table" then
+            for i, bar in pairs(ab.bars) do
+                local oldY = 0.96 - (i - 1) * 0.06
+                if type(bar.y) == "number" and math.abs(bar.y - oldY) < 0.001 then
+                    bar.y = 0.90 - (i - 1) * 0.06
+                end
+            end
+        end
+    end,
+    -- v3: the approved DESIGN.md layout and sizes. Only values still at an
+    -- old default change; anything the player set stays.
+    [3] = function(profile)
+        local m = profile.modules or {}
+        local function Move(name, ox, oy, nx, ny)
+            local s = m[name]
+            if s ~= nil and s.x == ox and s.y == oy then s.x, s.y = nx, ny end
+        end
+        local function Swap(name, key, old, new)
+            local s = m[name]
+            if s ~= nil and s[key] == old then s[key] = new end
+        end
+        Move("PlayerFrame", 0.30, 0.72, 0.40, 0.68)
+        Move("TargetFrame", 0.70, 0.72, 0.60, 0.68)
+        Move("PartyFrames", 0.02, 0.30, 0.01, 0.38)
+        Move("RaidFrames", 0.02, 0.55, 0.01, 0.38)
+        Move("PlayerBuffs", 0.72, 0.02, 0.01, 0.02)
+        Move("Cooldowns", 0.45, 0.62, 0.5, 0.6)
+        Swap("TargetFrame", "textFormat", "both", "percent")
+        Swap("PlayerBuffs", "iconSize", 32, 28)
+        Swap("PlayerDebuffs", "iconSize", 40, 32)
+        Swap("TargetDebuffs", "iconSize", 32, 24)
+        local ab = m.ActionBars
+        if ab ~= nil and type(ab.bars) == "table" then
+            for i, bar in pairs(ab.bars) do
+                if type(bar.y) == "number" and math.abs(bar.y - (0.90 - (i - 1) * 0.06)) < 0.001 then
+                    bar.y = Settings.ActionBarY(i)
+                end
+                if bar.spacing == 2 then bar.spacing = 4 end
+            end
+        end
+    end,
+}
 
 -- Storage backend; replaced by a fake in the offline tests.
 Settings.storage = {

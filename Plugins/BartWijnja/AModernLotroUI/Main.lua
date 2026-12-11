@@ -10,7 +10,7 @@ import "Turbine.UI.Lotro"
 -- The plugin's single global namespace. Recreated on every load so a reload
 -- never sees stale state from a previous run.
 AModernLotroUI = {
-    VERSION = "0.7.0",
+    VERSION = "0.8.0",
     Modules = {},
 }
 
@@ -121,7 +121,10 @@ if plugin ~= nil then
     A.Callbacks.Add(plugin, "Load", function()
         local ok, err = pcall(Startup)
         if not ok then
-            Turbine.Shell.WriteLine("<rgb=#FF6060>A Modern LOTRO UI failed to load: " .. tostring(err) .. "</rgb>")
+            -- Localized if the string tables loaded; English otherwise.
+            local okText, text = pcall(A.L.Format, "LoadFailed", tostring(err))
+            if not okText then text = "A Modern LOTRO UI failed to load: " .. tostring(err) end
+            Turbine.Shell.WriteLine("<rgb=#FF6060>" .. text .. "</rgb>")
             Log.Error("Main", "startup failed: " .. tostring(err))
         end
     end, "Main")

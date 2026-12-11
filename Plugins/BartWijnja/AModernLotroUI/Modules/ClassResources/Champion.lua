@@ -10,7 +10,7 @@ local Call = A.SafeCall
 local Stance = A.ClassResources.Stance
 
 local PAD = 4
-local PIP = 16
+local PIP = 14
 local MAX_FERVOUR = 5
 
 local Champion = {}
@@ -24,8 +24,8 @@ function Champion.New(parent, attrs, width, owner)
     -- The glow is created first so it sits behind the pips.
     self.glow = Widgets.Box(parent, "fervourGlow")
     self.glow:SetVisible(false)
-    self.flash = Widgets.Flash(self.glow, "fervourGlow", A.Theme.colors.fervourGlow[4])
-    self.pips = Widgets.Pips(parent, MAX_FERVOUR, "fervour")
+    -- DESIGN.md §8: empty pips are outlined, filled ones solid ember.
+    self.pips = Widgets.Pips(parent, MAX_FERVOUR, "fervour", { outline = true })
     local pipsW = self.pips:SetBounds(PAD, PAD, PIP, PAD)
     self.glow:SetPosition(PAD - 2, PAD - 2)
     self.glow:SetSize(pipsW + 4, PIP + 4)
@@ -43,11 +43,8 @@ end
 function Champion:Refresh()
     local f = Call(self.attrs, "GetFervor")
     if type(f) == "number" then
-        local full = f >= MAX_FERVOUR
-        if full and self.fervour < MAX_FERVOUR then
-            self.flash:Start(Turbine.Engine.GetGameTime())
-        end
-        self.glow:SetVisible(full)
+        -- Full fervour: a steady subtle glow, not a flash (DESIGN.md §8).
+        self.glow:SetVisible(f >= MAX_FERVOUR)
         self.fervour = f
         self.pips:SetFilled(f)
     end
@@ -64,12 +61,11 @@ function Champion:IsActive()
     return self.fervour > 0
 end
 
-function Champion:IsAnimating()
-    return self.flash:IsRunning()
+function Champion.IsAnimating()
+    return false
 end
 
-function Champion:Animate(now)
-    self.flash:Step(now)
+function Champion.Animate()
 end
 
 function Champion:Subscribe(onChange)

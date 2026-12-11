@@ -1,6 +1,7 @@
 -- French strings. Missing keys fall back to English.
 -- TODO(localization): have a native speaker review before v1.0.0.
 AModernLotroUI.Locale.Register("fr", {
+    LoadFailed = "A Modern LOTRO UI n'a pas pu être chargé : %s",
     LoadedMessage = "A Modern LOTRO UI %s chargé. Tapez /amlu pour l'aide.",
     HelpHeader = "A Modern LOTRO UI %s, commandes :",
     HelpDebug = "/amlu debug : afficher ou masquer la fenêtre du journal de débogage",
@@ -115,7 +116,9 @@ AModernLotroUI.Locale.Register("fr", {
 -- Barres d'action (Phase 5)
 AModernLotroUI.Locale.Register("fr", {
     ActionBarName = "Barre d'action %d", TabActionBars = "Barres", OptActionBars = "Barres d'action",
-    OptActionBarsHelp = "Glissez des compétences ou objets sur un emplacement ; ils sont enregistrés par profil. "
+    OptActionBarsHelp = "Tapez /amlu unlock pour afficher les emplacements vides, "
+        .. "puis glissez-y des compétences ou objets ; "
+        .. "ils sont enregistrés par profil. "
         .. "LOTRO ne permet pas de raccourcis clavier pour les barres de plugin : utilisez-les en cliquant.",
     OptSlots = "Emplacements", OptSlotSize = "Taille", OptSpacing = "Espacement", OptVisibility = "Afficher",
     VisAlways = "Toujours", VisCombat = "En combat seulement", VisHover = "Au survol seulement",

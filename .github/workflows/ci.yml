@@ -1,0 +1,20 @@
+name: CI
+
+# Lint and offline tests (Lua 5.1) on every push and pull request.
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1 and luacheck
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1 lua-check
+      - name: Generate the skin (the tests check its SkinDefinition.xml)
+        run: python3 art-src/generate_skin.py
+      - name: Offline tests
+        run: lua5.1 tests/run.lua
+      - name: Luacheck
+        run: luacheck -q .

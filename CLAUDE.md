@@ -2,6 +2,8 @@
 
 This file is the single source of truth for this repository. Read it fully before writing code, and keep it up to date as decisions are made (add them to **Decision log** at the bottom).
 
+**Read [DESIGN.md](DESIGN.md) too.** It sets how everything must look and feel: layout zones, information tiers, the color palette, spacing, components, motion, and the mock-first process with its review checklist. Where DESIGN.md and the visual notes in §1 below differ, DESIGN.md wins.
+
 - **Repo:** `BartWijnja/a-modern-lotro-ui`
 - **Author (in plugin metadata):** BartWijnja
 - **Display name:** A Modern LOTRO UI
@@ -211,7 +213,7 @@ In-game testing is primary, but keep fast offline checks for pure logic:
 
 ## 9. Open decisions (ask the author when they become relevant)
 
-- **License:** MIT suggested for a public plugin; confirm before the first public release.
+- **License:** *Decided 2026-12-10:* MIT (see Decision log).
 - **Art:** all textures must be original, made for this project (no ripped game art, no other plugins' assets without permission). *Decided 2026-12-10:* generated procedurally by `art-src/generate_textures.py` (see Decision log).
 - **Minimap, chat and quest tracker:** out of scope for now; ask before adding.
 
@@ -289,6 +291,45 @@ Add to this list as you go; remove items once confirmed and move the answer into
 - 2026-12-10 — Visual direction confirmed after seeing the textured frames in-game: keep the gold/brown Tolkien look (the author sees it as "ElvUI-like, but gold and brown"). No flat/ElvUI theme variant.
 - 2026-12-10 — Phase 2: options are declarative. `Core/Options.lua` holds tabs of rows, each with a scope, module, key and an `apply` mode. `Modules/Options/Schema.lua` and `ProfilesTab.lua` describe the tabs, and `Widgets/OptionRows*.lua` draw them. `Core/ModuleManager.lua` starts, stops, applies and rebuilds modules for both Main and the options window. Colour, font and language changes recreate all frames, because controls take their colours when they are created; while a slider is dragged this is batched to at most 4 rebuilds a second. Destructive buttons confirm with a second click within 5 s, inside the window.
 - 2026-12-10 — Phase 2 confirmed in-game by the author: sliders, checkboxes, colours, profiles, the dropdown, the idle fade and the combat marker all work. The author then decided to build phases 3–8 back to back and test everything at the end. This overrides "don't start the next phase until the current one is confirmed" in §4 for this run. Each phase still gets its own branch, stacked on the previous one, with a PR.
+- 2026-12-10 — Phase 8:
+  - `tools/package.ps1` builds `dist/AModernLotroUI-vX.Y.Z.zip` with .NET `ZipFile` using forward-slash entry names; Windows PowerShell 5.1's `Compress-Archive` writes backslashes.
+  - The zip contains `Plugins/BartWijnja/...` and `ui/skins/AModernLotroUI/...`. With `-CompendiumId`, it also includes a `.plugincompendium` built from `tools/AModernLotroUI.plugincompendium.template`.
+  - The plugin icon is generated (`Resources/icon.tga`) and set via `<Image>`.
+  - CI (`.github/workflows/ci.yml`) runs luacheck and the offline tests on Ubuntu.
+  - The version stays at 0.8.0 until the in-game test plan (`tests/manual/phase-8.md`) passes. Then it becomes 1.0.0.
+- 2026-12-10 — License: MIT, chosen by the author. `LICENSE` sits at the repository root with "Copyright (c) 2026 BartWijnja" (the author handle from the plugin metadata). `package.ps1` ships it as `Plugins/BartWijnja/AModernLotroUI/LICENSE.txt`, so it doesn't land loose in the player's LOTRO folder.
+- 2026-12-10 — Tested in-game by Claude via computer use (Guardian level 1, English client, v0.8.0):
+  - Load and unload are clean; nothing errors in the log.
+  - `LotroUI.SetEnabled(Vitals, false)` hides the game's vitals.
+  - The target frame works on NPCs. A target without max morale now shows no numbers.
+  - The options window shows all tabs on two rows.
+  - The bag window and wallet hint work.
+  - Unlock and drag work, and the attached class box follows the player frame.
+  - Action bars: a skill dragged from the skills panel lands on a plugin quickslot (native tooltip) and survives a reload, so `DragDrop`/`ShortcutChanged` and `Lotro.Shortcut(type, data)` restore work.
+  - Quirk: a plain Control created *before* a Quickslot still drew over it, so z-order is set explicitly (well 0, quickslot 10).
+- 2026-12-10 — Full skin v1 (1174 rectangles, including shaped art) looked bad in-game. Round portraits, vitals and the toolbar became flat blocks. Skin v2 only redraws elements whose official image is at least 90% opaque (75% for tabs and buttons); `art-src/skin_assets.tsv` has an "opaque" column (a shape check only, no art used). It skips all vitals art, since the plugin hides those windows, and draws the toolbar as a subtle fading wash instead of a slab: 490 elements. Settings migration v2 hides the game's vitals/target/fellowship by default and lifts action bars that sit at the old default spot above the game toolbar.
+- 2026-12-10 — Combat zone built from the approved mockup (`design/mockups/combat-zone.html`).
+  - Frame styles: `window` (shadow, bevel, grain), `plain` (combat frames: 1 px bronze trim, bright gold in combat) and `bare` (aura and action bars: no container).
+  - Unit frames: name/level, morale 20 px, power 8 px without text, the target mirrored, low morale (colour, rim and marker) and dead (grey, "Dead").
+  - Guardian B/P/E slots, with E dimmed because there's no evade API. Champion pips are outlined, with a steady glow when full.
+  - Auras 28/32/24 px with "+N" overflow; debuffs on you are attached under the class box.
+  - Action bars use 4 px spacing. Empty slots are hidden completely outside unlock mode, because the game draws its own grey empty-quickslot art.
+  - Bars have no textures. Settings migration v3 moves anything still at an old default to the DESIGN.md §2 layout.
+- 2026-12-10 — Skin v3 ("one designed object"): game chrome is redrawn in our style with square corners, or neutralized. Neutralized means ornaments, glows and banners, plus chrome whose official image has under 15% *coverage*. Coverage counts any visible pixel, so translucent chat backgrounds count as covered. Functional pieces (buttons, toggles, slots, sliders, tabs) are never neutralized. Vitals art is skipped and the toolbar is a wash. The result is 1125 elements; `art-src/skin_assets.tsv` has opaque and covered columns.
+- 2026-12-10 — Skin facts found in-game:
+  - The *Current User Skin* option is per character (Skjoldrin had "None"). Selecting the skin there applies it at once.
+  - Changed skin images only show after a client restart; re-selecting the skin doesn't reload them.
+  - Plugin auto-load is also per character.
+  - Skin v3 makes the character window coherent: the blue "Character" banner and level shield are gone.
+  - Still blue: the quest log's text buttons, the skills list dividers, and the LOTRO Store "Enhance Character" button. The store button is left as it is on purpose (mtx), so store functions stay recognizable.
+  - Skin v3.1 adds the chrome that the name rules missed. It was found by listing unmapped official images that are predominantly blue (an average-colour statistic, no pixels used): `bluebox_*`, toggle, role and config buttons, button bars and blue dividers. List selections are calmer (10% / 32% gold). Result: 1230 elements.
+- 2026-12-11 — Skin v4: `art-src/skin_assets.tsv` now comes from the community-maintained *Unofficial Update 50.2 Skinning Pack* (lunarwtr, LoTROInterface file 1204), downloaded with the author's permission and used only for names, sizes and shape/colour statistics. It lists 4762 IDs (the 7.2 pack had 2823), and 135 IDs changed size since 7.2. Among them are the text buttons (left 147→20 px, mid 120→1 px), whose old-size images were why the quest log buttons stayed blue. Result: 1943 elements redrawn. When a new game update changes the UI, refresh the list from the newest pack.
+- 2026-12-11 — Skin art v5, after the author found the skin flat, basic and still partly blue:
+  - Drawing moved to `art-src/skin_art.py` and follows DESIGN.md §5–6: bronze lines, gold only for active/primary elements and window corner ornaments, depth from shadows and bevels, gradients ≤8%.
+  - Roles come from the U50.2 pack's `SkinData.json` (which UI element uses which ArtAssetID). It is used for structure only. The window frame is `box_silver_*`/`box_gold_*`, inner boxes are `innershadow_*`/`panel_border`/`black_translucent`, the title plaque is `base_box_titlebar_*`, the toolbar is `letterbox_bottom`, and quickslots are `quickslot_single_background`.
+  - Measured shapes (row/column coverage only): the toolbar band sits at rows 35–75 of 90, the title plaque at rows 13–36 of 42, and the bag grid is 5×4 cells of 32 px at a 35 px pitch.
+  - The blue text-button glow is `buynow_button_highight_*`.
+  - LOTRO Store buttons are now redrawn too (gold primary edge). This reverses the earlier "leave store buttons blue" choice, because the author wants no LOTRO blue left.
 - 2026-12-10 — Phase 7: the game's vitals, target and fellowship windows are hidden through `LotroUI.SetEnabled` by a `DefaultUI` module. Each is a separate option, off by default, and all are restored on disable/unload. The skin is generated by `art-src/generate_skin.py` from the documented 2007 ArtAssetID dictionary (LoTROInterface "Custom UI Skinning", page 2). It only redraws window panels, borders and title bars at their listed sizes; the dictionary has no vitals, target or quickslot IDs, and none were guessed. The skin's TGAs (~9 MB) are git-ignored; `deploy.ps1` and `package.ps1` generate them, and only `SkinDefinition.xml` is committed.
 - 2026-12-10 — In-game, `Turbine.UI.ContextMenu` opened, but clicking a `MenuItem` didn't select anything (the handler was assigned with `item.Click = fn`). Choice rows now use our own dropdown, `Widgets/Dropdown.lua`: a top-level Window with Label rows, MouseClick and hover. It closes on a pick, on Escape, or on `Deactivated` (ignored in the first 0.3 s after opening). Don't use ContextMenu.
 - 2026-12-10 — Look-and-feel pass, at the author's request, using the "game-ui-design" skill's reference files as guidance (github.com/omer-metin/skills-for-antigravity, `skills/game-ui-design/references/*.md`, read only, not installed). Applied the parts that fit a PC MMO HUD:

@@ -14,10 +14,10 @@ A.AuraFilter = AuraFilter
 -- Debuff category -> theme colour key and a one-letter tag (so the category
 -- is readable without relying on colour).
 AuraFilter.CATEGORY = {
-    Wound = { color = "conRed", tag = "W" },
-    Disease = { color = "conGreen", tag = "D" },
-    Poison = { color = "conPurple", tag = "P" },
-    Fear = { color = "conBlue", tag = "F" },
+    Wound = { color = "debuffWound", tag = "W" },
+    Disease = { color = "debuffDisease", tag = "D" },
+    Poison = { color = "debuffPoison", tag = "P" },
+    Fear = { color = "debuffFear", tag = "F" },
     Corruption = { color = "conOrange", tag = "C" },
 }
 

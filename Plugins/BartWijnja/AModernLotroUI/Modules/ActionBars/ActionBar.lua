@@ -40,16 +40,28 @@ end
 
 function ActionBar.New(index, title)
     local self = setmetatable({ index = index, name = "ActionBar" .. index, slots = {} }, ActionBar)
-    self.frame = Widgets.Frame(self.name, title, { interactive = true })
+    -- No container (DESIGN.md §8): just the buttons.
+    self.frame = Widgets.Frame(self.name, title, { interactive = true, style = "bare" })
+    -- Empty slots are invisible, except in unlock mode where they show as
+    -- faint outlines to drop skills onto (DESIGN.md §8).
+    self.frame.onUnlockChanged = function() self:UpdateWells() end
     Callbacks.Add(self.frame.window, "Update", function() self:OnUpdate() end, self.name)
     return self
 end
 
 function ActionBar:NewSlot(i)
+    -- A bronze-rimmed well behind each quickslot, so empty slots stay visible.
+    -- Created first so the quickslot draws on top of it.
+    local well = Widgets.Box(self.frame.content, "pipBorder")
+    local wellInner = Widgets.Box(well, "track")
     local qs = Turbine.UI.Lotro.Quickslot()
     qs:SetParent(self.frame.content)
+    -- In-game the well covered the quickslot despite being created first, so
+    -- the stacking order is set explicitly.
+    Widgets.Try(well, "SetZOrder", 0)
+    Widgets.Try(qs, "SetZOrder", 10)
     Widgets.Try(qs, "SetAllowDrop", true)
-    local slot = { quickslot = qs }
+    local slot = { quickslot = qs, well = well, wellInner = wellInner }
     -- A skill/item dropped on the slot: take its shortcut (the native slot may
     -- also do this itself; then ShortcutChanged saves it either way).
     Callbacks.Add(qs, "DragDrop", function(_, args)
@@ -69,15 +81,16 @@ function ActionBar:Save(i)
     if slot == nil or self.restoring then return end
     self.settings.shortcuts = self.settings.shortcuts or {}
     self.settings.shortcuts[i] = ActionBar.FromShortcut(Call(slot.quickslot, "GetShortcut"))
+    self:UpdateWells()
 end
 
 function ActionBar:Apply(settings)
     self.settings = settings
     local count = math.max(1, math.min(settings.slots or 12, 48))
     local cols = math.max(1, math.min(settings.columns or count, count))
-    local size, gap = settings.size or 36, settings.spacing or 2
+    local size, gap = settings.size or 36, settings.spacing or 4
     local rows = math.ceil(count / cols)
-    local T = A.Theme.TRIM
+    local T = self.frame.T
     settings.width = cols * size + (cols - 1) * gap + 2 * gap + 2 * T
     settings.height = rows * size + (rows - 1) * gap + 2 * gap + 2 * T
     self.frame:ApplySettings(settings)
@@ -91,7 +104,13 @@ function ActionBar:Apply(settings)
                 self.slots[i] = slot
             end
             local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
-            slot.quickslot:SetPosition(gap + c * (size + gap), gap + r * (size + gap))
+            local x, y = gap + c * (size + gap), gap + r * (size + gap)
+            slot.well:SetPosition(x, y)
+            slot.well:SetSize(size, size)
+            slot.well:SetVisible(true)
+            slot.wellInner:SetPosition(1, 1)
+            slot.wellInner:SetSize(size - 2, size - 2)
+            slot.quickslot:SetPosition(x, y)
             slot.quickslot:SetSize(size, size)
             slot.quickslot:SetVisible(true)
             local sc = ActionBar.ToShortcut(settings.shortcuts and settings.shortcuts[i])
@@ -103,10 +122,26 @@ function ActionBar:Apply(settings)
             end
         elseif slot ~= nil then
             slot.quickslot:SetVisible(false)
+            slot.well:SetVisible(false)
         end
     end
     self.restoring = false
+    self:UpdateWells()
     self:UpdateVisibility()
+end
+
+-- Empty slots disappear completely outside unlock mode: the game draws its own
+-- grey "empty quickslot" art, which a well can't cover (seen in-game). In
+-- unlock mode every slot shows, so skills can be dropped onto empty ones.
+function ActionBar:UpdateWells()
+    local unlocked = self.frame.unlocked
+    local count = math.max(1, math.min(self.settings.slots or 12, 48))
+    for i, slot in ipairs(self.slots) do
+        local filled = self.settings.shortcuts ~= nil and self.settings.shortcuts[i] ~= nil
+        local show = i <= count and (unlocked or filled)
+        slot.quickslot:SetVisible(show)
+        slot.well:SetVisible(show)
+    end
 end
 
 function ActionBar:SetInCombat(inCombat)

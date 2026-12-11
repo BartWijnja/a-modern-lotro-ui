@@ -19,20 +19,45 @@ local function SetOption(A, key, value)
     end
 end
 
-function tests.nothing_hidden_by_default(T)
+function tests.replaced_windows_hidden_by_default(T)
     local state = Setup()
     Fake.LoadPlugin()
-    T.eq(next(state.ui), nil, "no game windows touched")
+    T.eq(state.ui.V, false, "vitals hidden")
+    T.eq(state.ui.T, false, "target hidden")
+    T.eq(state.ui.P, false, "fellowship hidden")
+    T.eq(state.ui[1], nil, "bags untouched by default")
+end
+
+function tests.migration_v2_hides_and_lifts_bars(T)
+    local state = Setup()
+    -- A version 1 profile: windows shown, bar 1 at the old default spot, bar 2 moved by the player.
+    local A = Fake.LoadPlugin()
+    local p = A.Settings.Get()
+    p.modules.DefaultUI.hideVitals = false
+    p.modules.ActionBars.bars[1].y = 0.96
+    p.modules.ActionBars.bars[2].y = 0.5
+    A.Settings.store.version = 1
+    A.Settings.Save()
+    Fake.Fire(plugin, "Unload")
+    local data = state.data
+    state = Setup()
+    for k, v in pairs(data) do state.data[k] = v end
+    A = Fake.LoadPlugin()
+    p = A.Settings.Get()
+    T.eq(p.modules.DefaultUI.hideVitals, true)
+    T.eq(p.modules.ActionBars.bars[1].y, 0.815, "v2 then v3: from the old default to the combat-zone layout")
+    T.eq(p.modules.ActionBars.bars[2].y, 0.5, "moved bar kept")
+    T.eq(A.Settings.store.version, 3)
+    T.eq(p.modules.ActionBars.bars[1].spacing, 4)
 end
 
 function tests.hide_and_restore(T)
     local state = Setup()
     local A = Fake.LoadPlugin()
-    SetOption(A, "hideVitals", true)
-    SetOption(A, "hideTarget", true)
+    SetOption(A, "hideParty", false)
+    T.eq(state.ui.P, true, "fellowship back")
     T.eq(state.ui.V, false)
     T.eq(state.ui.T, false)
-    T.eq(state.ui.P, nil, "fellowship untouched")
     SetOption(A, "hideTarget", false)
     T.eq(state.ui.T, true, "target window back")
     Fake.Fire(plugin, "Unload")

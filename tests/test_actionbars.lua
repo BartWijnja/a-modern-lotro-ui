@@ -41,7 +41,7 @@ function tests.two_bars_by_default(T)
     T.eq(ab.bars[3], nil)
     T.eq(#Slots(ab.bars[1]), 12)
     local s = A.Settings.Get().modules.ActionBars.bars[1]
-    T.eq(s.width, 12 * 36 + 11 * 2 + 4 + 2 * A.Theme.TRIM)
+    T.eq(s.width, 12 * 36 + 11 * 4 + 2 * 4, "36 px slots, 4 px spacing, no container")
     T.ok(ab.bars[1].frame.window:IsVisible())
     NoErrors(T, A)
 end
@@ -94,8 +94,9 @@ function tests.options_resize_enable_and_clear(T)
     A.Options.Set(Find(1, "OptColumns"), 4)
     local ab = A.Modules.ActionBars
     T.eq(ab.bars[1].slots[9].quickslot:IsVisible(), false, "slot 9 hidden with 8 slots")
+    T.eq(ab.bars[1].slots[2].quickslot:IsVisible(), false, "empty slot hidden while locked")
     local s = A.Settings.Get().modules.ActionBars.bars[1]
-    T.eq(s.height, 2 * 36 + 2 + 4 + 2 * A.Theme.TRIM, "two rows of four")
+    T.eq(s.height, 2 * 36 + 4 + 2 * 4, "two rows of four")
 
     A.Options.Set(Find(3, "OptEnabled"), true)
     T.ok(ab.bars[3] ~= nil, "bar 3 created")
@@ -140,7 +141,19 @@ function tests.reset_positions_includes_bars(T)
     cfg.x, cfg.y = 0.1, 0.1
     state.commands["amlu;modernui"]:Execute("amlu", "reset confirm")
     T.eq(cfg.x, 0.5)
-    T.eq(cfg.y, 0.96 - 0.06)
+    T.eq(cfg.y, 0.865, "bar 2 under bar 1, below the combat frames")
+end
+
+function tests.empty_slots_show_only_when_unlocked(T)
+    local state = Install()
+    local A = Fake.LoadPlugin()
+    local bar = A.Modules.ActionBars.bars[1]
+    T.eq(bar.slots[2].well:IsVisible(), false, "empty slot invisible")
+    state.commands["amlu;modernui"]:Execute("amlu", "unlock")
+    T.eq(bar.slots[2].well:IsVisible(), true, "outline while unlocked")
+    T.eq(bar.slots[2].quickslot:IsVisible(), true, "droppable while unlocked")
+    state.commands["amlu;modernui"]:Execute("amlu", "lock")
+    T.eq(bar.slots[2].well:IsVisible(), false)
 end
 
 return tests

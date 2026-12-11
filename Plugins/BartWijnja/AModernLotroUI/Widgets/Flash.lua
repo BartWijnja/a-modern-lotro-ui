@@ -1,19 +1,21 @@
--- A short "ready!" flash on a glow box: full brightness, easing back to its
--- resting alpha in DURATION seconds. Kept under 300 ms: long UI animations
--- distract and can cause motion discomfort. Driven by the owner's Update
+-- A short "ready!" pop-in on a glow box: full brightness, easing back to its
+-- resting alpha in DURATION seconds. 150 ms, as DESIGN.md §8/§9 asks for small
+-- state changes; long UI animations distract. Driven by the owner's Update
 -- handler only while running (Step returns false when done).
 
 local A = AModernLotroUI
 local Widgets = A.Widgets
 local Theme = A.Theme
 
-local DURATION = 0.25
+local DURATION = 0.15
 
 local Flash = {}
 Flash.__index = Flash
 
-function Widgets.Flash(box, colorName, restAlpha)
-    return setmetatable({ box = box, colorName = colorName, rest = restAlpha }, Flash)
+-- fromAlpha (default 1): where the animation starts. 1 = a flash that settles
+-- down to restAlpha; below restAlpha = a pop-in that settles up to it.
+function Widgets.Flash(box, colorName, restAlpha, fromAlpha)
+    return setmetatable({ box = box, colorName = colorName, rest = restAlpha, from = fromAlpha or 1 }, Flash)
 end
 
 local function Paint(self, alpha)
@@ -24,7 +26,7 @@ end
 
 function Flash:Start(now)
     self.startedAt = now
-    Paint(self, 1)
+    Paint(self, self.from)
 end
 
 function Flash:IsRunning()
@@ -39,6 +41,6 @@ function Flash:Step(now)
         Paint(self, self.rest)
         return false
     end
-    Paint(self, 1 - t * (1 - self.rest))
+    Paint(self, self.from + t * (self.rest - self.from))
     return true
 end

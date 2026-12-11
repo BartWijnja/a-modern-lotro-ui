@@ -254,9 +254,28 @@ def preview(t):
     write_png(canvas, os.path.join(ROOT, "art-src", "preview.png"))
 
 
+def icon():
+    """32x32 plugin icon for the plugin manager: dark panel, gold trim, gold diamond."""
+    size = 32
+    img = Image(size, size)
+    for y in range(size):
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            if edge < 2:
+                c = (0.86, 0.72, 0.42) if edge == 0 else (0.66, 0.53, 0.30)
+            else:
+                c = (0.10, 0.075, 0.05)
+            # Diamond: |dx| + |dy| <= 9, with a lighter upper-left half.
+            d = abs(x - 15.5) + abs(y - 15.5)
+            if d <= 9:
+                c = (0.92, 0.78, 0.45) if (x + y) < 31 else (0.62, 0.48, 0.24)
+            img.set(x, y, c, 1.0)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    t = {"panel_grain": panel_grain()}
+    t = {"panel_grain": panel_grain(), "icon": icon()}
     for h in GLOSS_HEIGHTS:
         t["gloss_%d" % h] = gloss(h)
     for side in ("top", "bottom", "left", "right"):

@@ -24,12 +24,12 @@ function tests.loads_and_shows_player_frame(T)
     local state = Fake.Install({ attrs = ChampionAttrs() })
     local A = Fake.LoadPlugin()
     NoErrors(T, A)
-    T.ok(state.chat[1]:find("0.7.0 loaded", 1, true) ~= nil, state.chat[1])
+    T.ok(state.chat[1]:find("0.8.0 loaded", 1, true) ~= nil, state.chat[1])
     local view = A.Modules.PlayerFrame.view
     T.eq(view.nameLabel:GetText(), "Skjalmundrir")
     T.eq(view.levelLabel:GetText(), "150")
     T.eq(view.morale.text:GetText(), "12.3k / 15k")
-    T.eq(view.power.text:GetText(), "4000 / 8000")
+    T.eq(view.power.text:GetText(), "", "8 px power bar has no text")
     T.ok(view.frame.window:IsVisible())
 end
 
@@ -57,7 +57,7 @@ function tests.target_frame_follows_target(T)
     Fake.Fire(state.player, "TargetChanged")
     T.eq(tf.view.frame.window:IsVisible(), true)
     T.eq(tf.view.nameLabel:GetText(), "Orc")
-    T.eq(tf.view.morale.text:GetText(), "50k / 100k  50%")
+    T.eq(tf.view.morale.text:GetText(), "50%")
     T.eq(tf.view.power.text:GetText(), "", "no power text when max is 0")
     T.ok(mob.MoraleChanged ~= nil, "listening to the target")
 
@@ -66,6 +66,15 @@ function tests.target_frame_follows_target(T)
     T.eq(tf.view.frame.window:IsVisible(), false)
     T.eq(mob.MoraleChanged, nil, "target handlers removed")
     NoErrors(T, A)
+end
+
+function tests.target_without_morale_shows_no_numbers(T)
+    local state = Fake.Install({ attrs = ChampionAttrs() })
+    local A = Fake.LoadPlugin()
+    state.player.target = Fake.Actor({ Name = "Gandalf", Level = 1, Morale = 0, MaxMorale = 0,
+        Power = 0, MaxPower = 0 })
+    Fake.Fire(state.player, "TargetChanged")
+    T.eq(A.Modules.TargetFrame.view.morale.text:GetText(), "")
 end
 
 function tests.target_without_actor_methods_is_harmless(T)
@@ -103,16 +112,21 @@ function tests.guardian_responses_glow(T)
     Fake.Install({ class = "Guardian", attrs = attrs })
     local A = Fake.LoadPlugin()
     local handler = A.Modules.ClassResources.handler
-    T.eq(handler.groups[1].glow:IsVisible(), false)
+    local B, P, E = handler.slots[1], handler.slots[2], handler.slots[3]
+    T.eq(B.letter:GetText() .. P.letter:GetText() .. E.letter:GetText(), "BPE")
+    T.eq(B.lit or false, false)
     attrs.block[1] = true
     Fake.Fire(attrs, "IsBlockTier1AvailableChanged")
-    T.eq(handler.groups[1].glow:IsVisible(), true, "block glows")
-    T.eq(handler.groups[2].glow:IsVisible(), false, "parry stays dark")
+    T.eq(B.lit, true, "block lit")
+    T.eq(B.rim:GetBackColor(), A.Theme.Color("blockResponse"), "in its own colour")
+    T.eq(P.lit or false, false, "parry stays dark")
     attrs.block[1] = false
     attrs.parry[2] = true
     Fake.Fire(attrs, "IsParryTier2Changed") -- the alternative event spelling
-    T.eq(handler.groups[1].glow:IsVisible(), false)
-    T.eq(handler.groups[2].glow:IsVisible(), true)
+    T.eq(B.lit, false)
+    T.eq(P.lit, true)
+    T.eq(E.supported, false, "no evade API: E stays dimmed")
+    T.eq(E.rim:GetOpacity(), 0.35)
     NoErrors(T, A)
 end
 
@@ -152,12 +166,12 @@ function tests.unlock_lock_reset_probe(T)
     T.eq((f:GetRect()), A.Layout.Snap(x0 + 40))
     Run(state, "lock")
     T.eq(A.Modules.TargetFrame.view.frame.window:IsVisible(), false)
-    T.ok(A.Settings.Get().modules.PlayerFrame.x ~= 0.30, "moved position stored")
+    T.ok(A.Settings.Get().modules.PlayerFrame.x ~= 0.40, "moved position stored")
 
     Run(state, "reset")
-    T.ok(A.Settings.Get().modules.PlayerFrame.x ~= 0.30, "reset needs confirm")
+    T.ok(A.Settings.Get().modules.PlayerFrame.x ~= 0.40, "reset needs confirm")
     Run(state, "reset confirm")
-    T.eq(A.Settings.Get().modules.PlayerFrame.x, 0.30)
+    T.eq(A.Settings.Get().modules.PlayerFrame.x, 0.40)
 
     Run(state, "probe")
     local found = false

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Modern LOTRO UI — combat zone v2 (plates and skill bar)</title>
+<style>
+:root {
+  --ink: #15100B; --walnut-dark: #241C14; --walnut: #33281D; --walnut-light: #3F3224;
+  --bronze: #7A5C34; --bronze-dark: #4A3824; --gold: #B8913A; --gold-bright: #E2C06C;
+  --text: #EDE3CC; --text-dim: #B3A486; --text-muted: #7A6E5B;
+  --morale: #A8322D; --morale-low: #D8442F; --power: #3B6EA8; --fervour: #D4772B;
+  --block: #A9BCCB; --parry: #E2C06C; --evade: #8FB7A0;
+  --friendly: #6E9C5A; --hostile: #B23A2E; --neutral: #C9A93E;
+  --display: "Trajan Pro", "Book Antiqua", "Palatino Linotype", Georgia, serif;
+  --body: Verdana, "DejaVu Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1b1b; color: var(--text); font-family: var(--body); }
+header { padding: 24px 32px 8px; }
+h1 { font-family: var(--display); font-weight: normal; color: var(--gold-bright); font-size: 22px; margin: 0 0 6px; letter-spacing: .04em; }
+h2 { font-family: var(--display); font-weight: normal; color: var(--gold); font-size: 17px; margin: 28px 32px 6px; letter-spacing: .03em; }
+p.note { margin: 0 32px; color: var(--text-dim); font-size: 13px; max-width: 980px; line-height: 1.5; }
+.stage { margin: 8px 32px; padding: 28px; display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+.snow { background: radial-gradient(ellipse at 30% 40%, #e9e6e0, #b9b4aa 60%, #8f8a80); }
+.dark { background: radial-gradient(ellipse at 60% 30%, #34302a, #16130f 70%); }
+.grey { background: #6d6d6d; }
+.cap { font-size: 11px; color: #222; margin-bottom: 6px; font-family: var(--body); }
+.dark .cap, .grey .cap { color: #cfc6b2; }
+
+/* ---------- plate: the shared engraved frame ---------- */
+.plate {
+  position: relative; width: 240px; padding: 6px 7px 7px;
+  background:
+    linear-gradient(180deg, rgba(255,235,200,.045), rgba(0,0,0,0) 40%),
+    var(--walnut-dark);
+  box-shadow:
+    0 0 0 1px var(--ink),              /* outer dark line */
+    0 0 0 2px var(--bronze),           /* bronze line */
+    inset 0 0 0 1px rgba(10,7,4,.9),   /* engraved inner line */
+    inset 0 1px 0 1px rgba(255,225,170,.09), /* lit bevel, top */
+    0 3px 8px 2px rgba(0,0,0,.45);     /* soft drop shadow */
+}
+.plate.combat { box-shadow: 0 0 0 1px var(--ink), 0 0 0 2px var(--gold-bright), inset 0 0 0 1px rgba(10,7,4,.9),
+  inset 0 1px 0 1px rgba(255,225,170,.09), 0 0 9px 2px rgba(226,192,108,.35), 0 3px 8px 2px rgba(0,0,0,.45); }
+
+.head { display: flex; align-items: center; gap: 6px; height: 18px; padding-left: 20px; }
+.mirror .head { flex-direction: row-reverse; padding-left: 0; padding-right: 20px; }
+.name { font-family: var(--display); font-size: 15px; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 1px 0 #000; flex: 1; }
+.mirror .name { text-align: right; }
+.state { font-size: 11px; color: var(--text-dim); }
+
+/* level badge: a small diamond sitting on the outer edge */
+.badge { position: absolute; top: 3px; left: -9px; width: 24px; height: 24px; transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--walnut-light), var(--ink));
+  box-shadow: 0 0 0 1px var(--ink), 0 0 0 2px var(--bronze), inset 0 0 0 1px rgba(255,225,170,.12), 0 2px 4px rgba(0,0,0,.6); }
+.mirror .badge { left: auto; right: -9px; }
+.badge span { position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-45deg);
+  font: bold 11px var(--body); color: var(--text); text-shadow: 0 1px 0 #000; }
+.combat .badge { box-shadow: 0 0 0 1px var(--ink), 0 0 0 2px var(--gold-bright), inset 0 0 0 1px rgba(255,225,170,.12), 0 2px 4px rgba(0,0,0,.6); }
+.elite::after { content: ""; position: absolute; left: 50%; top: -9px; width: 10px; height: 6px; transform: translateX(-50%) rotate(-45deg);
+  background: var(--gold-bright); clip-path: polygon(0 100%, 50% 0, 100% 100%, 50% 60%); }
+
+.rule { height: 3px; margin: 4px 0 4px; background:
+  linear-gradient(90deg, transparent, var(--gold) 12%, var(--gold) 88%, transparent) top/100% 1px no-repeat,
+  linear-gradient(90deg, transparent, var(--bronze-dark) 12%, var(--bronze-dark) 88%, transparent) bottom/100% 1px no-repeat; opacity: .8; }
+
+/* bars sit in an inset well */
+.well { position: relative; background: #0c0906; box-shadow: inset 0 0 0 1px #050403, inset 0 2px 3px rgba(0,0,0,.8), 0 1px 0 rgba(255,225,170,.07); }
+.well.m { height: 22px; }
+.well.p { height: 9px; margin-top: 3px; }
+.fill { position: absolute; left: 1px; top: 1px; bottom: 1px; }
+.mirror .fill { left: auto; right: 1px; }
+.fill.m { background: linear-gradient(180deg, #b83a34, var(--morale) 45%, #96302a); box-shadow: inset 0 1px 0 rgba(255,190,170,.35); }
+.fill.low { background: linear-gradient(180deg, #e55038, var(--morale-low) 45%, #c03c2a); box-shadow: inset 0 1px 0 rgba(255,210,180,.4); }
+.fill.p { background: linear-gradient(180deg, #4a7fbb, var(--power) 45%, #33619a); box-shadow: inset 0 1px 0 rgba(190,220,255,.3); }
+.fill.dead { background: linear-gradient(180deg, #5b5348, #4a443b); }
+.ticks { position: absolute; inset: 1px; background:
+  linear-gradient(90deg, transparent calc(25% - .5px), rgba(0,0,0,.35) calc(25% - .5px), rgba(0,0,0,.35) calc(25% + .5px), transparent calc(25% + .5px),
+    transparent calc(50% - .5px), rgba(0,0,0,.35) calc(50% - .5px), rgba(0,0,0,.35) calc(50% + .5px), transparent calc(50% + .5px),
+    transparent calc(75% - .5px), rgba(0,0,0,.35) calc(75% - .5px), rgba(0,0,0,.35) calc(75% + .5px), transparent calc(75% + .5px)); }
+.num { position: absolute; inset: 0; display: grid; place-items: center; font: 14px var(--body); color: var(--text);
+  text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.lowmark { position: absolute; top: 3px; left: -6px; width: 3px; height: 16px; background: var(--morale-low); }
+.mirror .lowmark { left: auto; right: -6px; }
+
+/* class resources box (attached under the player plate) */
+.res { width: 240px; margin-top: 6px; padding: 5px 7px; display: flex; align-items: center; gap: 6px; }
+.pip { width: 15px; height: 15px; transform: rotate(45deg); margin: 0 2px; background: #0c0906;
+  box-shadow: 0 0 0 1px var(--fervour), inset 0 1px 2px rgba(0,0,0,.9); }
+.pip.on { background: radial-gradient(circle at 40% 35%, #f2a560, var(--fervour) 60%, #a85a1e); box-shadow: 0 0 0 1px #f0b070, 0 0 5px rgba(212,119,43,.7); }
+.slot { width: 24px; height: 24px; display: grid; place-items: center; font: bold 13px var(--body); color: var(--text-muted);
+  background: #0c0906; box-shadow: 0 0 0 1px var(--bronze-dark), inset 0 2px 3px rgba(0,0,0,.8); }
+.slot.b.on { color: #10161b; background: linear-gradient(180deg, #c3d2dd, var(--block)); box-shadow: 0 0 0 1px #dfe8ee, 0 0 6px rgba(169,188,203,.7); }
+.slot.p.on { color: #1b1408; background: linear-gradient(180deg, #f0d48a, var(--parry)); box-shadow: 0 0 0 1px #f5e2a8, 0 0 6px rgba(226,192,108,.7); }
+.slot.e { opacity: .4; }
+.stance { margin-left: auto; font-size: 12px; color: var(--text-dim); }
+
+/* ---------- action bar sockets (plugin bars) ---------- */
+.bar { display: flex; gap: 4px; padding: 5px; }
+.bar.backed { background: linear-gradient(180deg, rgba(51,40,29,.92), rgba(36,28,20,.92));
+  box-shadow: 0 0 0 1px var(--ink), 0 0 0 2px var(--bronze-dark), inset 0 1px 0 rgba(255,225,170,.08), 0 3px 8px rgba(0,0,0,.45); }
+.qs { position: relative; width: 36px; height: 36px; background: #0c0906;
+  box-shadow: 0 0 0 1px var(--bronze-dark), inset 0 2px 4px rgba(0,0,0,.9), 0 1px 0 rgba(255,225,170,.08); }
+.qs i { position: absolute; inset: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.2); }
+.qs b { position: absolute; right: 3px; top: 1px; font: 10px var(--body); color: var(--text); text-shadow: 1px 1px 0 #000, -1px 0 0 #000; }
+.qs.cd i::after { content: ""; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.65) 0 70%, transparent 70%); }
+.qs.cd em { position: absolute; inset: 0; display: grid; place-items: center; font: bold 14px var(--body); font-style: normal; color: var(--text); text-shadow: 1px 1px 0 #000; }
+.qs.proc { box-shadow: 0 0 0 1px var(--gold-bright), 0 0 7px rgba(226,192,108,.7), inset 0 2px 4px rgba(0,0,0,.9); }
+.qs.empty i { display: none; }
+
+/* placeholder "icons": plain gradients, no game art */
+.i1 { background: linear-gradient(135deg, #8a2b20, #d06a3a); } .i2 { background: linear-gradient(135deg, #1f3a63, #6b8fc4); }
+.i3 { background: linear-gradient(135deg, #5d5f62, #c9c7c0); } .i4 { background: linear-gradient(135deg, #3d5a2a, #9cc27a); }
+.i5 { background: linear-gradient(135deg, #5a3b16, #d8a24a); } .i6 { background: linear-gradient(135deg, #3a2a4f, #9c7ac2); }
+
+/* ---------- the game's own toolbar, as the skin will draw it (1024 x 90, real layout) ---------- */
+.tb { position: relative; width: 1024px; height: 90px; }
+.tb .shade { position: absolute; left: 1px; right: 43px; top: 28px; height: 7px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.25)); }
+.tb .band { position: absolute; left: 1px; width: 980px; top: 35px; height: 41px;
+  background: linear-gradient(180deg, #2a2118, var(--walnut-dark) 60%, #1f1811);
+  box-shadow: inset 0 1px 0 var(--bronze), inset 0 2px 0 rgba(0,0,0,.6), inset 0 3px 0 rgba(255,225,170,.06); }
+.tb .goldrule { position: absolute; left: 12px; width: 958px; top: 35px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold) 6%, var(--gold) 94%, transparent); opacity: .7; }
+.tb .knot { position: absolute; top: 31px; width: 9px; height: 9px; transform: rotate(45deg); background: var(--gold);
+  box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 2px #8a6a2a; }
+.tb .div { position: absolute; top: 40px; width: 2px; height: 31px; background: linear-gradient(90deg, var(--ink), var(--bronze-dark)); }
+.tb .sock { position: absolute; top: 39px; width: 32px; height: 33px; background: #0c0906;
+  box-shadow: 0 0 0 1px var(--bronze-dark), inset 0 2px 4px rgba(0,0,0,.9), 0 1px 0 rgba(255,225,170,.07); }
+.tb .sock i { position: absolute; inset: 1px; }
+.tb .round { position: absolute; top: 42px; width: 24px; height: 24px; border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.tb .menu { position: absolute; left: 6px; top: 40px; width: 28px; height: 28px;
+  background: linear-gradient(180deg, var(--walnut-light), var(--walnut)); box-shadow: 0 0 0 1px var(--bronze), inset 0 1px 0 rgba(255,225,170,.15); }
+.tb .menu::before { content: ""; position: absolute; left: 7px; right: 7px; top: 8px; height: 12px;
+  background: linear-gradient(var(--gold) 0 2px, transparent 2px 5px, var(--gold) 5px 7px, transparent 7px 10px, var(--gold) 10px 12px); }
+.tb .xp { position: absolute; left: 1px; width: 980px; top: 76px; height: 14px; background: var(--ink);
+  box-shadow: inset 0 1px 0 var(--bronze-dark); }
+.tb .xp::after { content: "LEVEL 1 - 0/100"; position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--body); color: var(--text-dim); }
+.tb .page { position: absolute; left: 286px; top: 43px; width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #6a7a4a, #2b331d); box-shadow: 0 0 0 1px var(--bronze), 0 0 0 2px var(--ink); }
+table { border-collapse: collapse; margin: 8px 32px 40px; font-size: 13px; color: var(--text-dim); }
+td, th { border-bottom: 1px solid #333; padding: 6px 12px 6px 0; text-align: left; vertical-align: top; }
+th { color: var(--gold); font-weight: normal; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Combat zone v2: plates and skill bar</h1>
+  <p class="note" style="margin:0">Proposal after "too basic, doesn't belong in the game". Real pixel sizes at 100% UI scale. The plates use the same
+  language as the skinned windows (engraved bronze line, lit bevel, soft shadow, walnut grain), bars sit in inset wells. Ornament stays at the edge
+  (the level badge), never on the bars (DESIGN.md §6, §14). Icons are placeholders, not game art.</p>
+</header>
+
+<h2>Player and target plates</h2>
+<div class="stage snow">
+  <div>
+    <div class="cap">Player, out of combat</div>
+    <div class="plate">
+      <div class="badge"><span>42</span></div>
+      <div class="head"><div class="name">Skjoldrin</div><div class="state"></div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill m" style="width:82%"></div><div class="ticks"></div><div class="num">5,120 / 6,240</div></div>
+      <div class="well p"><div class="fill p" style="width:64%"></div></div>
+    </div>
+    <div class="plate res">
+      <div class="slot b on">B</div><div class="slot p">P</div><div class="slot e">E</div>
+      <div class="stance">Overpower</div>
+    </div>
+  </div>
+  <div>
+    <div class="cap">Player, in combat (gold line and glow)</div>
+    <div class="plate combat">
+      <div class="badge"><span>42</span></div>
+      <div class="head"><div class="name">Skjoldrin</div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill m" style="width:55%"></div><div class="ticks"></div><div class="num">3,430 / 6,240</div></div>
+      <div class="well p"><div class="fill p" style="width:30%"></div></div>
+    </div>
+    <div class="plate res combat">
+      <div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div>
+      <div class="stance">Fervour</div>
+    </div>
+  </div>
+  <div>
+    <div class="cap">Player, low morale (colour + marker)</div>
+    <div class="plate combat">
+      <div class="badge"><span>42</span></div><div class="lowmark"></div>
+      <div class="head"><div class="name">Skjoldrin</div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill low" style="width:18%"></div><div class="ticks"></div><div class="num">1,120 / 6,240</div></div>
+      <div class="well p"><div class="fill p" style="width:12%"></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="cap">Player, dead</div>
+    <div class="plate">
+      <div class="badge"><span>42</span></div>
+      <div class="head"><div class="name" style="color:var(--text-muted)">Skjoldrin</div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill dead" style="width:calc(100% - 2px)"></div><div class="num">Dead</div></div>
+      <div class="well p"></div>
+    </div>
+  </div>
+</div>
+
+<div class="stage dark">
+  <div>
+    <div class="cap">Target, hostile (name in reaction colour), mirrored</div>
+    <div class="plate mirror combat">
+      <div class="badge"><span>44</span></div>
+      <div class="head"><div class="name" style="color:#e06a5c">Orc-chieftain</div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill m" style="width:47%"></div><div class="ticks"></div><div class="num">47%</div></div>
+      <div class="well p"><div class="fill p" style="width:80%"></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="cap">Target, elite (gold chevron on the badge)</div>
+    <div class="plate mirror">
+      <div class="badge elite"><span>45</span></div>
+      <div class="head"><div class="name" style="color:#e06a5c">Grodbog the Vile</div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill m" style="width:91%"></div><div class="ticks"></div><div class="num">91%</div></div>
+      <div class="well p"><div class="fill p" style="width:100%"></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="cap">Target, neutral NPC (no max morale: no numbers)</div>
+    <div class="plate mirror">
+      <div class="badge"><span>50</span></div>
+      <div class="head"><div class="name" style="color:var(--neutral)">Gandalf</div></div>
+      <div class="rule"></div>
+      <div class="well m"><div class="fill m" style="width:calc(100% - 2px)"></div><div class="ticks"></div><div class="num"></div></div>
+      <div class="well p"><div class="fill p" style="width:calc(100% - 2px)"></div></div>
+    </div>
+  </div>
+</div>
+
+<h2>Plugin action bar (sockets, with an optional backing)</h2>
+<div class="stage grey">
+  <div>
+    <div class="cap">Bare (default): sockets only</div>
+    <div class="bar">
+      <div class="qs"><i class="i1"></i><b>1</b></div><div class="qs cd"><i class="i2"></i><b>2</b><em>7</em></div>
+      <div class="qs proc"><i class="i5"></i><b>3</b></div><div class="qs"><i class="i3"></i><b>4</b></div>
+      <div class="qs"><i class="i4"></i><b>5</b></div><div class="qs"><i class="i6"></i><b>6</b></div>
+    </div>
+  </div>
+  <div>
+    <div class="cap">With backing plate (option)</div>
+    <div class="bar backed">
+      <div class="qs"><i class="i1"></i><b>1</b></div><div class="qs cd"><i class="i2"></i><b>2</b><em>7</em></div>
+      <div class="qs proc"><i class="i5"></i><b>3</b></div><div class="qs"><i class="i3"></i><b>4</b></div>
+      <div class="qs"><i class="i4"></i><b>5</b></div><div class="qs empty"><i></i></div>
+    </div>
+  </div>
+</div>
+
+<h2>The game's own skill bar, as the skin will draw it</h2>
+<p class="note">1024 × 90, at the measured layout of the game's toolbar background: 12 sockets at x = 323 + 35·n, a section for the menu buttons on
+each side, separated by engraved dividers, a gold rule with knots on top, and the XP strip below. Today this band is plain; the sockets are new.</p>
+<div class="stage snow" style="padding:16px 28px">
+  <div class="tb" id="tb">
+    <div class="shade"></div><div class="band"></div><div class="goldrule"></div>
+    <div class="knot" style="left:8px"></div><div class="knot" style="left:968px"></div><div class="knot" style="left:509px"></div>
+    <div class="menu"></div>
+    <div class="div" style="left:276px"></div><div class="div" style="left:749px"></div>
+    <div class="page"></div>
+    <div class="xp"></div>
+  </div>
+</div>
+
+<h2>What changes, and what doesn't</h2>
+<table>
+  <tr><th>Part</th><th>Change</th><th>Why</th></tr>
+  <tr><td>Plates</td><td>Engraved bronze frame with a lit bevel and soft shadow; name in Trajan with a thin double rule under it; level in a diamond badge on the outer edge</td><td>Same language as the skinned windows, so the plates read as part of the game</td></tr>
+  <tr><td>Bars</td><td>Inset wells, a ≤8% sheen and a 1 px highlight on the fill, faint quarter ticks</td><td>Depth without ornament on the bars (DESIGN.md §6, §14)</td></tr>
+  <tr><td>Combat / low / dead</td><td>Unchanged rules: gold line + soft glow; colour + marker; grey + "Dead"</td><td>DESIGN.md §8</td></tr>
+  <tr><td>Class box</td><td>Same plate; fervour pips become small diamonds; B/P/E slots are sockets that light up</td><td>One shape family across the HUD</td></tr>
+  <tr><td>Plugin bars</td><td>Sockets with inner shadow; optional backing plate</td><td>Matches the game's skill bar below</td></tr>
+  <tr><td>Game skill bar (skin)</td><td>Sockets behind the 12 skill slots, side sections, gold rule with knots</td><td>The skin can only draw the background; the icons stay the game's</td></tr>
+</table>
+
+<script>
+// The toolbar's 12 sockets and the menu-button placeholders, at the measured positions.
+const tb = document.getElementById("tb");
+const icons = ["i1","i2","i3","i4","i5","i6","i3","i2","i1","i4","i6","i5"];
+for (let n = 0; n < 12; n++) {
+  const s = document.createElement("div");
+  s.className = "sock"; s.style.left = (323 + 35 * n) + "px";
+  if (n < 10) s.innerHTML = '<i class="' + icons[n] + '"></i>';
+  tb.appendChild(s);
+}
+const colours = ["#3b5a8a","#7a5a2a","#8a3a2a","#4a6a3a","#6a4a7a","#8a7a3a","#5a5a5a"];
+[44, 74, 104, 134, 164, 194, 224].forEach((x, i) => {
+  const r = document.createElement("div"); r.className = "round"; r.style.left = x + "px";
+  r.style.background = "radial-gradient(circle at 40% 35%, #ddd, " + colours[i] + " 55%, #111)"; tb.appendChild(r);
+});
+[790, 820, 850, 880, 910, 940].forEach((x, i) => {
+  const r = document.createElement("div"); r.className = "round"; r.style.left = x + "px";
+  r.style.background = "radial-gradient(circle at 40% 35%, #ddd, " + colours[(i + 3) % 7] + " 55%, #111)"; tb.appendChild(r);
+});
+</script>
+</body>
+</html>

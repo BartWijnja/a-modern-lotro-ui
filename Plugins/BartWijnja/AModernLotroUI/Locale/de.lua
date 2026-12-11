@@ -1,6 +1,7 @@
 -- German strings. Missing keys fall back to English.
 -- TODO(localization): have a native speaker review before v1.0.0.
 AModernLotroUI.Locale.Register("de", {
+    LoadFailed = "A Modern LOTRO UI konnte nicht geladen werden: %s",
     LoadedMessage = "A Modern LOTRO UI %s geladen. Gib /amlu ein, um Hilfe zu erhalten.",
     HelpHeader = "A Modern LOTRO UI %s, Befehle:",
     HelpDebug = "/amlu debug: Debug-Protokollfenster ein- oder ausblenden",
@@ -116,7 +117,9 @@ AModernLotroUI.Locale.Register("de", {
 -- Aktionsleisten (Phase 5)
 AModernLotroUI.Locale.Register("de", {
     ActionBarName = "Aktionsleiste %d", TabActionBars = "Leisten", OptActionBars = "Aktionsleisten",
-    OptActionBarsHelp = "Ziehe Fertigkeiten oder Gegenstände auf einen Platz; sie werden pro Profil gespeichert. "
+    OptActionBarsHelp = "Gib /amlu unlock ein, um leere Plätze zu zeigen, "
+        .. "und ziehe Fertigkeiten oder Gegenstände darauf; "
+        .. "sie werden pro Profil gespeichert. "
         .. "LOTRO erlaubt keine Tastenbelegung für Plugin-Leisten, sie werden per Klick benutzt.",
     OptSlots = "Plätze", OptSlotSize = "Platzgröße", OptSpacing = "Abstand", OptVisibility = "Anzeigen",
     VisAlways = "Immer", VisCombat = "Nur im Kampf", VisHover = "Nur bei Mauszeiger darüber",
