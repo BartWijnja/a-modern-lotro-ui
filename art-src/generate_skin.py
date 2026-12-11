@@ -120,6 +120,9 @@ def classify(name, w, h, covered=1.0):
 # Chrome the word rules miss, found by checking which unmapped official images
 # are predominantly blue (an average-colour statistic, no pixels copied).
 EXTRA = [
+    # The blue glow layer over every text button (element TextButton_Highlight_l/r,
+    # found in the pack's SkinData.json). The name says "buynow", but it isn't store art.
+    (re.compile(r"^buynow_button_highight_(l_)?(small|ghost)$", re.I), "clear"),
     (re.compile(r"^bluebox_(tl|tr|bl|br|t|b|l|r)$", re.I), "edge"),
     (re.compile(r"^bluebox_c$|^blue_50$|statbox", re.I), "panel"),
     (re.compile(r"toggle_button|role_button|^configbutton|iatrackbutton|guild_button_changeview"

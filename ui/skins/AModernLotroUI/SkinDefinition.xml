@@ -655,6 +655,9 @@
   <Mapping ArtAssetID="button_vert_tab_equipped_rollOver" FileName="button_vert_tab_equipped_rollOver.tga"></Mapping>
   <Mapping ArtAssetID="button_vert_tab_inactive" FileName="button_vert_tab_inactive.tga"></Mapping>
   <Mapping ArtAssetID="buttonmount_base_large" FileName="buttonmount_base_large.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight_ghost" FileName="buynow_button_highight_ghost.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight_l_small" FileName="buynow_button_highight_l_small.tga"></Mapping>
+  <Mapping ArtAssetID="buynow_button_highight_small" FileName="buynow_button_highight_small.tga"></Mapping>
   <Mapping ArtAssetID="cardoswan_adorn" FileName="cardoswan_adorn.tga"></Mapping>
   <Mapping ArtAssetID="cardoswan_tab_highlight" FileName="cardoswan_tab_highlight.tga"></Mapping>
   <Mapping ArtAssetID="cardoswan_tab_highlight_pressed" FileName="cardoswan_tab_highlight_pressed.tga"></Mapping>
